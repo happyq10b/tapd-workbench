@@ -1277,6 +1277,7 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #129 | 2026-11-26 | **主设计师** | 前端 | **方案选择弹窗退出按钮恒显（用户截图反馈：非自建方案行无退出按钮）**：synPaintMy 渲染条件 on→!s.self —— 追加（接收）的方案无论勾选与否恒显【退出】（未勾选=已 exited，点击幂等重存）；自建方案（self）不显退出（自己的方案走配置弹窗管理）；「适用中」徽标仍只在 active 态显示。验证：t235 30/30、t237 13/13、verify 7/7 | `src/static/index.html` | 回归 t235/t237 | `.workbuddy/memory/2026-11-26.md` |
 | #129b | 2026-11-26 | **主设计师** | 后端 + 测试 | **接受方案≠默认适用（用户反馈：接受后弹窗不应默认选中）**：syn_scheme_member 引入第三态 accepted（已接受未勾选）——邀请确认与配置保存恢复已确认成员两处登记从 active 改 accepted；按钮显隐口径 active∪accepted（防接受后按钮消失进不了弹窗）；主动退出仍 exited；综合视图/白名单仍只取 active（弹窗勾选并确定后才适用）。前端零改动（GET 直下发 accepted、pick 按 active 初始化天然不勾选）。测试随语义修订：t235 30→33（+默认不勾选/确定落库/退出语义）、t233 23→24（+未勾选适用为空）、t211 32、t237 13、t239 15 全绿。**基线变更：t235 33 / t233 24（建议管家更新 §3.1）** | src/app/app.py、ops/test_t233/235/239/211 | 回归五套 | .workbuddy/memory/2026-11-26.md |
 | #129c | 2026-11-26 | **主设计师** | 后端 + 前端 | **方案单选适用（用户截图：两方案同时「适用中」）**：synMyToggle 单选互斥（勾选一个自动取消其余并重绘，允许全不选）+ 弹窗说明文案改单选口径；后端保存端点防御收敛（want 多个取第一个）；综合视图白名单仍并集口径（单选后天然单方案）。测试：t235 +单选互斥断言（API 传多个收敛为 1 active/改勾互斥）→ 34/34；五套全绿 verify 7/7。**基线变更：t235 34（建议管家更新 §3.1）** | src/app/app.py、src/static/index.html、ops/test_t235_selpick.py | 五套回归 | .workbuddy/memory/2026-11-26.md |
+| #129d | 2026-11-26 | **主设计师** | 前端 | **【综合配置】按钮常驻放出（用户需求：不必进综合看板再跳出）**：applySynBtn 普通模式分支 ed 显隐改 ME.syn_depts 口径（与【综合看板】一致）；openSynConfigModal 去掉「请先进入综合看板模式」拦截——普通模式缺省 target=第一个可编辑架构（syn_edit_depts[0]），弹窗标题下拉仍可切换全部可编辑架构（T-227c）；纯追加人员点击按既有 can_edit 拦截提示。CDP 实测：普通模式按钮可见 → 点击直接打开（下拉 6 架构）；五套全绿 verify 7/7。| src/static/index.html | 五套回归 | .workbuddy/memory/2026-11-26.md |
 | #117 | 2026-11-13 | **主设计师** | 前端（截断修复） | **T-203 锁标识长标题截断修复**（用户报告：标题触发省略号时锁定标识被截断）：①**根因**：事项行 lockHtml 插在 `.item-title`（overflow:hidden + ellipsis 省略号容器）**内部** → 长标题省略号把标识一并吞掉；②修复：标识移出为标题的**兄弟节点**（`.item-title` 后），flex-shrink:0（.lock-tag 自带）保证省略号之后始终完整显示——实测 1280/1440/1920 三宽度 tagW=138 全程 clipped:false、标题 ellipsis 正常；③**子事项行补齐**（排查发现子行根本没渲染锁标识，数据接口 /api/cards/{id}/children 本已下发 locked_by/locked_by_name）：subNodeHtml 同款兄弟节点形态补标识；④**板块头实测无截断**（col-lock-tag 本就是兄弟节点 + flex-shrink:0，三宽度验证 clipped:false），无需改动；⑤验证方式：CDP 长标题夹具（90+ 字板块名/事项名）+ Emulation.setDeviceMetricsOverride 三档宽度实测几何（tagW/tagRight/rowRight/clipped/titleEll） | `src/static/index.html`（cardItem lockHtml 出容器 + subNodeHtml 补标识） | `.workbuddy/memory/2026-11-13.md` |
 | #112 | 2026-11-13 | **主设计师** | 前端 | **T-196 勾选分类快速勾选按钮**（用户需求）：①新增【负责事项】（绿描边 #52c41a/#389e0d）【参与事项】（橙描边 #faad14/#d46b08）两钮，【全选当前】改蓝描边（btn-cat-all）——三钮 1.5px 彩色描边区分，选择器 `.toolbar-title-btns .btn-clear.btn-cat-*` 特异性压过 A1 降噪灰描边；②显隐与「全选当前」一致（仅勾选模式启用后出现，syncChkModeBtn 三钮统一显隐）；③匹配按**数据归属**（owner/cc 含我，`;` 分隔比对 display_name/username）——**不复用 isCardOwnerOf**（管理员恒真会让「负责事项」=全选，语义失真），meta 注册两处补 `cc` 字段；④双态切换（已全勾该类→再点取消该类）；⑤板块联动：勾=板块内全部事项可见且全被勾+板块权限；取消=板块可见事项全部无勾才解除（部分勾保留板块态）；⑥勾选仍受 #163 权限约束（无权事项跳过并在 toast 说明数量） | `src/static/index.html`（CSS + 2 钮 + selectCategoryCards/CAT_META/cardMetaHit + syncChkModeBtn）、`ops/ui_check_t196_chkcat.py`（新增 12 断言） | `.workbuddy/memory/2026-11-13.md` |
 | #110 | 2026-11-13 | **主设计师** | 缺陷修复 | **T-195b 两个 bat 打不开（CRLF 丢失）**：用户报告 数据库同步回滚.bat/图片快照管理.bat 双击即退——根因 = #107/#109 的 GBK 文本补丁用 `open(...,newline='')` 写回，而 text 模式读取时 universal newline 已把 CRLF 转成 LF → **写回后整文件变 LF-only**（cmd 对 LF-only 批处理的标签/流程解析出错，双击闪退）；发布回滚.bat 因补丁用了显式 `
@@ -2849,6 +2850,21 @@ meta 行不再因宽度不足把「编辑 ›」挤到**下一行右对齐**（�
 **坑**：pick 的键是数字 id（对象键自动字符串化）——互斥比较必须 String(sid)，否则数字键清不掉。
 
 **基线变更**：t235 34 —— **建议管家更新 §3.1**。
+
+### #129d · 2026-11-26 · 主设计师 · 【综合配置】按钮常驻放出
+
+**类型**：前端交互
+
+**做了什么**：用户需求——【综合配置】不必等进入【综合看板】再跳出，直接放出；可见权限与【综合看板】一致。
+
+**实现**：
+- applySynBtn 普通模式分支：【综合配置】显隐 = ME.syn_depts 非空（与【综合看板】按钮同口径）
+- openSynConfigModal：删除「请先进入综合看板模式」拦截——缺省 target 解析链 = 传入 nid → 综合模式当前架构 → **第一个可编辑架构**（syn_edit_depts[0]）；弹窗标题下拉（T-227c）可切换全部可编辑架构
+- 综合模式内行为不变（缺省=当前架构、多架构可切换）；纯追加人员点击按既有 can_edit 拦截（toast「追加人员不可编辑」）
+
+**验证**：CDP——普通模式按钮可见 ✓ 点击直接打开配置弹窗 ✓ 下拉 6 架构可切换 ✓（截图 t229d_cfgbtn.png）；t211 32、t233 24、t235 34、t237 13、t239 15 全绿；verify 7/7。
+
+**坑**：无。
 
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。
