@@ -10,12 +10,12 @@
 
 | 项 | 值 |
 |---|---|
-| **文档版本** | `v1.4`（v1.3 之后：**交接管家下线移交** + 元信息 / 基线回正 + 台账更新；结构未变，故不动主版本） |
-| **最后更新** | 2026-11-26 15:29 |
+| **文档版本** | `v1.5`（v1.4 之后：**T-244 中心级配置范围收窄 + 保存后弹窗保持打开** + 第 4 次归档：#211 → `R0097`、§六 回正 40 行；结构未变，故不动主版本） |
+| **最后更新** | 2026-11-26 15:52 |
 | **更新者** | **主设计师**（交接管家 2026-11-26 14:30 被开除，文档维护由主设计师接任 —— 见 §0.5.0 / §4.2） |
-| **当前期号** | `#213`（§六 保留最近 40 行；§七 保留最近 3 条：**#211 / #212 / #213**） |
-| **归档批次** | 第 1 批 #1–#17 + 第 2 批 #18–#40 + **第 3 批（2026-11-26）#41–#208**；此后单条归档：#209 → `R0095`、#210 → `R0096`（`docs/handoff/records/` 共 **96 篇**，R0001–R0096） |
-| **全量索引** | `docs/handoff/INDEX.md` —— **全量 187 行**（#1–#211，历史重号并列保留）；§六 只保留最近 40 行（是子集）；`check_index.py` 2026-11-26 重写后**通过**（重号/缺号只告警） |
+| **当前期号** | `#214`（§六 保留最近 40 行；§七 保留最近 3 条：**#212 / #213 / #214**） |
+| **归档批次** | 第 1 批 #1–#17 + 第 2 批 #18–#40 + **第 3 批（2026-11-26）#41–#208**；此后单条归档：#209 → `R0095`、#210 → `R0096`、**#211 → `R0097`**（`docs/handoff/records/` 共 **98 篇**，R0001–R0097） |
+| **全量索引** | `docs/handoff/INDEX.md` —— **全量 190 行**（#1–#214，历史重号并列保留）；§六 只保留最近 40 行（是子集）；`check_index.py` 2026-11-26 重写后**通过**（重号/缺号只告警） |
 | **归档正文区** | `docs/handoff/records/R00NN-<标题>.md`（一期一文件） |
 | **机制方案** | `docs/交接记录文档管理方案.md`（设计全文 + 与旧方案的差异对照） |
 | **基线代码** | `src@b438b46`（2026-11-26，#129d 综合配置按钮常驻）—— 行号 / 测试条数以此为基线 |
@@ -118,8 +118,8 @@ docs/handoff/records/R00NN-<标题>.md ← 单条完整正文（一次只读一�
 
 | 项 | 值 |
 |---|---|
-| **最新实测日期** | **2026-11-26 14:31**（主设计师实跑 `verify.py` 7/7 + 8 个 t2xx 套件全绿；逐条见 §3.1.1；本机 8100 在跑） |
-| **基线代码** | `src@b438b46`（2026-11-26，#129d） |
+| **最新实测日期** | **2026-11-26 15:41**（主设计师实跑 `verify.py` 7/7 + 11 个 t2xx 套件全绿，共 198 条断言；逐条见 §3.1.1；本机 8100 在跑） |
+| **基线代码** | `src@` T-244 提交（2026-11-26，`_syn_scope_board_ids` + 保存后不关窗） |
 | **数值真源** | **§3.1.1**（t2xx 实跑条数）· **§二 布局硬约束**（C-1 ~ C-6 标定值） |
 
 > 🔴 **用数字前先看日期。** 2026-11-02 那批「144/22/222/54」基线已**作废** ——
@@ -759,7 +759,7 @@ grep -n '^\.fcols{' src/static/index.html
 
 ### 3.1 UI 侧（改了 `src/static/index.html` 必做）
 
-**现行门禁（2026-11-26 14:31 实跑 · 基线 `src@b438b46`）**
+**现行门禁（2026-11-26 15:41 实跑 · 基线 `src@` T-244 提交）**
 
 | 顺序 | 命令 | 通过标准 |
 |---|---|---|
@@ -767,16 +767,17 @@ grep -n '^\.fcols{' src/static/index.html
 | 2 | 按改动面挑 t2xx 套件（见 §3.1.1） | 逐条全绿 |
 | 3 | 涉及布局 / 对齐时：headless Chrome **逐像素**测量 | 见 `docs/调试指南.md` §6.3 |
 
-#### 3.1.1 当日实测基线（2026-11-26 14:31–14:36 本机实跑，8100 在跑）
+#### 3.1.1 当日实测基线（2026-11-26 15:31–15:41 本机实跑，8100 在跑）
 
 | 测试 | 实测 | | 测试 | 实测 |
 |---|---|---|---|---|
-| `ops/test_t211_syn.py` | **32/32** | | `ops/test_t236_sortscheme.py` | **13/13** |
-| `ops/test_t233_schemes.py` | **24/24** | | `ops/test_t237_synui.py` | **13/13** |
-| `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t239_writeguard.py` | **15/15** |
-| `ops/test_t205y_sortset.py` | **26/26** | | `ops/test_t240_msg_band.py` | **12/12** |
-| `ops/verify.py` | **7/7** | | `ops/test_t241_synpick.py` | **7/7** |
-| `ops/test_t242_synperarch.py` | **9/9** | | `ops/test_t243_cfgswitch.py` | **10/10** |
+| `ops/test_t211_syn.py` | **32/32** | | `ops/test_t237_synui.py` | **13/13** |
+| `ops/test_t233_schemes.py` | **24/24** | | `ops/test_t239_writeguard.py` | **15/15** |
+| `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t240_msg_band.py` | **12/12** |
+| `ops/test_t236_sortscheme.py` | **13/13** | | `ops/test_t241_synpick.py` | **7/7** |
+| `ops/test_t242_synperarch.py` | **9/9** | | `ops/test_t243_cfgswitch.py` | **13/13** |
+| `ops/test_t244_centerscope.py` | **22/22** | | `ops/test_t205y_sortset.py` | **26/26** |
+| `ops/verify.py` | **7/7** | | | |
 
 运行方式（**从项目根跑**，不要 `cd ops`）：
 
@@ -1195,17 +1196,6 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #129b | 2026-11-26 | **主设计师** | 后端 + 测试 | **接受方案≠默认适用（用户反馈：接受后弹窗不应默认选中）**：syn_scheme_member 引入第三态 accepted（已接受未勾选）——邀请确认与配置保存恢复已确认成员两处登记从 active 改 accepted；按钮显隐口径 active∪accepted（防接受后按钮消失进不了弹窗）；主动退出仍 exited；综合视图/白名单仍只取 active（弹窗勾选并确定后才适用）。前端零改动（GET 直下发 accepted、pick 按 active 初始化天然不勾选）。测试随语义修订：t235 30→33（+默认不勾选/确定落库/退出语义）、t233 23→24（+未勾选适用为空）、t211 32、t237 13、t239 15 全绿。**基线变更：t235 33 / t233 24（建议管家更新 §3.1）** | src/app/app.py、ops/test_t233/235/239/211 | 回归五套 | `docs/handoff/records/R0092-2026-11-26-接受方案≠默认适用（accepted 第三态）.md` |
 | #129c | 2026-11-26 | **主设计师** | 后端 + 前端 | **方案单选适用（用户截图：两方案同时「适用中」）**：synMyToggle 单选互斥（勾选一个自动取消其余并重绘，允许全不选）+ 弹窗说明文案改单选口径；后端保存端点防御收敛（want 多个取第一个）；综合视图白名单仍并集口径（单选后天然单方案）。测试：t235 +单选互斥断言（API 传多个收敛为 1 active/改勾互斥）→ 34/34；五套全绿 verify 7/7。**基线变更：t235 34（建议管家更新 §3.1）** | src/app/app.py、src/static/index.html、ops/test_t235_selpick.py | 五套回归 | `docs/handoff/records/R0093-2026-11-26-方案单选适用.md` |
 | #129d | 2026-11-26 | **主设计师** | 前端 | **【综合配置】按钮常驻放出（用户需求：不必进综合看板再跳出）**：applySynBtn 普通模式分支 ed 显隐改 ME.syn_depts 口径（与【综合看板】一致）；openSynConfigModal 去掉「请先进入综合看板模式」拦截——普通模式缺省 target=第一个可编辑架构（syn_edit_depts[0]），弹窗标题下拉仍可切换全部可编辑架构（T-227c）；纯追加人员点击按既有 can_edit 拦截提示。CDP 实测：普通模式按钮可见 → 点击直接打开（下拉 6 架构）；五套全绿 verify 7/7。| src/static/index.html | 五套回归 | `docs/handoff/records/R0094-2026-11-26-【综合配置】按钮常驻放出.md` |
-| #205m | 2026-11-18 | **主设计师** | 前端 | **板块勾选「无法勾选」修复（用户反馈：1/2周板块勾选框点击无反应，admin）**：根因=syncCheckStates 板块聚合——板块下无可聚合事项（CHK_COL_CARDS 空：空板块或事项被当前筛选过滤而板块行仍显示）时 all=states.length>0&&... 恒 false → 点击后 checked 被立即打回，永远勾不上（CDP 复现：CHK_COL_CARDS[key]=[] 时点击后 checked=false）。修复：syncCheckStates 对 cards 空的板块按板块自身勾选态（COL_CHECKED.has(key)）显示——板块勾选权威状态本就是 COL_CHECKED（sessionStorage 按账号隔离）。验证：test_t205m 3/3（有事项勾选正常/无事项不被打回/取消生效）；回归 t205d 4/4（样本改 BCP 板 9/10周——**1162 板同板块已被用户在 #205d 修复后成功删除**，佐证斜杠路由修复生效）、filter-ui 136/14 基线一致 | `src/static/index.html`、`ops/test_t205m_emptycol.py`、`ops/test_t205d_slashcol.py`（样本更新） | `.workbuddy/memory/2026-11-18.md` |
-| #205n | 2026-11-18 | **主设计师** | 后端 + 前端 | **新建事项/板块默认状态改「进行中」（用户需求）**：前端 8 处——NEW_CARD_STATUS 定义与两处弹窗重置、statusPickerHtml 初始渲染三处（n/n/ce）、COL_COMPLETION 定义与新建板块重置，open→progressing；后端——ColumnCreate.completion 模型默认 + 新建板块落库默认 + create_card vals 补 status/status_name 兜底（未指定→progressing/进行中，API 直调不再落空）+ 复制事项运行时重置同改。不动：编辑状态回退（存量语义）、批量导入映射。验证：test_t205n 6/6（CDP 两弹窗初始 picker 高亮进行中/API 直调板块+事项落库 progressing/编辑存量显示原状态/夹具零残留）；回归 t205d 4/4、t205kb 5/5、filter-ui 基线一致 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205n_default_status.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205o | 2026-11-18 | **主设计师** | 后端 + 前端 | **追加状态「未开始」（notstarted）并同步筛选项（用户需求；排序口径=未开始/进行中/已完成/未完成）**：①前端——statusText/statusDotColor（灰 #8a93a6）/statusPickerHtml 四态化+菜单未开始置顶；顶部统计卡 4→5 张（全可点击筛选）；板块状态筛选下拉四项同序；板块行状态标签与编辑回显三元→四元；部门主页统计卡 4→5 个；.stat-value.gray。②后端——COLUMN_COMPLETIONS 四态；/api/overview 加 notstarted 统计且 open 口径=total-done-progressing-notstarted（五卡和=total 恒成立）；status 筛选 _status_hit 加 notstarted 分支+open 排除（口径互斥）；部门统计四态；XLSX 导入「未开始」→notstarted（原归 open）+ status_name 映射；板块完成情况校验文案更新。验证：test_t205o 8/8（菜单排序/统计五卡和=total/下拉同序/事项+板块落库 notstarted/notstarted 筛选仅命中未开始/open 筛选不含未开始/夹具零残留）；回归 t205b 7/7、t205n 6/6、t205d 4/4、t205kb 5/5、filter-ui 基线一致 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205o_notstarted.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205p | 2026-11-18 | **主设计师** | 后端 + 前端 | **周数功能优化（用户需求①②③④）**：①下拉全量周数——旧实现拿输入框当前值当过滤词（编辑已有事项时面板只剩 1 项=周数缺失），修复=openWeekCombo 置 WEEK_COMBO_TYPED=false 展示归属年度全部周数（isoWeeksInYear 52/53 项），仅打开后主动输入才过滤；②周数多选——E_WEEK_SEL/N_WEEK_SEL 勾选集，下拉项 checkbox 勾选面板保持打开，输入框显「、」连接串，Enter/保存解析直接输入（、;，分隔+「2026-41」简写）；③自动回填勾选项——勾选→禁用手动+清空已选，weekRangeOf 按「创建日期~截止日期」算覆盖全部自然周（跨年正确/800 天上限防死循环），截止变化 oninput 重算，取消勾选恢复；保存优先级 自动回填>勾选集>直接输入；④目录多周展示（fieldCols 父/子共用）——单元格只显最早一周+「…」，悬停 title 展示全部周数（weekCompact+板块年份），fcolsGridStyle 跨多周加宽周数列（2~3 周 116px/≥4 周 136px，总宽含 32px 间距），标题 flex 压缩容纳；后端 _norm_weeks 多周归一（;分隔去重 (年,周) 升序）用于创建/编辑/复制，周数筛选与 week_options 候选、/api/filter-options weeks 均按「;」拆分（任一周命中）。验证：test_t205p 14/14（API 落库归一/父+子行展示/列宽/下拉全量×2/勾选多选/自动回填跨年/夹具零残留）；回归 t205o 8/8、t205n 6/6、t205d 4/4、t205i 4/4、filter-ui 基线一致 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205p_weeks.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205q | 2026-11-18 | **主设计师** | 后端 + 前端 | **选人层级口径修订：板块受制于看板（含协同部门）、事项取决于板块配置（用户报告：财务中心看板板块已配多名参与人，事项筛选候选被限制在架构范围、协同部门未纳入）**：**根源**=三层选人池均叠加「架构部门池」交集——前端 boardFilterCandidates（事项筛选候选=看板 ACL∩架构池，完全没用板块配置的人员=核心病灶）、colPickPool/cardPickPool（板块/事项层附加架构交集）、后端 _column_allowed_accounts/_card_allowed_accounts（写入剔除+读取过滤共用同款交集），协同部门成员无处安放。**修复（前后端同口径）**：①事项层池=板块所配 owner+participants（未登记回退看板 ACL），移除架构交集——boardFilterCandidates 改 async 拉各板块 /columns 聚合（回退仅在全部接口异常时触发，「板块名单空=池空」）；②板块层池=看板 ACL∪协同部门成员（新增 _collab_dept_accounts：collab_depts(org_nodes.id)→节点名→team_members.departments），colPickPool 用 /api/me 新下发 collab_depts 名称并池；③看板层池=归属部门池∪协同部门（_board_allowed_accounts，看板 ACL/participants 写校验与 /api/me 读取过滤同步；/api/me 每看板下发 collab_depts 名称数组），看板管理 bcDeptShapeTree/bcFilterAclByDept 并入；④顺带修既有缺陷——离岗过滤拿 label 比对姓名集合永不命中→改账号层。验证：test_t205q 7/7（事项筛选候选=板块配置名单并集/夹具板块配置的王伟娜入候选/板块层池=ACL∪协同/看板层池=部门池∪协同（核算部∪资金部卓莉入池）/事项层池=板块名单/colPickPool 协同并入）；回归 t204t 5/5、t204o 9/9（断言随口径更新）、t204v 21/21、t204w 3/3、hier_pool 11/11、t205p 14/14、t205o 8/8、filter-ui 136/14 基线一致 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205q_pool.py`、`ops/test_t204t_deptpool.py`、`ops/test_t204o_colpool.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205r | 2026-11-18 | **主设计师** | 前端 + 后端 | **7 项界面修改（用户需求①-⑦）**：①目录周数列展示**最早 2 周**（>2 周「…」收尾）——weekCellText slice(0,2).join、fcolsGridStyle 列宽 2 周 128px/≥3 周 144px（总宽含 4×8px 间距）；②板块与事项目录「创建」列改「开始」列——事项取 begin 字段（存量空回退 created）、板块以 created_at 作为开始时间（board_columns 无 begin 列），label 创建→开始；③预览末行统一「创建人、创建时间、开始时间、截止时间、倒计时」——cd_meta 重排+补开始时间；d_meta 拆行（负责人/周数一行）+追加创建人（c.creator）与开始时间；④顶部统计带 5 卡等宽一行——grid repeat(4)→repeat(5)+收内边距/字号（实测 5×63px 同行同宽）；⑤看板 tab 标题后追加板块数徽标 .tab-col-count（形态参照架构节点 .dept-count）——/api/me 每看板下发 col_count（board_columns 分组计数一次查询；⚠️ board_columns 无 deleted 列，首版 WHERE deleted=0 致 /api/me 500 整页初始化失败）；⑥「＋ 新建看板」按钮去阴影（#bandNewBoardBtn box-shadow/transform none 含 hover）；⑦登录按钮下移一行（#btn margin-top:20px）。验证：test_t205r 11/11（CDP 全项几何断言+API 夹具零残留）；回归 t205p 14/14（断言随 2 周口径更新）、t205o 8/8、t205n 6/6、t205q 7/7、t205kb 5/5、filter-ui 136/14 基线一致 | `src/app/app.py`、`src/static/index.html`、`src/static/login.html`、`ops/test_t205r_ui.py`、`ops/test_t205p_weeks.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205s | 2026-11-18 | **主设计师** | 前端 + 后端 | **事项模块 5 项修订（用户需求①-⑤，#205r 部分口径再修正）**：①目录「开始」列**字段替换**——#205r 只改了标题、数据仍是创建时间，根因=cardItem/subNodeHtml 的 _fo 漏传 begin（fieldItems 回退 created）→ 两处补 begin（存量空回退 created 保留）；②自动回填起始周取值来源 创建日期→**开始日期**——前端 weekRangeOf(beg,due)（编辑态取 e_begin、空回退 _editCard.begin；e_begin 加 oninput/onchange 联动刷新），后端三处默认周回落同步改 week_label(begin‖created/now)：update_card 清空回落、create_card 默认、copy_card 默认；③自动回填勾选移入「周数」标题行——.week-label-row flex 同行 10px 间距 white-space:nowrap（实测 sameLine/不溢出/间距 10px），文案「按创建～截止」→「按开始～截止」；④新建勾选**不立即回显**——onWeekAutoToggle('n') 只禁用+清空输入框，weekGather 保存时刻统一按当前表单 begin/due 重算（编辑态预览与落库同源），保存后 reload 即见回填；⑤周数列**统一左对齐+两个完整周数**——weekCellText 去压缩形态（全称「2026年第46周、2026年第47周」+>2 周「…」），weekCellTip 同改全称；fcolsGridStyle 恒返回 ''（废弃逐行动态加宽），列宽统一 204px/总宽 634px（.fcols、.sub-node .fcols、.week-fcols 三处同步，板块进度条位/week-bar 96→204px 同步加宽），空间从标题列压缩（title flex:1 自动吸收），父子像素级一致。验证：test_t205s 15/15（新建，CDP+API：开始列 begin/父+子完整周数+左对齐+204px/标题行几何/勾选不回显+weekGather 口径/编辑预览跟随 begin/后端清空回落=开始日期所在周，夹具零残留）；回归 t205r 11/11、t205p 15/15（断言随 #205s 口径更新：完整周数形态/固定列宽/勾选不回显+跨年 gather）、夹具残留 0 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205s_ui.py`、`ops/test_t205r_ui.py`（断言更新）、`ops/test_t205p_weeks.py`（断言更新） | `.workbuddy/memory/2026-11-18.md` |
-| #205t | 2026-11-18 | **主设计师** | 前端 + 后端 | **板块筛选与状态颜色三项修复（用户报告①②③）**：①**专项/日常筛选颠倒**——根因=前端 ATTR 过滤读 `m.attr`（看板级 board_config.attr，整看板一个值），板块级 board_columns.nature 完全没参与 → 看板=日常时选「专项」恒空、选「日常」连专项板块一起放行（探针复现：选专项 0 板块/选日常含专项夹具）；修复=renderBoard 过滤改 `ATTR_SEL.has(m.nature||'日常')`（未配置视同日常，与新建默认一致）；②**状态筛选「未全部生效」**——筛选逻辑本身正确（探针+回归四态逐一验证 progressing/notstarted/open/done 均准确），真实根因=**隐式建板块路径缺 completion**：ensure_column（新建事项带新板块名/导入）/update_column 登记兜底/复制板块/复制看板 4 条 INSERT 不带 completion → 落表默认 'open'（用户今日新建的「案例」板块即中招=未完成）→ 库里无进行中板块 → 选进行中/未开始/已完成恒空；修复=ensure_column+登记兜底落 'progressing'（#205n 口径）、板块/看板复制继承源板块 completion；③**「未开始」颜色不一致**——statusCls 三元把 notstarted 归入 'pending'（红=未完成色）而预览 status-btn 无 notstarted 样式（白底无点）；修复=statusCls 加 notstarted 分支 + `.status-tag.notstarted`/`.status-btn.notstarted`（灰 #f0f2f5 底/#6b7280 字/圆点 #8a93a6 与 statusDotColor 同色系），列表（事项+板块行）与预览内外一致。验证：test_t205t 12/12（性质双向/状态四态/隐式板块默认 progressing/三处颜色几何断言，夹具零残留）；回归 t205j 14/14、t205o 8/8、t205n 6/6、t205s 15/15 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205t_filter.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205u | 2026-11-18 | **主设计师** | 前端 | **四项界面调整（用户需求①③④⑤；②状态筛选经用户确认非 BUG 忽略）**：①**事项排序选项**——筛选行新增「↕️ 排序」下拉（个人置顶优先[默认=现行为]/开始时间升序/截止时间升序/创建时间降序），cmpCard 重构为按 CARD_SORT 分档（日期维度空值排最后、同值按创建时间降序兜底），按账号持久化（localStorage tapd.cardSort_<user>，renderBoard 时 loadCardSort 回显）；③**取消架构联动**——toggleDept 取消分支补齐：遍历 ME.boards 把该架构下已选看板从 curBoards 移除（tab 随 DEPT_OPEN 删除不再显示，不清会「看不见的看板仍在算数」），主看板被移除回落剩余选中项、清空后 curYears 复位；④**进度条压缩**——板块行 week-meta「n/N 完成」独立 span 移除，前缀 n/N 移入 .fcol-bar 格内（bar-count span），.week-bar 204px 定宽改 flex:1 → 前缀+进度条组合整体宽度=204px 周数列宽（与事项行「周数」文本对齐），可见文案去「完成」二字（悬停提示其余文案不变）；⑤**架构徽标移位**——节点名称包 .dept-name（flex:1 占满），看板数徽标（dept-count tab-col-count）推到「主页」按钮左侧，形态与看板行板块数徽标一致（字号/内边距同值实测）。验证：test_t205u 15/15（排序四档+持久化/联动取消+tab 消失/进度条几何+文案/徽标位置+形态，夹具零残留）；回归 t205r 11/11、t205a 6/6、t205t 12/12 | `src/static/index.html`、`ops/test_t205u_ui.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205v | 2026-11-18 | **主设计师** | 前端 | **筛选下拉选项计数（用户截图需求）**：状态/性质下拉每个选项行右侧追加该选项在**当前筛选范围内**的板块数量（截图红框位，灰字右对齐 .cf-opt .opt-count）。统计口径=**分面（faceted）**：看板范围由 COLS_META 载荷天然限定（随看板选择下发），计入年份筛选与**另一维度**已选（性质↔状态互为前置），排除自身维度已选（否则勾选后自己显示 0，失去导航意义）；colStatusCounts/attrCounts/_facetBase 三函数实现，paintColStatusDrop/paintAttrDrop 一次计算全部选项渲染（_cc/_ac），随 reload/勾选实时刷新；无状态的选项显示 0。筛选逻辑与布局零改动（计数为只读展示，checkbox 点击/多选/全选清空不变）。验证：test_t205v 8/8（无筛选计数=载荷分布/右对齐不出界/勾「日常」后状态计数只统计日常/勾「进行中」后性质计数只统计进行中/自身维度不清零/筛选逻辑不受影响）；回归 t205t 12/12、t205j 14/14 | `src/static/index.html`、`ops/test_t205v_counts.py` | `.workbuddy/memory/2026-11-18.md` |
-| #205w | 2026-11-18 | **主设计师** | 前端 | **排序口径修订（#205u 用户反馈两条）**：①**置顶改为公共首级**——下拉去掉「个人置顶优先」选项，仅剩 created/begin/due 三档（默认 created），cmpCard 把 isPinned 提为所有档位的公共第一级；旧 localStorage 存档 'pin' 自动迁移为 created；②**排序同步到板块与子事项**——cmpColumn 用同一 CARD_SORT（板块无独立开始时间 → 「开始时间」以 created_at 升序承担、「截止时间」用 due_date 空排最后、「创建时间」降序；column_sort/名称兜底保留），renderSubTree 渲染前按 cmpCard 重排子事项目录（后端仍按服务端 pinned+created 返回，前端个人置顶+所选档位覆盖展示顺序）。验证：test_t205w 10/10（三档切换/置顶浮顶跨档生效/旧存档迁移/板块三档单测/子事项随档排序+置顶浮顶，夹具零残留）；回归 t205u 15/15（断言随口径更新）、t205t 12/12 | `src/static/index.html`、`ops/test_t205w_ui.py`、`ops/test_t205u_ui.py`（断言更新） | `.workbuddy/memory/2026-11-18.md` |
 | #205x | 2026-11-18 | **主设计师** | 前端 | **板块筛选栏【负责人】【参与人】改板块维度（用户需求）**：原两框锚定**事项** owner/cc（API person/cc 参数过滤事项行），现按需求改为**板块**维度——①renderBoard 新增客户端过滤：板块 owner（单账号）/participants（逗号分隔账号）与姓名选择集经 BC_ACL_MEMBERS 账号→姓名映射比对（空映射回退账号直比），「无负责人/无参与人」（OWNER_NONE）= 对应字段为空，混合多选 OR 语义；②候选池改板块名单——colOwnerNames/colParticipantNames（COLS_META 载荷→姓名去重），废弃事项级 boardFilterCandidates+cascade 级联；③buildFilterParams 停发 person/cc（否则板块内他人事项被误过滤；与板块状态/性质筛选同模式，导出同此口径）；④_ccFilter 逗号串残留全清（clearAllRowFilters/removeFilterChip/syncFilterHint/filtersActive 改读 CC_SEL）；板块内事项不再按负责人裁剪（选了负责人=看该板块全部事项）。验证：test_t205x 7/7（候选池=板块名单/负责人筛选只剩甲/甲内事项照常渲染/无负责人→乙/参与人筛选→乙/无参与人→甲，夹具零残留）；回归 t205j 14/14、t205t 12/12、filter_scope 14/14 | `src/static/index.html`、`ops/test_t205x_colpeople.py` | `.workbuddy/memory/2026-11-18.md` |
 | #205y | 2026-11-18 | **主设计师** | 前端 + 后端 | **排序设定弹窗（用户需求①-⑤）**：①**筛选栏排序下拉移除**——#205u/#205w 的「↕️ 排序」下拉与 .sort-filter CSS 删除（该行样式回滚到 #205u 之前）；②**【排序设定】按钮**——位于【到期筛选】与【清空筛选】之间，同 .btn-clear 形态（class/内边距/字号一致实测）；③**弹窗独立组件**——板块/事项两个分区各自勾选 开始时间/截止时间/创建时间（勾选先后顺序=优先级，「第N优先」徽标实时编号，取消勾选后续前移），每字段独立升/降序分段按钮（未勾选灰显禁用），取消=还原打开时快照、恢复默认=仅创建时间降序，配置按账号持久化（localStorage tapd.sortCfg_<user>，loadSortCfg 随 renderBoard 恢复）；④**置顶恒最前**——cmpCard/cmpColumn 把 isPinned 保留为公共首级（不参与配置），cmpByCfg 多级比较（空值恒排最后、与方向无关）+创建时间降序兜底（板块再 column_sort/名称兜底）；⑤**导出 xlsx 同步排序**——exportXlsx 下发 sort_keys/sort_dirs（事项配置）+pin_ids（个人置顶∩勾选），后端 /api/export/xlsx cmp_to_key 多级比较（置顶恒最前/空值最后/created 降序兜底），未配置时保留旧稳定排序。板块无独立开始字段 → begin 以 created_at 承担（#205w 口径延续）。验证：test_t205y 21/21（回滚+按钮就位同形态/弹窗默认态/优先级机制/快照还原/事项+板块 DOM 实测/置顶浮顶/两分区互不影响/导出三场景）；回归 t205w 10/10、t205u 14/14（断言随配置化更新）、t205t 12/12、t205x 7/7、t205s 15/15，夹具零残留 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205y_sortset.py`、`ops/test_t205w_ui.py`、`ops/test_t205u_ui.py`（断言更新） | `.workbuddy/memory/2026-11-18.md` |
 | #205y-bis | 2026-11-18 | **主设计师** | 前端 | **排序默认配置改为用户截图指定**：SORT_CFG_DEFAULT 拆分 card/col 两函数——事项 = 开始↑/截止↑/创建↑（勾选优先级 1/2/3，全升序）、板块 = 开始↓/截止↓/创建↓（全降序）；「恢复默认」按钮与 loadSortCfg 异常兜底同用新默认（未自定义配置的账号打开弹窗即见截图形态）。验证：test_t205y 23/23（默认态断言更新：三字段全参与/两分区方向各异/徽标编号）；回归 t205w 10/10、t205u 14/14，夹具零残留 | `src/static/index.html`、`ops/test_t205y_sortset.py` | `.workbuddy/memory/2026-11-18.md` |
@@ -1234,40 +1224,15 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 | #210 | 2026-11-26 | **主设计师** | 流程建设 | **T-016 闭环（删 8 个失效旧脚本）+ 文档维护角色正式化**：删除 `test-filter-ui`/`test-real-render`/`test-subitem`/`test-filter`/`test-org`/`test-org-priority`/`test-board-perm`/`ui_check_filter.py`（git 可回溯）；§0.5.0 / §4.1 / §4.2 / 附录 A / 元信息里「临时代管」改为「接任」 | `ops/`（8 个脚本）、`HANDOFF.md`、`工作转移手册.md` | `docs/handoff/records/R0096-2026-11-26-T-016 闭环（删失效旧脚本）+ 文档维护角色正式化.md` |
 
-| #211 | 2026-11-26 | **主设计师** | 流程建设 | **第 3 批归档执行**：§七 正文 57 → **3** 条（54 条搬 `docs/handoff/records/R0041–R0094`）；§六 186 → **40** 行；INDEX 重建为全量 186 行（7 列表头）；`check_index.py` 重写（§六 ⊆ INDEX、历史重号/缺号只告警）；HANDOFF 3056 → 约 1450 行 | `HANDOFF.md`、`docs/handoff/INDEX.md`、`docs/handoff/records/`（54 个新文件）、`docs/handoff/check_index.py` | `HANDOFF.md §七 #211` |
+| #211 | 2026-11-26 | **主设计师** | 流程建设 | **第 3 批归档执行**：§七 正文 57 → **3** 条（54 条搬 `docs/handoff/records/R0041–R0094`）；§六 186 → **40** 行；INDEX 重建为全量 186 行（7 列表头）；`check_index.py` 重写（§六 ⊆ INDEX、历史重号/缺号只告警）；HANDOFF 3056 → 约 1450 行 | `HANDOFF.md`、`docs/handoff/INDEX.md`、`docs/handoff/records/`（54 个新文件）、`docs/handoff/check_index.py` | `docs/handoff/records/R0097-2026-11-26-第 3 批归档执行（§七 收敛 + INDEX 全量重建）.md` |
 
 | #212 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-242 方案弹窗按架构选（各选一个/跨架构共存）+ 取消「先选架构」门槛**：`GET /api/syn-my-schemes` 可省 `dept_node_id` 一次返回全部架构 `{items}`；`toggleSynMode` 不再要求 ARCH_SEL、直接开弹窗；`synMyToggle` 互斥范围收窄到**同一架构**；确定时按选中架构累加进入、全不选拦下 | `src/app/app.py`、`src/static/index.html`、`ops/test_t242_synperarch.py` | `HANDOFF.md §七 #212` |
 | #213 | 2026-11-26 | **主设计师** | 前端 | **T-243 配置弹窗架构切换联动修复**：`synCfgSwitchTo` 在普通模式（`SYN_MODE=null`，#129d 后配置按钮常驻）抛 TypeError → 切换整个失效；改 null 守卫 + 分支重写，切换时重载目标架构方案并复位勾选/索引，新增未保存修改确认与下拉回退 | `src/static/index.html`、`ops/test_t243_cfgswitch.py` | `HANDOFF.md §七 #213` |
+| #214 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-244 中心级配置范围收窄 + 保存后弹窗保持打开**：`_syn_scope_board_ids` 取代 `_syn_subtree_board_ids` —— 部门=本部门+下属小组（不变），中心=本级+直属非部门节点，**跳过其下部门**（四处调用同步：弹窗可勾选清单 / PUT 越界校验 / `_syn_grant` / `syn-boards`）；历史白名单按作用域剔除、剔空回落本作用域全部；弹窗下拉标「（中心级）」+ 说明按 node_type 切换；`saveSynConfig` 成功后**不关窗**（保留状态 + 刷新 `SYN_CFG_SNAP` + 主界面 silent 刷新） | `src/app/app.py`、`src/static/index.html`、`ops/test_t244_centerscope.py`、`ops/test_t243_cfgswitch.py` | `HANDOFF.md §七 #214` |
 
 ---
 
 ## 七、详细记录　`🔵 只读最近 3 条 · 旧的走索引表定位`
-
-### #211 · 2026-11-26 · 主设计师 · 第 3 批归档执行（§七 收敛 + INDEX 全量重建）
-
-**类型**：流程建设（交接文档归档，§0.5.4 七步）
-
-**做了什么**：
-1. **§七 正文**：57 条 → 保留最近 **3** 条（#209 / #210 / #211），其余 **54 条原样搬入** `docs/handoff/records/R0041-*.md` ~ `R0094-*.md`（一期一文件，正文不改写）。
-2. **§六 索引**：186 行 → 保留**日期最新 40 行**，其余 146 行移入 INDEX（§六 是 INDEX 的子集，符合 §0.5.1 的 L2 分层）。
-3. **INDEX 重建**：全量 186 行，表头改 7 列（去掉没人维护的「归档状态」列）；原 #18–#40 的 20 条指空指针在 #208 那轮已修好，本次延续。
-4. **`check_index.py` 重写**：原脚本假设「§六 与 INDEX 记录号集合相等、序号连续 1..N」——项目历史里这两个假设早不成立（重号 #42/#43/#110/#117–#121、缺 #125、跳段 #148–#205、后来 11-24~26 又启用了 #117–#129d 号段）。新脚本：**§六 ⊆ INDEX、路径不指空、§六 ≤ 40 行**为硬检查；重号/缺号降为**历史告警**（不改写历史）。
-5. **撞号纠正**：本轮早先写的 #130/#131/#132 与 2026-11-17 的 T-204 系列**撞号**（当时未查最大号）→ 按「当前最大 +1」改为 **#208 / #209 / #210**；`§六` 行、`§七` 标题、T-016 关联号、元信息期号一并改。**教训：取号前必须 grep 最大号，不能只看最近几条。**
-
-**涉及文件**：`HANDOFF.md`、`docs/handoff/INDEX.md`、`docs/handoff/records/`（+54）、`docs/handoff/check_index.py`
-
-**验证**：
-- `check_index.py`：§七 3 条 / §六 40 行 / INDEX 186 行 / 归档文件 94 个，**通过**（仅历史重号告警）
-- 抽样回读：`R0094-2026-11-26-【综合配置】按钮常驻放出.md` 与原文一致；`R0041` 起连续编号
-- 回滚底本：`HANDOFF.md.bak`（本次 apply 前快照）；`git checkout HEAD -- HANDOFF.md` 可整体回退
-
-**注意事项与约束**：
-- **重号不合并**：#42/#43 各有两条不同记录、各有各的归档文件（INDEX 里按标题区分）；新记录取号前先 `grep -oE '^\| #[0-9]+ ' HANDOFF.md | sort -n | tail -1`。
-- §六 只留 40 行是**上限不是目标**；接近上限时按 §0.5.4 再归档一批。
-- 归档文件命名 `R%04d-<日期>-<标题>.md`，标题里的 `\/:*?"<>|` 换成 `-`。
-
-**遗留 / 待确认**：无。
-
 
 ### #212 · 2026-11-26 · 主设计师 · T-242 方案弹窗按架构选 + 取消「先选架构」门槛
 
@@ -1330,6 +1295,37 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 - `GET /api/syn-config` 的 `schemes[].columns` 是**数组**（不是逗号串）；保存 payload 才是逗号串。写测试时别按串处理。
 
 **遗留 / 待确认**：无。
+
+### #214 · 2026-11-26 · 主设计师 · T-244 中心级配置范围收窄 + 保存后弹窗保持打开
+
+**类型**：后端作用域口径 + 前端交互（综合看板配置弹窗）
+
+**需求（用户 15:3x 两条）**：
+1. 配置里选「财务中心」时，应展示并选择**除部门节点外**的组织架构范围，**不再等于选中整个财务中心**；
+2. 保存配置成功后**不自动关闭弹窗**：保持打开、保留当前配置状态，由用户手动关闭。
+
+**做了什么**：
+1. **作用域收敛到一处**：新增 `_syn_scope_board_ids(nid)` 取代 `_syn_subtree_board_ids` —— **部门** = 本部门 + 下属小组（原口径不变）；**中心** = 本级 + 直属非部门节点（专项组），**跳过其下 dept 节点及其小组**。四处调用同步切换：`GET /api/syn-config`（弹窗可勾选清单 `all_boards`）、`PUT /api/syn-config`（白名单越界校验）、`_syn_grant`（综合模式可见权授予）、`GET /api/syn-boards`（实际聚合看板 + `free_boards`）。
+2. **历史白名单按作用域剔除**：`_syn_grant` / `syn_boards` 里 `wl` 先按 `board_id ∈ 作用域` 过滤，剔空 → 按「本作用域全部看板」放开（否则中心旧配置会把综合看板直接清空）。前端 `openSynConfigModal` 装载时同样裁剪 `SYN_SCHEMES[].cols`，被剔条数 toast 提示（不静默改数）。
+3. **弹窗可读性**：标题下拉中心节点标注「（中心级）」；左下角说明按 `node_type` 切换（中心级 = 除部门外的架构 / 部门级 = 部门及其下属小组）；footer「取消」改「关闭」。
+4. **保存后不关窗**：`saveSynConfig` 成功后不再 `closeModal` —— 保留弹窗与全部内存状态（方案条 / 勾选 / 人员），只 `SYN_CFG_SNAP=synCfgSnapshot()`（标记已保存，避免随后切架构被误判为未保存修改）+ `enterSynMode(..., {silent:true})` 在弹窗背后静默刷新主界面。
+
+**数据事实（照实记录）**：动作前「财务中心」(#1) 的可配清单 = 7 个看板：中心本级 `B1795511088478`（`__t207_B1`，实测 0 板块，测试产物）+ 核算部(#4) 的 6 个真实看板。改后 #1 只剩 `B1795511088478`；`/api/syn-boards?dept_node_ids=1` 现在就是这 1 个看板，#4 口径不变（6 个看板）。另：`238 / 8571 / 8651` 三个看板的 `dept_node_id`（970199 / 970153）不在 `org_nodes` 里，本来就进不了任何作用域。
+
+**涉及文件**：`src/app/app.py`、`src/static/index.html`、`ops/test_t244_centerscope.py`（新增）、`ops/test_t243_cfgswitch.py`（③ 期望改按作用域裁剪、新增 ⑧⑨⑩）
+
+**验证**：
+- 新测 `ops/test_t244_centerscope.py` **22/22**：A1 中心作用域 = 除部门外（含直属专项组）、A2 部门作用域不变、A3 综合看板只含中心本级、A4 多架构累加、A5 越界板块 PUT 400、A6 本级板块 PUT 200 + 回读 + 白名单收窄、A7 旧白名单剔除域外板块、A8 全在域外 → 回落本作用域全部；B1 弹窗只列中心本级、B2 说明文案、B3 下拉标注、B4 装载裁剪、B5-B6 部门弹窗、B7 快照干净时切架构不弹确认、B8-B11 保存打当前架构 / 弹窗保持 `flex` / 状态保留 / 快照刷新
+- 回归：t211 32/32、t233 24/24、t235 34/34、t236 13/13、t237 13/13、t239 15/15、t240 12/12、t241 7/7、t242 9/9、t243 13/13（+3）、t205y 26/26；`verify.py` 7/7
+- `check_index.py`：§七 3 条 / §六 40 行 / 路径无指空（含新归档 `R0097`）
+
+**注意事项与约束**：
+- **作用域只在一处定义**（`_syn_scope_board_ids`），四处调用必须一起改；只改弹窗清单会出现「弹窗里没有、保存却判越界」或「弹窗没选、综合看板却显示」。
+- 「空 whitelist = 本作用域全部看板」是既有语义，所以「白名单全被剔除」无法表达"啥都不选"，只能回落全放开。
+- 中心配置不含部门看板是**产品口径**（部门看板由各部门自己配置），不是缺陷；中心要展示部门看板，得在中心节点下直接挂看板（`board_config.dept_node_id = 中心`）。
+- 保存后不关窗 ⇒ 别再用「关窗」当保存成功信号；`SYN_CFG_SNAP` 必须同步刷新，否则再切架构会误报未保存修改。
+
+**遗留 / 待确认**：财务中心本级目前只有测试看板（`B1795511088478` / 0 板块）→ 中心综合看板实际为空；是否清理 `__t207_*` / `__t211_*` 测试看板、并给中心挂真实看板，等用户拍板。
 
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。

@@ -11,6 +11,9 @@
 ⑤ 有未保存修改时切换 → confirm 拦截；取消则下拉回退、架构不变
 ⑥ 同意后确实切换
 ⑦ 保存时提交的是**新架构**（PUT 路径 /dept_node_id、方案属于新架构）
+⑧ 保存成功后弹窗**保持打开**（T-244）
+⑨ 保存后当前配置状态保留（方案条/勾选/索引不变）
+⑩ 保存后装载快照刷新（不再被判为未保存修改）
 
 只 stub PUT（不写库）；其余真实接口。
 """
@@ -128,13 +131,16 @@ async def main():
            '② 下拉值=1、方案索引复位（selVal=%s idx=%s）' % ((r1 or {}).get('selVal'), (r1 or {}).get('idx')))
 
         # ③ 勾选集合按新架构方案装载（等于该方案 columns 数；空白名单=全板块）
+        #    T-244 起装载先按**作用域**裁剪（中心级不含部门节点）→ 期望 = 交集，
+        #    交集为空时回落「全部板块」（= 作用域内全部板块）。
         sch1 = cfg1['schemes'][0]
         cols1 = sch1.get('columns') or []
         if isinstance(cols1, str):
             cols1 = [x for x in cols1.split(',') if x]
-        expect_checked = len(cols1)
-        if not expect_checked:
-            expect_checked = sum(len(b.get('columns') or []) for b in cfg1.get('all_boards') or [])
+        scope1 = {c['col_key'] for b in (cfg1.get('all_boards') or [])
+                  for c in (b.get('columns') or [])}
+        kept1 = [k for k in cols1 if k in scope1]
+        expect_checked = len(kept1) or len(scope1)
         ok(r1.get('checked') == expect_checked,
            '③ 勾选集合按新架构方案重载（checked=%s 期望=%s）' % ((r1 or {}).get('checked'), expect_checked))
 
@@ -172,10 +178,12 @@ async def main():
         ok(isinstance(r4, dict) and r4.get('dept') == 1 and r4.get('selVal') == '1' and r4.get('chips') == names1,
            '⑥ 同意后切换生效（%s）' % r4)
 
-        # ⑦ 保存提交的是新架构
+        # ⑦ 保存提交的是新架构；保存成功后弹窗**保持打开**且状态保留（T-244）
         r5 = await ev("""(async function(){
           window.__put=null;
           var bak=window.api;
+          var before={chips:[].slice.call(document.querySelectorAll('#syn_scheme_chips .syn-scheme-chip b')).map(function(x){return x.textContent}),
+                      checked:SYN_CHECKED.size, idx:SYN_SCHEME_IDX};
           window.api=async function(path,opt){
             if(path.indexOf('/api/syn-config/')===0&&opt&&opt.method==='PUT'){
               window.__put={path:path, body:JSON.parse(opt.body)}; return {display:'x'};
@@ -185,12 +193,22 @@ async def main():
           await saveSynConfig();
           await new Promise(function(r){setTimeout(r,300);});
           window.api=bak;
-          return {put:window.__put, modal:getComputedStyle(document.getElementById('synConfigModal')).display};
+          return {put:window.__put, before:before,
+                  modal:getComputedStyle(document.getElementById('synConfigModal')).display,
+                  after:{chips:[].slice.call(document.querySelectorAll('#syn_scheme_chips .syn-scheme-chip b')).map(function(x){return x.textContent}),
+                         checked:SYN_CHECKED.size, idx:SYN_SCHEME_IDX},
+                  dirty:synCfgSnapshot()!==SYN_CFG_SNAP};
         })()""", aw=True)
         ok(isinstance(r5, dict) and isinstance(r5.get('put'), dict)
            and r5['put']['path'] == '/api/syn-config/1'
            and [s['name'] for s in r5['put']['body']['schemes']] == names1,
            '⑦ 保存打到新架构 /api/syn-config/1 且方案属于新架构（%s）' % (r5 or {}).get('put'))
+        ok(isinstance(r5, dict) and r5.get('modal') == 'flex',
+           '⑧ 保存成功后弹窗保持打开（display=%s）' % (r5 or {}).get('modal'))
+        ok(isinstance(r5, dict) and r5.get('after') == r5.get('before'),
+           '⑨ 保存后配置状态保留（前 %s / 后 %s）' % ((r5 or {}).get('before'), (r5 or {}).get('after')))
+        ok(isinstance(r5, dict) and r5.get('dirty') is False,
+           '⑩ 保存后装载快照刷新为已保存态（dirty=%s）' % (r5 or {}).get('dirty'))
 
     finally:
         try:
