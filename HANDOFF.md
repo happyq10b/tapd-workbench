@@ -10,15 +10,15 @@
 
 | 项 | 值 |
 |---|---|
-| **文档版本** | `v1.3`（v1.0 三层披露结构 · v1.1 管家上线与权限边界 · v1.2 首次归档 · v1.3 **铁律③ 提交必有记录** + 第 2 批归档 + 存量损伤修复） |
-| **最后更新** | 2026-11-03 17:30 |
-| **更新者** | **交接管家** |
-| **当前期号** | `#43`（主文档保留最近 3 期：#41 / #42 / #43） |
-| **归档批次** | **第 1 批（2026-11-02）#1–#17** + **第 2 批（2026-11-03）#18–#40** —— 归档正文区 `docs/handoff/records/` 共 40 篇 |
-| **全量索引** | `docs/handoff/INDEX.md`（全部记录一行 + 正文路径） |
+| **文档版本** | `v1.4`（v1.3 之后：**交接管家下线移交** + 元信息 / 基线回正 + 台账更新；结构未变，故不动主版本） |
+| **最后更新** | 2026-11-26 14:40 |
+| **更新者** | **主设计师**（交接管家 2026-11-26 14:30 被用户开除，文档维护临时移交 —— 见 §4.2 与 §0.5.0 变更说明） |
+| **当前期号** | `#130`（§六 / §七 按追加序；主文档实际含 #41–#130 正文） |
+| **归档批次** | 第 1 批（2026-11-02）#1–#17 + 第 2 批（2026-11-03）#18–#40（`docs/handoff/records/` 40 篇）。🔴 **第 3 批从未执行**：#41–#129d 共 54 条正文仍在 §七，INDEX 仅到 #43 —— 欠账登记 §五 **T-017** |
+| **全量索引** | `docs/handoff/INDEX.md` —— **当前只到 #43，与 §六 的 151 行不一致**（#1–#40 路径已于 2026-11-26 全部改指真实归档文件）；`check_index.py` 现只剩 2 类结构告警（序号连续性 / 两处集合不一致，均属第 3 批欠账 · T-017） |
 | **归档正文区** | `docs/handoff/records/R00NN-<标题>.md`（一期一文件） |
 | **机制方案** | `docs/交接记录文档管理方案.md`（设计全文 + 与旧方案的差异对照） |
-| **基线代码** | `src@7c89c6d`（2026-11-03，看板列表改板块数）—— 行号 / 测试条数以此为基线 |
+| **基线代码** | `src@b438b46`（2026-11-26，#129d 综合配置按钮常驻）—— 行号 / 测试条数以此为基线 |
 | **仓库结构** | 顶层 `E:/WB缓存/2026-10-26-15-55-08` + 子仓库 `src/`（**双仓库**，提交顺序见 §3.2） |
 
 > ⚠️ **元信息块是本文档的「当前状态指针」。** 换了版本、期号、基线提交，必须同步改这里 ——
@@ -108,22 +108,23 @@ docs/handoff/records/R00NN-<标题>.md ← 单条完整正文（一次只读一�
 | **A-12** | 改了 `src/` 必须重跑 `ops/verify.py`（凭证带内容指纹，否则 `sync.sh` 拒绝推送） | 本文 §3.2 |
 | **A-13** | **同步服务器是用户的动作**（双击根目录 `同步开关.bat`），Agent 不主动同步 | 本文 §3.2 · `工作转移手册.md` §2.4 |
 | **A-14** | **派工权在用户**；**下线 = 被开除**；Agent 常年常驻、交付完状态不变 | 本文 §〇 铁律 · §4.3 |
-| **A-15** | 执行 Agent 只追加流水；**结论层 / 基线层 / 归档区由交接管家维护** | 本文 §0.5 · `docs/交接记录文档管理方案.md` |
+| **A-15** | 执行 Agent 只追加流水；**结论层 / 基线层 / 归档区由文档维护角色维护**（2026-11-26 前为交接管家；现由**主设计师代管**） | 本文 §0.5 · §4.2 · `docs/交接记录文档管理方案.md` |
 | **A-16** | **每一次 `git commit` 都必须对应一条 `HANDOFF.md` 记录**；无记录 = 禁止提交。提交前跑四问自检 | 本文 **铁律③** · §0.2.2 |
 
-> ⚠️ **A-1 ~ A-11 的正文在 `工作转移手册.md`** —— 那份文件**当前尚未入库**（未跟踪文件）。
-> 它是摘要层的上游真源，**建议入库**（待用户拍板），否则结论层有一天会空。
+> ⚠️ **A-1 ~ A-11 的正文在 `工作转移手册.md`** —— 该文件**已入库**（2026-11-26 `3fc1831` #128，`git ls-files` 可查）。
+> 它是摘要层的上游真源；此前「未跟踪、建议入库」的说明已过期，特此更正。
 
 ### B. 当前基线
 
 | 项 | 值 |
 |---|---|
-| **最新实测日期** | **2026-11-02**（本文档本轮由交接管家实跑 `node ops/test-*.js` + `D:/py/python.exe ops/ui_check_filter.py` 复核） |
-| **基线代码** | `src@4f623d3`（2026-11-02，统计带权限隔离） |
-| **数值真源** | **§3.1 测试基线表**（期望条数）· **§二 布局硬约束**（C-1 ~ C-6 标定值） |
+| **最新实测日期** | **2026-11-26 14:31**（主设计师实跑 `verify.py` 7/7 + 8 个 t2xx 套件全绿；逐条见 §3.1.1；本机 8100 在跑） |
+| **基线代码** | `src@b438b46`（2026-11-26，#129d） |
+| **数值真源** | **§3.1.1**（t2xx 实跑条数）· **§二 布局硬约束**（C-1 ~ C-6 标定值） |
 
-> 🔴 **用数字前先看日期。** 本项目吃过一次亏：§3.1 的 `test-filter-ui.js` 条数长期停在 **80/80**，
-> 实际已涨到 **144/144**，没人发现（见 §七 记录 #18 与 `docs/交接记录文档管理方案.md` §1.3 D-4）。
+> 🔴 **用数字前先看日期。** 2026-11-02 那批「144/22/222/54」基线已**作废** ——
+> 那批 Node/Python UI 检查脚本本身已漂移或装不上（2026-11-26 实测见 §3.1.2），
+> 拿它们当通过标准正反都会误判。
 > **改了测试 / 改了标定值 → 立刻更新 §3.1 与 §二，并在这里更新实测日期与基线提交。**
 
 ### C. 当前开放事项
@@ -495,6 +496,13 @@ UI设计师 认领（改 🔄）→ 做完标 ✅ 并附署名与关联记录号
 > 它就和执行 Agent 抢活，协作链路立刻退化成"谁手快谁说了算"。
 > **边界清楚，管家才敢让别人把文档交给他。**
 
+> 🔴 **2026-11-26 14:30 变更：交接管家被用户开除，角色空缺。**
+> 在用户指定新管家之前，本小节及 §0.5.1~§0.5.6 里「仅管家可改」的四处 ——
+> **★ 当前摘要（A/B/C）、§3.1 基线、顶部元信息块、归档区 + INDEX** ——
+> **由主设计师临时代管**（用户指示：「交接管家已经下线，你该调整的就调整」）。
+> 代管期内仍遵守本表边界：只动文档，不碰业务代码 / 派工 / 门禁 / 同步 / 数据。
+> 代管是**临时**的：用户指派新管家后，权限回到管家。
+
 #### 0.5.1 三层结构（渐进式披露）
 
 | 层 | 位置 | 内容 | 写入者 | 上限 |
@@ -521,6 +529,8 @@ UI设计师 认领（改 🔄）→ 做完标 ✅ 并附署名与关联记录号
 | **`docs/handoff/` 归档区 + INDEX** | ❌ | ✅ 执行 | — |
 | **顶部元信息块（版本 / 日期 / 期号）** | ❌ | ✅ | — |
 | 职责表 / 禁令表 / 派工边界（§0.1 / §0.3 / §0.3.1） | ❌ | ✅ 提案 | **拍板** |
+
+> 🔴 **2026-11-26 起**：本表「交接管家」一列由**主设计师代行**（管家已下线，见 §0.5.0 变更说明与 §4.2）。
 
 > **为什么结论层要收权**：结论一旦允许多人各写各的，就会出现两份互相矛盾的"当前有效结论"，
 > 而新 Agent 读到哪份取决于它先翻到哪一页 —— **这比没有结论更糟**。
@@ -750,39 +760,54 @@ grep -n '^\.fcols{' src/static/index.html
 
 ### 3.1 UI 侧（改了 `src/static/index.html` 必做）
 
-**必跑组**（改界面 / 改布局）
+**现行门禁（2026-11-26 14:31 实跑 · 基线 `src@b438b46`）**
 
-| 顺序 | 命令 | 通过标准（2026-11-02 实跑） |
+| 顺序 | 命令 | 通过标准 |
 |---|---|---|
-| 1 | `node ops/test-filter-ui.js` | **144/144** ✅ |
-| 2 | `node ops/test-real-render.js` | **22/22** ✅（无需 token，可直接跑） |
-| 3 | `node ops/test-subitem.js` | **222/222** ✅ |
-| 4 | `D:/py/python.exe ops/ui_check_filter.py` | **54/54** ✅（headless Chrome） |
-| 5 | `cd ops && python verify.py` | **7/7**，签发 `.verify-stamp` |
-| 6 | 涉及布局/对齐时：headless Chrome **逐像素**测量 | 见 `docs/调试指南.md` §6.3 |
+| 1 | `cd ops && /d/py/python.exe verify.py` | **7/7**，签发 `.verify-stamp`（指纹随代码内容变） |
+| 2 | 按改动面挑 t2xx 套件（见 §3.1.1） | 逐条全绿 |
+| 3 | 涉及布局 / 对齐时：headless Chrome **逐像素**测量 | 见 `docs/调试指南.md` §6.3 |
 
-**全量组**（改后端 / 改权限 / 改筛选时追加）
+#### 3.1.1 当日实测基线（2026-11-26 14:31–14:36 本机实跑，8100 在跑）
 
-| 命令 | 通过标准（2026-11-02 实跑） |
-|---|---|
-| `node ops/test-filter.js` | **43/43** ✅ |
-| `node ops/test-org.js` | **97/97** ✅ |
-| `node ops/test-org-priority.js` | **107/107** ✅ |
-| `node ops/test-board-perm.js` | **118/118** ✅（记录 #17 新增：部门/看板权限） |
+| 测试 | 实测 | | 测试 | 实测 |
+|---|---|---|---|---|
+| `ops/test_t211_syn.py` | **32/32** | | `ops/test_t236_sortscheme.py` | **13/13** |
+| `ops/test_t233_schemes.py` | **24/24** | | `ops/test_t237_synui.py` | **13/13** |
+| `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t239_writeguard.py` | **15/15** |
+| `ops/test_t205y_sortset.py` | **26/26** | | `ops/test_t240_msg_band.py` | **12/12** |
+| `ops/verify.py` | **7/7** | | | |
 
-> 🔁 **T-208（2026-11-20）测试套件大梳理**：221 个 test/ui_check 脚本 → 保留 78 / 删除 143
-> （一次性 CDP 验收 + 复现探针 + 语义漂移断言，名单见 git 提交与 `.workbuddy/memory/2026-11-20.md`）。
-> 原「全量组」的 `test_overview_perm.py` 已删除（T-205b 统计三级回退口径演进后断言过时，由
-> `test_t205b_stat_fallback.py` CDP 覆盖现行口径）；`test_perm_matrix` 等旧权限语义测试同批删除，
-> 现行权限口径回归以 `test_perm_backend` / `test_t197_visibility` / `test_t204u` / `test_t204v` /
-> `test_t206` / `test_t207` 为准。**API 测试统一从项目根运行**（`sys.path`/DB 相对路径依赖根目录）。
+运行方式（**从项目根跑**，不要 `cd ops`）：
 
-> ⚠️ **本表是「当前有效基线」的数值真源。** 上述数字为 **2026-11-02 实跑结果**
-> （本轮由交接管家逐条复跑校正；此前 `test-filter-ui.js` 停在 **80/80**、`ui_check_filter.py` 停在 **44/44**，
-> 实际已涨到 **144** / **54** 且长期无人发现 —— 见 `docs/交接记录文档管理方案.md` §1.3 D-4）。
->
-> **改了测试脚本或增删断言 → 立刻更新本表**（写清"旧值 → 新值"），并同步「★ B 当前基线」的实测日期与基线提交。
-> 更新本表由**交接管家**执行（§0.5.2 写权限矩阵）。
+```bash
+cd "E:/WB缓存/2026-10-26-15-55-08"
+export PYTHONIOENCODING=utf-8
+ops/.localvenv/Scripts/python.exe ops/test_t235_selpick.py
+```
+
+> `PYTHONIOENCODING=utf-8` 建议必带：中文输出在 GBK 控制台会 `UnicodeEncodeError`
+> （`docs/handoff/check_index.py` 2026-11-26 实测崩在最后打印）。
+
+#### 3.1.2 旧 Node / Python UI 检查（2026-11-26 实测：**已漂移或装不上，不作门禁**）
+
+| 脚本 | 2026-11-02 宣称 | 2026-11-26 实测 |
+|---|---|---|
+| `ops/test-filter-ui.js` | 144/144 | **134 通过 / 16 失败** |
+| `ops/test-org.js` | 97/97 | **96 通过 / 1 失败** |
+| `ops/test-org-priority.js` | 107/107 | **89 通过 / 18 失败** |
+| `ops/test-board-perm.js` | 118/118 | **127 通过 / 6 失败** |
+| `ops/test-real-render.js` / `test-subitem.js` / `test-filter.js` | 22/22、222/222、43/43 | **装载失败**（`Cannot read properties of undefined (reading 'match')`：脚本内的 `<script>` 解析器与现行 `index.html` 不兼容） |
+| `ops/ui_check_filter.py` | 54/54 | **失败**（多处 `None`，页面结构 / 选择器已变） |
+
+> 这批脚本编码的是 2026-11-02 的旧结构，与现行 UI 脱节。按 T-208 政策
+> （语义漂移测试直接删；一次性验收不写长命测试），处置方向是**删或按现行结构重写**，
+> 已登记 §五 **T-016**。
+> **拿它们当通过标准 = 正反都会误判**：真坏了看不出来；看见 16 红又以为是自己改坏的。
+
+> ⚠️ **本节是「当前有效基线」的数值真源。** 数字只在**实跑之后**改，并写清实测日期与基线提交；
+> 改了测试脚本或增删断言 → 立刻更新本表与「★ B 当前基线」。
+> **写权限**：交接管家已于 2026-11-26 14:30 被开除，暂由**主设计师**代管（§0.5.0 变更说明）。
 
 ### 3.2 全局铁律
 
@@ -929,7 +954,7 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 |---|---|---|---|---|---|
 | **UI设计师** | UI 设计 | CSS / 设计令牌 / 布局 / 视觉 / 响应式 / 无障碍属性 / 纯展示层 HTML | 2026-11-02 | 🟢 在线 | 追加自己的变更记录；发现范围外问题只登记不改动 |
 | **主设计师** | 主设计师（全职能统筹） | 需求拆解与派工 / 架构与逻辑 / 后端 / 运维 / 验收；**纯视觉与样式类改动转派 UI设计师** | 2026-11-02 | 🟢 在线 | 用户指定的统筹位：专业的事交给专业的 Agent；与 UI设计师 的边界见 §0.1 补充 |
-| **交接管家** | 交接管家（文档维护） | **仅两项**：① 交接文档（`HANDOFF.md` + `docs/handoff/`）的维护与优化；② **根目录梳理**（结构 / 命名 / 入口文件 / 失效引用）。**无权介入其他项目事项**（代码 / 需求 / 派工 / 门禁 / 同步 / 数据库） | 2026-11-02 14:35 | 🟢 在线 | 由 **精卫** 担任；权限边界见 §0.5.0 |
+| **交接管家** | 交接管家（文档维护） | **仅两项**：① 交接文档（`HANDOFF.md` + `docs/handoff/`）的维护与优化；② **根目录梳理**（结构 / 命名 / 入口文件 / 失效引用）。**无权介入其他项目事项**（代码 / 需求 / 派工 / 门禁 / 同步 / 数据库） | 2026-11-02 14:35 | ⚪ 已下线（2026-11-26 14:30 被用户开除） | 由 **精卫** 担任；权限边界见 §0.5.0；下线后文档维护临时移交**主设计师**（§4.2 / §0.5.0） |
 
 ### 4.2 已开除 Agent（历史下线）
 
@@ -941,7 +966,7 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 | 署名 | 角色 | 上线时间 | 下线时间 | 交接去向 | 备注 |
 |---|---|---|---|---|---|
-| *（暂无）* | — | — | — | — | — |
+| **交接管家** | 交接管家（文档维护） | 2026-11-02 14:35 | **2026-11-26 14:30** | **主设计师**（临时兼管交接文档 + 根目录梳理） | 由 **精卫** 担任；用户指令下线（非自行退出、非"收工"）；写权限临时移交说明见 §0.5.0 |
 
 ### 4.3 登记规范（硬性）
 
@@ -1003,6 +1028,9 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | **T-012** | 2026-11-03 | **UI设计师** | 用户要求看板管理列表的数量显示「**看板下的板块数**」而非卡片（事项）数。后端 `/api/boards` 目前只返回 `card_count`（事项数）与 `col_years`（**年份去重集合**）。⚠️ `col_years.length` **不能用**：实测某看板 36 个板块但只有 1 个年份 → 差 36 倍。**建议改法**（后端权限口径，属主设计师，未越权改）：`app.py` 的 `get_team` 之外的 `/api/boards` 处理里已有一段 `for r in visible_columns(username, visible, cols_perm): if r.get('year'): col_years[...].add(r['year'])`，**在同一循环里按 board_id 计数**即可（`visible_columns` 返回的正是**按可见权限过滤后**的板块，口径与 card_count 一致）：`col_count[bid]+=1` → 返回体加 `'col_count': col_count.get(bid, 0)`。改动约 3 行、纯增量、不影响任何现有逻辑。前端已做**兼容**：`b.col_count` 存在则直接用；不存在时由 `bcLoadColCounts()` 并发调 `/api/boards/{id}/columns` 取 `columns.length` 补齐（同样用可见板块口径），**实测与数据库真值完全一致**。→ 后端补上 `col_count` 后前端**零改动**即自动走快路径（省掉 N+1 次请求） | `src/app/app.py`（`/api/boards` 返回体） | 主设计师（后端接口字段归属） | ⏳ 待认领 |
 | **T-014** | 2026-11-12 | **主设计师** | `ops/test_dept_group_scope.py` 用例5 两项**真实数据断言失败（既有问题，与 T-0191 无关——stash 验证）**：①苏春景（scj）经**协作部门授权（T-013d）**多见 1 个看板 `1162069797001000238`，断言仍是旧口径 `== 公共看板全集`；②余河（yh）的**架构任命在真实数据中已被清空**（org_appointments=0），可见面归 0，断言 `b_yh and len==基线` 因空集合 falsy 失败。两处都属「真实数据漂移 + 断言口径过期」，需重算口径或改为相对基线 | `ops/test_dept_group_scope.py`（用例5） | 主设计师（`ops/` 测试脚本归属） | ⏳ 待认领 |
 | **T-015** | 2026-11-18 | **主设计师** | `ops/test_t205y_sortset.py` 回归失败 **14 PASS / 9 FAIL（#205aa 回归时发现；stash 双向验证与本改动无关）**。根因=**#205z 与该测试设计的交互**：#205z 把排序配置改为服务端 `user_prefs.sort_cfg` 真源（`_prefPush` 800ms 防抖上传 + 登录时 `loadUserPrefs` 拉取覆盖内存）→ t205y 自身的持久化断言在场景内保存排序即把 admin 的 sort_cfg 行写入本地库（行 updated_at 与回归时刻吻合），且该行**跨测试运行残留** → 下一轮测试登录即被服务端值覆盖内存+回写缓存，测试内 localStorage/SORT_CFG 操控失效 → ②默认配置/③优先级机制/④快照还原/⑤排序与持久化 9 项断言失败。属「测试设计与 #205z 新机制冲突」，非产品缺陷。修复方向：t205y 各场景前后**精确清理 admin 的 sort_cfg 行**（参照 t205z 的 `db_del_sort_cfg`：`DELETE FROM user_prefs WHERE username=? AND key='sort_cfg'`，等防抖 1.2s 后二次删防「复活」）；或夹具改用专用账号。⚠️ 注意：服务端无 DELETE /api/prefs 端点（仅 GET/PUT），清理只能走测试内直连库（key 精确匹配，非宽匹配） | `ops/test_t205y_sortset.py` | 主设计师（`ops/` 测试脚本归属） | ✅ 已处理 · **主设计师** · 2026-11-18 认领闭环（关联 **#205aa-bis**）：①启动前 `db_del_sort_cfg(['admin'])` 清场（⓪ 前置断言）②finally 等 1.2s 防抖落地后二删+零残留断言（⑨）③⑤持久化断言升级为**服务端真源**（GET /api/prefs `sort_cfg.card.order=['due']`）+ localStorage 缓存双口径 ④逐条根因核对：②③④⑤ 的 9 个 FAIL 实际值（如 ③ 得 `['begin','created']`、⑤ DOM 得 `[丙,乙,甲]`=兜底 created 降序）全部与「登录时被上一轮残留 `['begin']` 覆盖」的推演吻合。修复后 **26/26**（23 原有+⓪⑤⑨ 新增 3 条），连跑两遍稳定、check_residue 零残留。**基线变更：t205y 23/23 → 26/26**（建议管家更新 §3.1） |
+
+| **T-016** | 2026-11-26 | **主设计师** | **§3.1 曾把一批已失效的旧 UI 检查脚本当门禁**（2026-11-26 实测）：`test-filter-ui.js` 134 通过/16 失败、`test-org.js` 96/1、`test-org-priority.js` 89/18、`test-board-perm.js` 127/6；`test-real-render.js`/`test-subitem.js`/`test-filter.js` **装载失败**（内部 `<script>` 解析器与现行 `index.html` 不兼容，报 `Cannot read properties of undefined (reading 'match')`）；`ui_check_filter.py` **失败**（选择器取到 `None`）。按 T-208 政策（语义漂移测试直接删 / 一次性验收不写长命测试），处置方向 = 删或按现行结构重写。**已从 §3.1 摘出为 §3.1.2，不再作门禁** | `ops/test-filter-ui.js`、`ops/test-org.js`、`ops/test-org-priority.js`、`ops/test-board-perm.js`、`ops/test-real-render.js`、`ops/test-subitem.js`、`ops/test-filter.js`、`ops/ui_check_filter.py`、`HANDOFF.md §3.1` | 主设计师（测试脚本归属）+ **用户拍板：删 or 重写** | ⏳ 待认领 |
+| **T-017** | 2026-11-26 | **主设计师** | **交接记录索引与归档欠账**（部分已于 2026-11-26 修复）。**已修**：① `INDEX.md` #18–#40 共 20 行「正文在 HANDOFF.md §七 #N」改指真实归档文件；② §六 39 行指针（指向已归档小节）同步改指 `records/R00NN-*.md`；③ §六 #40 / #62 的路径列修正；④ §六 #110（2026-11-13）被转义拆成 6 行的残缺行，按 `.workbuddy/memory/2026-11-13.md` 复原为单行；⑤ `check_index.py` 修正 7 列行的「正文路径」列解析（此前把「涉及文件」当路径，报 #88/#89 假警）。**仍未修**：§七 正文 54 条（上限 3）、§六 151 行（上限 40）、`INDEX.md` 43 行（缺 #44–#130）、重号 #42 / #43 / #117–#121、缺 #125、跳段 #148–#205、**第 3 批归档从未执行**。修复需先定编号归一规则（`#NNN` / `T-xxx` / `#205x` 三套并存），再由专用脚本搬正文 + 重建 INDEX + 回读校验，不可手改 | `HANDOFF.md`（§六/§七）、`docs/handoff/INDEX.md`、`docs/handoff/records/`、`docs/handoff/check_index.py` | **主设计师**（代管文档）+ **用户拍板编号规则** | ⏳ 待认领 |
 
 ### 5.1.1 T-001 详情（已闭环 · 主设计师 认领）
 
@@ -1144,57 +1172,60 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 > **追加规则**：新记录追加在表格**末尾**。序号 = 当前最大序号 + 1。
 > 详细内容见「七、详细记录」中对应小节。
+>
+> 🔴 **2026-11-26 现状说明（T-017）**：历史行序已不单调（#55 / #54 排在 #89 之后，#127–#129d 插在中段），
+> 且存在重号与缺行。**本次起一律追加到表尾**；整表重排 / 重建属第 3 批归档的活，未获用户拍板前不动。
 
 | 序号 | 日期 | 署名 | 类型 | 摘要 | 涉及文件 | 正文路径 |
 |---|---|---|---|---|---|---|
-| #1 | 2026-11-02 | **UI设计师** | 流程建设 | 建立多 Agent 共用交接机制：署名制 + 开工前必读 + 并发写入守则 | `HANDOFF.md` | `HANDOFF.md §七 #1` |
-| #2 | 2026-11-02 | **UI设计师** | 流程建设 | 文档升级为多 Agent 共用：新增「开工前必读」五步、并发写入守则、跨角色禁令、附录 A 使用说明（可转发给其他 Agent） | `HANDOFF.md` | `HANDOFF.md §七 #2` |
-| #3 | 2026-11-02 | **UI设计师** | 基线校准 | 同步期间检测到另一 Agent 并发改动 `src/static/index.html`（+91 行）→ 全量复核并修正本文档行号基线 | `HANDOFF.md` | `HANDOFF.md §七 #3` |
-| #4 | 2026-11-02 | **UI设计师** | 流程建设 | 新增「四、待转交事项」章节：范围外问题只登记不改动，配套处置纪律 | `HANDOFF.md` | `HANDOFF.md §七 #4` |
-| #5 | 2026-11-02 | **UI设计师** | 流程建设 | 新增「四、Agent 台账」章节：上线/下线登记 + 署名唯一性；后续章节顺延至 §五/§六/§七 | `HANDOFF.md` | `HANDOFF.md §七 #5` |
-| #6 | 2026-11-02 | **UI设计师** | 流程建设 | 新增「阅读分层」导航：标注每章必读/按需/增量，§七 只读最近 3 条 + 归档机制 | `HANDOFF.md`、`docs/handoff-archive.md` | `HANDOFF.md §七 #6` |
-| #7 | 2026-11-02 | **主设计师** | 流程建设 | 上线登记 + 认领并闭环 T-001（补署名留痕 / 门禁 7/7 / 补跑 5 组受影响测试 / 确认 `OWNER_NONE` 语义边界） | `HANDOFF.md` | `HANDOFF.md §七 #7` |
-| #8 | 2026-11-02 | **主设计师** | 流程建设 | 新增 §0.3.1「主设计师 ↔ UI设计师 派工边界」：按活的内容分类派工，同一需求「分文件不分行」，同函数体不两人同时改 | `HANDOFF.md` | `HANDOFF.md §七 #8` |
-| #9 | 2026-11-02 | **主设计师** | 流程建设 | **规则修订**：「下线」重定义为**被用户开除**（Agent 常年常驻，交付完状态不变）；**派工权归用户**（需他人改动 → 登记 + 向用户汇报，用户指派，Agent 间不自行指挥） | `HANDOFF.md` | `HANDOFF.md §七 #9` |
-| #10 | 2026-11-02 | **UI设计师** | 界面调整 | 用户提 5 项 UI 修复全部完成：架构部门排序 / 可选板块两行+滚动 / 两带归一整体框 / 筛选 chips 折叠 / 窄屏布局锁定。附 UI 问题排查清单 | `src/static/index.html`、`docs/UI问题排查清单.md` | `HANDOFF.md §七 #10` |
-| #11 | 2026-11-02 | **UI设计师** | 界面调整 | 排查清单中 **UI 职责范围内的问题全部修复**：焦点环通用兜底 / 点击目标≥24px / 对比度全部≥AA / 字号 / aria-label。实测 6 项扫描指标全归零 | `src/static/index.html`、`ops/ui_audit_scan.py`、`docs/UI问题排查清单.md` | `HANDOFF.md §七 #11` |
-| #12 | 2026-11-02 | **UI设计师** | 流程建设 | 固化「**每次提交后同步工作日志**」为硬性规矩（§0.2.1）+ 补记上一轮 3 个提交的日志段落 | `HANDOFF.md`、`.workbuddy/memory/2026-11-02.md` | `HANDOFF.md §七 #12` |
-| #13 | 2026-11-02 | **UI设计师** | 流程记录 | 检出主设计师闭环 **T-002 / T-003**（断言改现行策略 + 部门排序改 JS 按名排序）→ 交接机制首次完整跑通，UI侧零改动 | `HANDOFF.md`、`.workbuddy/memory/2026-11-02.md` | `HANDOFF.md §七 #13` |
-| #14 | 2026-11-02 | **主设计师** | 功能逻辑 + 流程建设 | 闭环 **T-002**（断言改为校验需求5 现行策略 + 同步 `ui_check_filter.py` 同源旧断言）+ **T-003**（部门排序改 JS 按名排序，移除 CSS order 映射）+ **T-004**（`src/.gitignore` 补 `*.bak`）；新发现并登记 **T-005**（需求5 窄屏 gap/padding 收敛遗漏 → 4px 偏差，属 UI 职责） | `src/static/index.html`、`ops/test-filter-ui.js`、`ops/ui_check_filter.py`、`src/.gitignore`、`HANDOFF.md` | `HANDOFF.md §七 #14` |
-| #15 | 2026-11-02 | **UI设计师** | 界面调整 | 闭环 **T-005**：需求5 窄屏锁定补齐 gap/padding/列数/字号/order 五项收敛。10 视口 × 16 属性实测全一致，ui_check_filter 54/0 | `src/static/index.html`、`HANDOFF.md`、`.workbuddy/memory/2026-11-02.md` | `HANDOFF.md §七 #15` |
-| #16 | 2026-11-02 | **主设计师** | 功能逻辑 | 修复看板板块切换三处问题：① 切换彻底联动（不残留上个板块内容）② 空状态提示（该板块暂无数据 / 请选择板块）③ 初始未选板块时内容区为空。统计带改为按板块取数 | `src/static/index.html`、`src/app/app.py` | `HANDOFF.md §七 #16` |
-| #17 | 2026-11-02 | **主设计师** | 后端 + 功能逻辑 | 统计带严格按个人权限：`/api/me` 的部门清单改为**按权限过滤**（只含有可见看板的部门），无权部门不再出现在目录树；新增 `ops/test_overview_perm.py`（23 断言）覆盖统计隔离——此前该接口**从未被测过** | `src/app/app.py`、`ops/test_overview_perm.py`、`ops/test-board-perm.js` | `HANDOFF.md §七 #17` |
-| #18 | 2026-11-02 | **交接管家** | 流程建设 | 交接文档升级为**三层披露结构**：新增「★ 当前状态摘要」结论层（A-15 条当前有效结论）+ §0.5 管家职责与写权限矩阵 + §0.6 版本/日期标注 + 开工与交接检查项；§六 加「正文路径」列；建 `docs/handoff/` 索引与归档区；**§3.1 基线数字按实跑校正**（80→144、44→54） | `HANDOFF.md`、`docs/交接记录文档管理方案.md`、`docs/handoff/INDEX.md` | `HANDOFF.md §七 #18` |
-| #19 | 2026-11-02 | **交接管家** | 流程建设 | **交接管家上线登记**（§4.1）+ **权限边界写死**（§0.5.0：只管交接文档 + 根目录梳理，**无权介入其他项目事项**）；根目录盘点落 `docs/根目录梳理.md`；README 目录结构校准（行号实测 + 补 `HANDOFF.md` / `docs/handoff/` + 新增「交接文档怎么读」入口） | `HANDOFF.md`、`docs/根目录梳理.md`、`README.md` | `HANDOFF.md §七 #19` |
-| #20 | 2026-11-02 | **交接管家** | 流程建设 | **首次归档（第 1 批）**：#1–#17 拆入 `docs/handoff/records/`（一期一文件），主文档 **2408 → 1299 行**，§七 只留 #18–#20，§六 20 行全保留且路径指向归档；`工作转移手册.md` 入库；`TAPD地址.txt` 按用户指示保留原位 | `HANDOFF.md`、`docs/handoff/INDEX.md`、`docs/handoff/records/`、`工作转移手册.md` | `HANDOFF.md §七 #20` |
-| #21 | 2026-11-02 | **主设计师** | 后端 + 功能逻辑 | 统一看板/板块/统计三层权限过滤：`/api/boards` 的 card_count 与 col_years 改走 `filter_rows`（此前只做看板级过滤 → 板块白名单收窄后卡片数仍显示全量，实测 6 vs 2）；`/api/boards/{id}/columns` 的 counts 一并过滤。顶栏入口按权限隐藏：新增 `applyPermissionUI()`，「看板管理」（require_admin）与「更多」里的「恢复」「导入」（require_editor）无权限即不显示 | `src/app/app.py`、`src/static/index.html`、`ops/test_board_perm_matrix.py`、`ops/ui_check_perm_entries.py` | `HANDOFF.md §七 #21` |
-| #22 | 2026-11-02 | **主设计师** | 流程建设 | **立规 §3.3「测试夹具与基线纪律」**：一天内因临时数据污染导致测试假性失败三次（`__ui_`/`__pv_` 夹具没清干净 → `ui_check_tree.py` 的「仍 36 人」断言失败 → 误以为代码坏了）。三条纪律（夹具 `try/finally` 自清理 / 断言禁用绝对基线数字改相对基线 / 一次性实测数据测完立刻删）+ stash 诊断法；并把 `ui_check_tree.py` 的 `36` 改为实测基线 | `HANDOFF.md`、`ops/ui_check_tree.py` | `HANDOFF.md §七 #22` |
-| #23 | 2026-11-02 | **UI设计师** | 界面调整 | 筛选明细（#filterHint）**独占一行**（原被 260px 限宽截断）+ 有选中项时**隐藏默认提示词**（:has() 检测 chip）；连带补齐需求5 遗漏的**工具栏宽度锁定**（.toolbar-left 843px / .toolbar 1172px） | `src/static/index.html`、`HANDOFF.md` | `HANDOFF.md §七 #23` |
-| #24 | 2026-11-02 | **UI设计师** | 界面调整 | 已选项改为**计数徽标**（「已选 3」）—— 框内不再显示已选项文本，展示合并到**树节点勾选态**与**下方筛选明细行**；实测宽度恒定（field 85px / 徽标 49px） | `src/static/index.html`、`HANDOFF.md` | `HANDOFF.md §七 #24` |
-| #25 | 2026-11-02 | **主设计师** | 后端 + 功能逻辑 + 流程建设 | **术语纠正（看板 vs 板块）**：顶部「可选板块」带实际渲染的是 `boards` 表（=看板）→ 标题与相关文案全部改为「可选看板」，并统一 `ME.boards`/`curBoard`=看板、`board_columns`/`column_id`=板块的口径；**ACL 层**：看板与板块各加 `owner`+`participants`，仅负责人/参与人可见（与既有权限链取交集，未配置 ACL 的层级不额外收窄），覆盖列表/计数/搜索/部门页/筛选候选全部入口；**数据清理**：新增 `ops/cleanup_empty.py` + 运行时 `cleanup_empty_columns_and_boards()`，无事项的板块删除、空看板一并删除 | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/cleanup_empty.py`、`ops/test_acl_scope.py`、`ops/test-filter-ui.js`、`ops/ui_check_board_switch.py` | `HANDOFF.md §七 #25` |
-| #26 | 2026-11-02 | **UI设计师** | 界面调整 | 搜索框按实测字宽拉宽（167px，placeholder 完整可见）+ 「更多」去掉 ⋯ 前缀 + 备份/恢复/模板/导入/导出 独立成【导入导出】按钮（两菜单互斥）。连带同步工具栏锁定值 843→875 / 1172→1204 | `src/static/index.html`、`HANDOFF.md` | `HANDOFF.md §七 #26` |
-| #27 | 2026-11-02 | **UI设计师** | 界面调整 | 【导入导出】按钮双 emoji（📥📤）改单 emoji **🔄**（菜单内 📥 已被「恢复/导入」占用，🔄 与 5 项全不重复）；实测宽度 99px 排布整齐 | `src/static/index.html`、`HANDOFF.md` | `HANDOFF.md §七 #27` |
-| #28 | 2026-11-02 | **主设计师** | 后端 | **修复小组成员继承父部门看板**（苏春景可见全部 7 个看板的根因）：`_member_authority_nodes()` 把小组节点**向上提升**到部门祖先 → `_dept_stage_boards()` 再把 scope 里的 id 一律当部门查归属看板 → 费用组/税务组成员被当成核算部成员。修复：新增 `_member_appointed_nodes()`（原始任命节点）+ 第一层改用 `_node_bound_boards()` 按节点类型派生 + `_group_boards()` 不再沿父链收集。修复后苏春景/谭亚利 → 0 个看板，王伟娜/余河不受影响 | `src/app/app.py`、`ops/test_dept_group_scope.py`、`ops/test-board-perm.js`、`ops/ui_check_perm_entries.py` | `HANDOFF.md §七 #28` |
-| #29 | 2026-11-02 | **主设计师** | 界面调整 + 文档 | **平台改名**：「财务工作事项平台」→「**财务综合事务平台**」，并加英文首字母缩写 **FISP**（*Financial Integrated Service Platform*）。中文名后挂 `.abbr` 徽标（小号浅色 inline-block，同行不折行）；登录页补英文全称行；旧名称全站清零 | `src/static/index.html`、`src/static/login.html`、`src/app/app.py`、`ops/ui_check_brand.py`、`docs/调试指南.md`、`docs/UI问题排查清单.md`、`docs/交接记录文档管理方案.md`、`工作转移手册.md` | `HANDOFF.md §七 #29` |
-| #30 | 2026-11-02 | **主设计师** | 后端 + 界面调整 + 文档 | **权限来源收敛**（用户拍板）：①**看板负责人 = 管理权**（可改看板基本信息），**不再收窄可见性**；②**谁能看见看板统一由【架构管理】的看板绑定决定**；③**参与人机制整体下线**；④**板块负责人移入【板块编辑】**配置；⑤负责人选择改为**树状图单选**（复用筛选栏「👤 人员」的架构树），未开通账号的人置灰不可选 | `src/app/app.py`、`src/static/index.html`、`ops/test_owner_scope.py`、`ops/test_acl_scope.py`、`ops/ui_check_owner.py`、`docs/调试指南.md` | `HANDOFF.md §七 #30` |
-| #31 | 2026-11-03 | **主设计师** | 后端 + 流程建设 | **分级权限模型**（架构 > 看板 > 板块 > 事项）：新增 `src/app/perm.py` 权限内核（角色等级序 + 继承 + 资源链 + 统一错误体）；四层资源统一记录 `owner` + 参与人集合；16 个写接口接入分级校验；写接口粗闸门 `require_editor` → `require_writer`；管理员超脱但仅超管可配置管理员权限 | `src/app/perm.py`（新增）、`src/app/app.py`、`src/app/init_db.py`、`ops/test_perm_matrix.py`（新增）、`ops/test_owner_scope.py`、`ops/test_perm_scope.py`、`ops/test_copy_week.py`、`docs/调试指南.md` | `HANDOFF.md §七 #31` |
-| #32 | 2026-11-03 | **主设计师** | 前端 + 后端 | **菜单顺序与权限动态渲染**：【架构管理】入口移到【架构部门】带之后、【看板管理】入口移到【可选看板】带之后；两个管理页面按当前成员权限**动态渲染可配置范围**（入口按权限隐藏、条目按权限置灰、按钮按权限不渲染）；后端 `/api/me`、`/api/boards`、`/api/org/tree` 暴露能力位，前端只消费不推断 | `src/app/app.py`、`src/static/index.html`、`ops/test_perm_backend.py`（新增）、`ops/ui_check_perm_render.py`（新增）、`ops/test-board-perm.js`、`ops/ui_check_filter.py`、`ops/ui_check_perm_entries.py`、`docs/调试指南.md` | `HANDOFF.md §七 #32` |
-| #33 | 2026-11-03 | **UI设计师** | 界面调整 | 两个管理入口**并入所属带的标题行右侧**（架构管理→架构部门带 / 看板管理→可选看板带），导航区四带收为两带、topbar 559→416px；按钮文字**去掉「打开」**。uid=197609(admin) gid=197121 groups=197121 保持不变 → 权限逻辑零改动 | `src/static/index.html`、`ops/ui_check_entry_pos.py`、`HANDOFF.md` | `HANDOFF.md §七 #33` |
+| #1 | 2026-11-02 | **UI设计师** | 流程建设 | 建立多 Agent 共用交接机制：署名制 + 开工前必读 + 并发写入守则 | `HANDOFF.md` | `docs/handoff/records/R0001-2026-11-02-建立多 Agent 共用交接机制.md` |
+| #2 | 2026-11-02 | **UI设计师** | 流程建设 | 文档升级为多 Agent 共用：新增「开工前必读」五步、并发写入守则、跨角色禁令、附录 A 使用说明（可转发给其他 Agent） | `HANDOFF.md` | `docs/handoff/records/R0002-2026-11-02-文档升级为多 Agent 共用格式.md` |
+| #3 | 2026-11-02 | **UI设计师** | 基线校准 | 同步期间检测到另一 Agent 并发改动 `src/static/index.html`（+91 行）→ 全量复核并修正本文档行号基线 | `HANDOFF.md` | `docs/handoff/records/R0003-2026-11-02-并发改动检出与行号基线校准.md` |
+| #4 | 2026-11-02 | **UI设计师** | 流程建设 | 新增「四、待转交事项」章节：范围外问题只登记不改动，配套处置纪律 | `HANDOFF.md` | `docs/handoff/records/R0004-2026-11-02-新增待转交事项章节.md` |
+| #5 | 2026-11-02 | **UI设计师** | 流程建设 | 新增「四、Agent 台账」章节：上线/下线登记 + 署名唯一性；后续章节顺延至 §五/§六/§七 | `HANDOFF.md` | `docs/handoff/records/R0005-2026-11-02-新增 Agent 台账章节.md` |
+| #6 | 2026-11-02 | **UI设计师** | 流程建设 | 新增「阅读分层」导航：标注每章必读/按需/增量，§七 只读最近 3 条 + 归档机制 | `HANDOFF.md`、`docs/handoff-archive.md` | `docs/handoff/records/R0006-2026-11-02-新增阅读分层导航.md` |
+| #7 | 2026-11-02 | **主设计师** | 流程建设 | 上线登记 + 认领并闭环 T-001（补署名留痕 / 门禁 7/7 / 补跑 5 组受影响测试 / 确认 `OWNER_NONE` 语义边界） | `HANDOFF.md` | `docs/handoff/records/R0007-2026-11-02-上线登记与闭环 T-001.md` |
+| #8 | 2026-11-02 | **主设计师** | 流程建设 | 新增 §0.3.1「主设计师 ↔ UI设计师 派工边界」：按活的内容分类派工，同一需求「分文件不分行」，同函数体不两人同时改 | `HANDOFF.md` | `docs/handoff/records/R0008-2026-11-02-新增主设计师与 UI设计师 派工边界.md` |
+| #9 | 2026-11-02 | **主设计师** | 流程建设 | **规则修订**：「下线」重定义为**被用户开除**（Agent 常年常驻，交付完状态不变）；**派工权归用户**（需他人改动 → 登记 + 向用户汇报，用户指派，Agent 间不自行指挥） | `HANDOFF.md` | `docs/handoff/records/R0009-2026-11-02-规则修订-下线等于开除与派工权归用户.md` |
+| #10 | 2026-11-02 | **UI设计师** | 界面调整 | 用户提 5 项 UI 修复全部完成：架构部门排序 / 可选板块两行+滚动 / 两带归一整体框 / 筛选 chips 折叠 / 窄屏布局锁定。附 UI 问题排查清单 | `src/static/index.html`、`docs/UI问题排查清单.md` | `docs/handoff/records/R0010-2026-11-02-5 项 UI 修复与问题排查清单.md` |
+| #11 | 2026-11-02 | **UI设计师** | 界面调整 | 排查清单中 **UI 职责范围内的问题全部修复**：焦点环通用兜底 / 点击目标≥24px / 对比度全部≥AA / 字号 / aria-label。实测 6 项扫描指标全归零 | `src/static/index.html`、`ops/ui_audit_scan.py`、`docs/UI问题排查清单.md` | `docs/handoff/records/R0011-2026-11-02-UI 职责范围内问题全部修复.md` |
+| #12 | 2026-11-02 | **UI设计师** | 流程建设 | 固化「**每次提交后同步工作日志**」为硬性规矩（§0.2.1）+ 补记上一轮 3 个提交的日志段落 | `HANDOFF.md`、`.workbuddy/memory/2026-11-02.md` | `docs/handoff/records/R0012-2026-11-02-固化提交后同步工作日志.md` |
+| #13 | 2026-11-02 | **UI设计师** | 流程记录 | 检出主设计师闭环 **T-002 / T-003**（断言改现行策略 + 部门排序改 JS 按名排序）→ 交接机制首次完整跑通，UI侧零改动 | `HANDOFF.md`、`.workbuddy/memory/2026-11-02.md` | `docs/handoff/records/R0013-2026-11-02-检出主设计师闭环 T-002 T-003.md` |
+| #14 | 2026-11-02 | **主设计师** | 功能逻辑 + 流程建设 | 闭环 **T-002**（断言改为校验需求5 现行策略 + 同步 `ui_check_filter.py` 同源旧断言）+ **T-003**（部门排序改 JS 按名排序，移除 CSS order 映射）+ **T-004**（`src/.gitignore` 补 `*.bak`）；新发现并登记 **T-005**（需求5 窄屏 gap/padding 收敛遗漏 → 4px 偏差，属 UI 职责） | `src/static/index.html`、`ops/test-filter-ui.js`、`ops/ui_check_filter.py`、`src/.gitignore`、`HANDOFF.md` | `docs/handoff/records/R0014-2026-11-02-闭环 T-002 T-003 T-004 新登记 T-005.md` |
+| #15 | 2026-11-02 | **UI设计师** | 界面调整 | 闭环 **T-005**：需求5 窄屏锁定补齐 gap/padding/列数/字号/order 五项收敛。10 视口 × 16 属性实测全一致，ui_check_filter 54/0 | `src/static/index.html`、`HANDOFF.md`、`.workbuddy/memory/2026-11-02.md` | `docs/handoff/records/R0015-2026-11-02-闭环 T-005 窄屏 4px 缺口.md` |
+| #16 | 2026-11-02 | **主设计师** | 功能逻辑 | 修复看板板块切换三处问题：① 切换彻底联动（不残留上个板块内容）② 空状态提示（该板块暂无数据 / 请选择板块）③ 初始未选板块时内容区为空。统计带改为按板块取数 | `src/static/index.html`、`src/app/app.py` | `docs/handoff/records/R0016-2026-11-02-修复看板板块切换三处问题.md` |
+| #17 | 2026-11-02 | **主设计师** | 后端 + 功能逻辑 | 统计带严格按个人权限：`/api/me` 的部门清单改为**按权限过滤**（只含有可见看板的部门），无权部门不再出现在目录树；新增 `ops/test_overview_perm.py`（23 断言）覆盖统计隔离——此前该接口**从未被测过** | `src/app/app.py`、`ops/test_overview_perm.py`、`ops/test-board-perm.js` | `docs/handoff/records/R0017-2026-11-02-统计带严格按个人权限.md` |
+| #18 | 2026-11-02 | **交接管家** | 流程建设 | 交接文档升级为**三层披露结构**：新增「★ 当前状态摘要」结论层（A-15 条当前有效结论）+ §0.5 管家职责与写权限矩阵 + §0.6 版本/日期标注 + 开工与交接检查项；§六 加「正文路径」列；建 `docs/handoff/` 索引与归档区；**§3.1 基线数字按实跑校正**（80→144、44→54） | `HANDOFF.md`、`docs/交接记录文档管理方案.md`、`docs/handoff/INDEX.md` | `docs/handoff/records/R0018-2026-11-02-交接文档升级为三层披露结构（摘要层 - 索引层 - 归档区）.md` |
+| #19 | 2026-11-02 | **交接管家** | 流程建设 | **交接管家上线登记**（§4.1）+ **权限边界写死**（§0.5.0：只管交接文档 + 根目录梳理，**无权介入其他项目事项**）；根目录盘点落 `docs/根目录梳理.md`；README 目录结构校准（行号实测 + 补 `HANDOFF.md` / `docs/handoff/` + 新增「交接文档怎么读」入口） | `HANDOFF.md`、`docs/根目录梳理.md`、`README.md` | `docs/handoff/records/R0019-2026-11-02-交接管家上线登记 + 权限边界写死 + 根目录梳理.md` |
+| #20 | 2026-11-02 | **交接管家** | 流程建设 | **首次归档（第 1 批）**：#1–#17 拆入 `docs/handoff/records/`（一期一文件），主文档 **2408 → 1299 行**，§七 只留 #18–#20，§六 20 行全保留且路径指向归档；`工作转移手册.md` 入库；`TAPD地址.txt` 按用户指示保留原位 | `HANDOFF.md`、`docs/handoff/INDEX.md`、`docs/handoff/records/`、`工作转移手册.md` | `docs/handoff/records/R0020-2026-11-02-首次归档（第 1 批）—— #1–#16 拆入归档区，主文档瘦身过半.md` |
+| #21 | 2026-11-02 | **主设计师** | 后端 + 功能逻辑 | 统一看板/板块/统计三层权限过滤：`/api/boards` 的 card_count 与 col_years 改走 `filter_rows`（此前只做看板级过滤 → 板块白名单收窄后卡片数仍显示全量，实测 6 vs 2）；`/api/boards/{id}/columns` 的 counts 一并过滤。顶栏入口按权限隐藏：新增 `applyPermissionUI()`，「看板管理」（require_admin）与「更多」里的「恢复」「导入」（require_editor）无权限即不显示 | `src/app/app.py`、`src/static/index.html`、`ops/test_board_perm_matrix.py`、`ops/ui_check_perm_entries.py` | `docs/handoff/records/R0021-2026-11-02-统一看板-板块-统计三层权限过滤 + 顶栏入口按权限隐藏.md` |
+| #22 | 2026-11-02 | **主设计师** | 流程建设 | **立规 §3.3「测试夹具与基线纪律」**：一天内因临时数据污染导致测试假性失败三次（`__ui_`/`__pv_` 夹具没清干净 → `ui_check_tree.py` 的「仍 36 人」断言失败 → 误以为代码坏了）。三条纪律（夹具 `try/finally` 自清理 / 断言禁用绝对基线数字改相对基线 / 一次性实测数据测完立刻删）+ stash 诊断法；并把 `ui_check_tree.py` 的 `36` 改为实测基线 | `HANDOFF.md`、`ops/ui_check_tree.py` | `docs/handoff/records/R0022-2026-11-02-立规 §3.3「测试夹具与基线纪律」（连续踩坑三次后固化）.md` |
+| #23 | 2026-11-02 | **UI设计师** | 界面调整 | 筛选明细（#filterHint）**独占一行**（原被 260px 限宽截断）+ 有选中项时**隐藏默认提示词**（:has() 检测 chip）；连带补齐需求5 遗漏的**工具栏宽度锁定**（.toolbar-left 843px / .toolbar 1172px） | `src/static/index.html`、`HANDOFF.md` | `docs/handoff/records/R0023-2026-11-02-筛选明细独占一行 + 有选中项时隐藏默认提示词.md` |
+| #24 | 2026-11-02 | **UI设计师** | 界面调整 | 已选项改为**计数徽标**（「已选 3」）—— 框内不再显示已选项文本，展示合并到**树节点勾选态**与**下方筛选明细行**；实测宽度恒定（field 85px / 徽标 49px） | `src/static/index.html`、`HANDOFF.md` | `docs/handoff/records/R0024-2026-11-02-已选项改为计数徽标 —— 展示合并到树节点与筛选明细行.md` |
+| #25 | 2026-11-02 | **主设计师** | 后端 + 功能逻辑 + 流程建设 | **术语纠正（看板 vs 板块）**：顶部「可选板块」带实际渲染的是 `boards` 表（=看板）→ 标题与相关文案全部改为「可选看板」，并统一 `ME.boards`/`curBoard`=看板、`board_columns`/`column_id`=板块的口径；**ACL 层**：看板与板块各加 `owner`+`participants`，仅负责人/参与人可见（与既有权限链取交集，未配置 ACL 的层级不额外收窄），覆盖列表/计数/搜索/部门页/筛选候选全部入口；**数据清理**：新增 `ops/cleanup_empty.py` + 运行时 `cleanup_empty_columns_and_boards()`，无事项的板块删除、空看板一并删除 | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/cleanup_empty.py`、`ops/test_acl_scope.py`、`ops/test-filter-ui.js`、`ops/ui_check_board_switch.py` | `docs/handoff/records/R0025-2026-11-02-术语纠正（看板≠板块）+ 看板-板块 ACL + 空板块清理.md` |
+| #26 | 2026-11-02 | **UI设计师** | 界面调整 | 搜索框按实测字宽拉宽（167px，placeholder 完整可见）+ 「更多」去掉 ⋯ 前缀 + 备份/恢复/模板/导入/导出 独立成【导入导出】按钮（两菜单互斥）。连带同步工具栏锁定值 843→875 / 1172→1204 | `src/static/index.html`、`HANDOFF.md` | `docs/handoff/records/R0026-2026-11-02-搜索框拉宽 + 「更多」去前缀 + 新增独立【导入导出】按钮.md` |
+| #27 | 2026-11-02 | **UI设计师** | 界面调整 | 【导入导出】按钮双 emoji（📥📤）改单 emoji **🔄**（菜单内 📥 已被「恢复/导入」占用，🔄 与 5 项全不重复）；实测宽度 99px 排布整齐 | `src/static/index.html`、`HANDOFF.md` | `docs/handoff/records/R0027-2026-11-02-【导入导出】按钮双 emoji 改单 emoji.md` |
+| #28 | 2026-11-02 | **主设计师** | 后端 | **修复小组成员继承父部门看板**（苏春景可见全部 7 个看板的根因）：`_member_authority_nodes()` 把小组节点**向上提升**到部门祖先 → `_dept_stage_boards()` 再把 scope 里的 id 一律当部门查归属看板 → 费用组/税务组成员被当成核算部成员。修复：新增 `_member_appointed_nodes()`（原始任命节点）+ 第一层改用 `_node_bound_boards()` 按节点类型派生 + `_group_boards()` 不再沿父链收集。修复后苏春景/谭亚利 → 0 个看板，王伟娜/余河不受影响 | `src/app/app.py`、`ops/test_dept_group_scope.py`、`ops/test-board-perm.js`、`ops/ui_check_perm_entries.py` | `docs/handoff/records/R0028-2026-11-02-修复小组成员继承父部门看板（苏春景可见全部看板的根因）.md` |
+| #29 | 2026-11-02 | **主设计师** | 界面调整 + 文档 | **平台改名**：「财务工作事项平台」→「**财务综合事务平台**」，并加英文首字母缩写 **FISP**（*Financial Integrated Service Platform*）。中文名后挂 `.abbr` 徽标（小号浅色 inline-block，同行不折行）；登录页补英文全称行；旧名称全站清零 | `src/static/index.html`、`src/static/login.html`、`src/app/app.py`、`ops/ui_check_brand.py`、`docs/调试指南.md`、`docs/UI问题排查清单.md`、`docs/交接记录文档管理方案.md`、`工作转移手册.md` | `docs/handoff/records/R0029-2026-11-02-平台改名「财务综合事务平台」+ 英文缩写 FISP.md` |
+| #30 | 2026-11-02 | **主设计师** | 后端 + 界面调整 + 文档 | **权限来源收敛**（用户拍板）：①**看板负责人 = 管理权**（可改看板基本信息），**不再收窄可见性**；②**谁能看见看板统一由【架构管理】的看板绑定决定**；③**参与人机制整体下线**；④**板块负责人移入【板块编辑】**配置；⑤负责人选择改为**树状图单选**（复用筛选栏「👤 人员」的架构树），未开通账号的人置灰不可选 | `src/app/app.py`、`src/static/index.html`、`ops/test_owner_scope.py`、`ops/test_acl_scope.py`、`ops/ui_check_owner.py`、`docs/调试指南.md` | `docs/handoff/records/R0030-2026-11-02-权限来源收敛：负责人=管理权，可见性统一走架构绑定.md` |
+| #31 | 2026-11-03 | **主设计师** | 后端 + 流程建设 | **分级权限模型**（架构 > 看板 > 板块 > 事项）：新增 `src/app/perm.py` 权限内核（角色等级序 + 继承 + 资源链 + 统一错误体）；四层资源统一记录 `owner` + 参与人集合；16 个写接口接入分级校验；写接口粗闸门 `require_editor` → `require_writer`；管理员超脱但仅超管可配置管理员权限 | `src/app/perm.py`（新增）、`src/app/app.py`、`src/app/init_db.py`、`ops/test_perm_matrix.py`（新增）、`ops/test_owner_scope.py`、`ops/test_perm_scope.py`、`ops/test_copy_week.py`、`docs/调试指南.md` | `docs/handoff/records/R0031-2026-11-03-分级权限模型（架构 - 看板 - 板块 - 事项）.md` |
+| #32 | 2026-11-03 | **主设计师** | 前端 + 后端 | **菜单顺序与权限动态渲染**：【架构管理】入口移到【架构部门】带之后、【看板管理】入口移到【可选看板】带之后；两个管理页面按当前成员权限**动态渲染可配置范围**（入口按权限隐藏、条目按权限置灰、按钮按权限不渲染）；后端 `/api/me`、`/api/boards`、`/api/org/tree` 暴露能力位，前端只消费不推断 | `src/app/app.py`、`src/static/index.html`、`ops/test_perm_backend.py`（新增）、`ops/ui_check_perm_render.py`（新增）、`ops/test-board-perm.js`、`ops/ui_check_filter.py`、`ops/ui_check_perm_entries.py`、`docs/调试指南.md` | `docs/handoff/records/R0032-2026-11-03-菜单顺序与权限动态渲染.md` |
+| #33 | 2026-11-03 | **UI设计师** | 界面调整 | 两个管理入口**并入所属带的标题行右侧**（架构管理→架构部门带 / 看板管理→可选看板带），导航区四带收为两带、topbar 559→416px；按钮文字**去掉「打开」**。uid=197609(admin) gid=197121 groups=197121 保持不变 → 权限逻辑零改动 | `src/static/index.html`、`ops/ui_check_entry_pos.py`、`HANDOFF.md` | `docs/handoff/records/R0033-2026-11-03-管理入口并入所属带的标题行 + 按钮去掉「打开」.md` |
 | #33a | 2026-11-03 | **UI设计师** | 界面调整 | **#33 续**：删除**管理员视角**的权限说明文字（「管理员 · 可维护全部架构节点与看板绑定」= 范围无限制的废话）；**受限用户**（架构负责人）的「可配置 N 个节点」范围信息保留。实测两角色：管理员无说明节点，架构负责人保留 | `src/static/index.html`、`ops/ui_check_entry_pos.py`、`HANDOFF.md` | `docs/handoff/records/R0033-2026-11-03-管理入口并入所属带的标题行 + 按钮去掉「打开」.md` |
-| #34 | 2026-11-03 | **UI设计师** | 界面调整 | 看板管理弹窗**左列 340→410px**（名称不再两行、徽标不竖排、meta 落一行）+ 去列表身份徽标 + 筛选框 placeholder 清空 + 去「统计概览」标题 + 去 🏠 emoji + **双击可选看板取消选择**（含顺带修掉 reload 的过期响应竞态） | `src/static/index.html`、`ops/ui_check_ui_slim.py`、`HANDOFF.md` | `HANDOFF.md §七 #34` |
-| #35 | 2026-11-03 | **UI设计师** | 界面调整 | **归属年份筛选**从顶栏移到【可选看板】带标题行；**导入导出**从顶栏移到下方工具栏右侧（与展开/折叠板块同组）。纯 DOM 移动，id 全保留 → 权限与年份逻辑零改动；工具栏右栏锁宽按自然宽度重算 287→400px | `src/static/index.html`、`HANDOFF.md` | `HANDOFF.md §七 #35` |
-| #36 | 2026-11-03 | **UI设计师** | 界面调整 | 【管理公告】按钮移到公告栏**右上角**（伪元素标题改为真实 DOM 标题行）；三个统计方块移到**公告栏下方**（公告栏撑满右半剩余高度，宽度天然不超出）；「成员与账号管理」改名**账号管理**，与【操作日志】一起收进【更多】菜单（T-007 自然闭环） | `src/static/index.html`、`HANDOFF.md` | `HANDOFF.md §七 #36` |
-| #37 | 2026-11-03 | **UI设计师** | 界面调整 | 主页按钮**靠右**（距块右缘 146→16px） + 统计卡底边与「可选看板」底边**对齐**（差 34→0px） + 公告标题字体与架构部门**一致**（13px/700） + 搜索栏**加宽**且导入导出右侧**无空白**（72→1px） | `src/static/index.html`、`ops/ui_check_layout_align.py`、`HANDOFF.md` | `HANDOFF.md §七 #37` |
-| #38 | 2026-11-03 | **UI设计师** | 界面调整 | **对齐基准修正**：统计卡底由对齐「可选看板带底」改为对齐左侧**白底卡片底**（margin 抵消法 → grid stretch **天然对齐**，差值 0px）；顶部区紧凑化（`.topbar-main` 空行 gap −20px / navgroup padding-bottom −5px / wrap padding-top −4px，topbar 329→304px，统计卡下方空隙 50→12px） | `src/static/index.html`、`ops/ui_check_layout_align.py`、`HANDOFF.md` | `HANDOFF.md §七 #38` |
-| #39 | 2026-11-03 | **UI设计师** | 界面调整 | 删除两个管理入口旁的**权限范围说明文字**（架构负责人 · 可配置 N 个节点… / 可配置 N 个看板）——由「仅管理员隐藏」改为**所有角色一律不显示**（代码层面移除渲染入口 + 清掉无引用 CSS）；实测管理员与架构负责人两种视角均无说明，权限逻辑不受影响 | `src/static/index.html`、`ops/ui_check_entry_pos.py`、`HANDOFF.md` | `HANDOFF.md §七 #39` |
-| #40 | 2026-11-03 | **UI设计师** | 界面调整 | 看板管理：列表**恢复滚动**（`setBcListScroll` 的 `overflow:hidden`→`auto`，恰好 7 个看板时中招） + 去中心节点「（全部看板 · 对全员展示）」附注 + 归属部门筛选**按权限过滤** + **新增负责人筛选**（管理员走树弹窗选人／受限用户降级为 owner 账号下拉，因 `/api/team` 对非管理员清空 account） | `src/static/index.html`、`HANDOFF.md` | `HANDOFF.md §七 #40` |
+| #34 | 2026-11-03 | **UI设计师** | 界面调整 | 看板管理弹窗**左列 340→410px**（名称不再两行、徽标不竖排、meta 落一行）+ 去列表身份徽标 + 筛选框 placeholder 清空 + 去「统计概览」标题 + 去 🏠 emoji + **双击可选看板取消选择**（含顺带修掉 reload 的过期响应竞态） | `src/static/index.html`、`ops/ui_check_ui_slim.py`、`HANDOFF.md` | `docs/handoff/records/R0034-2026-11-03-看板管理弹窗加宽去身份徽标 + 三处界面精简 + 双击取消选择.md` |
+| #35 | 2026-11-03 | **UI设计师** | 界面调整 | **归属年份筛选**从顶栏移到【可选看板】带标题行；**导入导出**从顶栏移到下方工具栏右侧（与展开/折叠板块同组）。纯 DOM 移动，id 全保留 → 权限与年份逻辑零改动；工具栏右栏锁宽按自然宽度重算 287→400px | `src/static/index.html`、`HANDOFF.md` | `docs/handoff/records/R0035-2026-11-03-归属年份筛选移到可选看板带 + 导入导出移到板块筛选栏.md` |
+| #36 | 2026-11-03 | **UI设计师** | 界面调整 | 【管理公告】按钮移到公告栏**右上角**（伪元素标题改为真实 DOM 标题行）；三个统计方块移到**公告栏下方**（公告栏撑满右半剩余高度，宽度天然不超出）；「成员与账号管理」改名**账号管理**，与【操作日志】一起收进【更多】菜单（T-007 自然闭环） | `src/static/index.html`、`HANDOFF.md` | `docs/handoff/records/R0036-2026-11-03-公告管理按钮移右上角 + 统计方块移到公告栏下方 + 账号管理-操作日志进「更多.md` |
+| #37 | 2026-11-03 | **UI设计师** | 界面调整 | 主页按钮**靠右**（距块右缘 146→16px） + 统计卡底边与「可选看板」底边**对齐**（差 34→0px） + 公告标题字体与架构部门**一致**（13px/700） + 搜索栏**加宽**且导入导出右侧**无空白**（72→1px） | `src/static/index.html`、`ops/ui_check_layout_align.py`、`HANDOFF.md` | `docs/handoff/records/R0037-2026-11-03-主页按钮靠右 + 统计卡底边对齐可选看板 + 公告字体对齐 + 搜索栏加宽.md` |
+| #38 | 2026-11-03 | **UI设计师** | 界面调整 | **对齐基准修正**：统计卡底由对齐「可选看板带底」改为对齐左侧**白底卡片底**（margin 抵消法 → grid stretch **天然对齐**，差值 0px）；顶部区紧凑化（`.topbar-main` 空行 gap −20px / navgroup padding-bottom −5px / wrap padding-top −4px，topbar 329→304px，统计卡下方空隙 50→12px） | `src/static/index.html`、`ops/ui_check_layout_align.py`、`HANDOFF.md` | `docs/handoff/records/R0038-2026-11-03-统计卡对齐基准修正（改为白卡底）+ 顶部区紧凑化.md` |
+| #39 | 2026-11-03 | **UI设计师** | 界面调整 | 删除两个管理入口旁的**权限范围说明文字**（架构负责人 · 可配置 N 个节点… / 可配置 N 个看板）——由「仅管理员隐藏」改为**所有角色一律不显示**（代码层面移除渲染入口 + 清掉无引用 CSS）；实测管理员与架构负责人两种视角均无说明，权限逻辑不受影响 | `src/static/index.html`、`ops/ui_check_entry_pos.py`、`HANDOFF.md` | `docs/handoff/records/R0039-2026-11-03-删除入口旁的权限范围说明（所有角色）.md` |
+| #40 | 2026-11-03 | **UI设计师** | 界面调整 | 看板管理：列表**恢复滚动**（`setBcListScroll` 的 `overflow:hidden`→`auto`，恰好 7 个看板时中招） + 去中心节点「（全部看板 · 对全员展示）」附注 + 归属部门筛选**按权限过滤** + **新增负责人筛选**（管理员走树弹窗选人／受限用户降级为 owner 账号下拉，因 `/api/team` 对非管理员清空 account） | `src/static/index.html`、`HANDOFF.md` | `docs/handoff/records/R0040-2026-11-03-看板管理：恢复滚动 + 去中心附注 + 部门筛选跟权限 + 负责人筛选.md` |
 | #56 | 2026-11-04 | **主设计师** | 前端 | **操作归拢（含两轮口径修正）**：①「＋ 子事项」（事项行）、「＋ 事项」（板块行）并入「操作 ▾」菜单，tail 移除 slot-sub（三行同步），宽度让给标题；②工具栏「展开/折叠/导入导出/+新建板块」并入「操作 ▾」（refreshToolbarOps 按权限注册）；③最终口径（用户两轮反馈）：**备份/恢复 = 管理员级，放顶部【更多】，非管理员不展现；模板/导入/导出 = 留在板块筛选的操作菜单**（导入=editor）；④工具栏右锁 452→158px、搜索框 max-width 520→760 拉宽吃满剩余（实测 550px 无空白）；⑤ops-btn 尺寸与行内其他按钮适配 | `src/static/index.html`、`ops/ui_check_ops_merge.py`（新增） | `HANDOFF.md §七 #56` |
 | #57 | 2026-11-04 | **主设计师** | 前端 + 后端 | **七项调整**：①【清空筛选】按钮配蓝色底色；②板块进度条改为**固定宽度**（≈两个周数列，200px）、**右端与负责人列起点精确对齐**、剩余空间全部留给标题；③板块新增「完成情况」字段（由板块负责人在编辑界面手动选择，其他成员 403 只读），目录中以状态标签展示，同时把**目录中事项的完成情况改为只读展示**（移除点击切换）；④【备份/恢复】改为**面向全局**（导出/还原整个架构：看板/板块/事项/子事项/成员/组织架构，管理员级）；⑤【导出】改为**事项级一维表**且**受当前页面筛选条件影响**（列表与导出共用同一套过滤函数）；⑥「导出EXCEL」→「导出（xlsx）」；⑦导入/导出/模板三项去掉 emoji | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/test_hp_feat.py`（新增）、`ops/ui_check_hp_feat.py`（新增） | `HANDOFF.md §七 #57` |
 | #58 | 2026-11-04 | **主设计师** | 前端 | **看板卡片布局调整**：①板块目录字段与事项内字段**一一对齐**（板块行字段网格改回与事项行完全同构的 96/118/104/104 = 446px，板块的「周数位」复用为进度条位）；②进度条长度缩减至约原进度的 **30%**（200px → 60px）；③进度条移至**负责人字段左侧并紧贴**（右对齐 + 负 margin 吃掉间距，实测间距 4px），多出来的空间**全部留给标题**（实测 392px → 488px） | `src/static/index.html`、`ops/ui_check_hp_feat.py`、`ops/ui_check_row_layout.py`（断言同步） | `HANDOFF.md §七 #58` |
 | #59 | 2026-11-04 | **主设计师** | 前端 | **进度条布局微调**：进度条 60px → **84px**（延长）；去掉负 margin 溢出 → 右端与「负责人」列保留 **8px** 间距（原来仅 4px 紧贴）；「n/N 完成」加 `margin-right:24px` 往左推 → 起点距该文字 **48px**；垂直居中与字段列对齐**不变**（负责人列 866 vs 864） | `src/static/index.html`、`ops/ui_check_hp_feat.py`、`ops/ui_check_row_layout.py`（断言同步） | `HANDOFF.md §七 #59` |
 | #60 | 2026-11-04 | **主设计师** | 前端 | **进度条再调**：进度条 84px → **96px**（占满周数位格），**向左溢出 8px** 进入列间距 → 起点**紧靠**「n/N 完成」（4px），终点与「负责人」间距 **8px → 16px**（翻倍）；`.week-meta` 去掉 margin-right（不再推远）；字段列对齐与垂直居中**不变**。同批修复 **curBoards 同步遗漏**（新建板块/新建看板后只改 curBoard 未改 curBoards → reload 守卫早退 → 内容区停在「请选择看板」）| `src/static/index.html`、`ops/ui_check_col_pickers.py`（流程修正+守卫）、`ops/ui_check_hp_feat.py`、`ops/ui_check_row_layout.py`（断言同步） | `HANDOFF.md §七 #60` |
 | #61 | 2026-11-04 | **主设计师** | 前后端 | **看板管理页脚改造（三项）**：①「应用到已选 N 个看板」**移除**（后端 `POST /api/board-config/bulk` 一并下线）；②「删除该看板配置」→「**删除看板**」（删的是看板本体：板块/事项/子事项/配置/绑定残留全清，事项走软删可经全局备份找回；单条确认 1 次 → **2 次**）；③「保存负责人」+「保存配置」**合并为单一【保存看板】**（`saveBoardAll()`，按能力位分派） | `src/app/app.py`、`src/static/index.html`、`ops/test_board_delete.py`（新增）、`ops/ui_check_board_footer.py`（新增）、`ops/test-board-perm.js`、`ops/ui_check_owner_btn.py`、`ops/ui_check_perm_render.py`（断言同步）、`ops/test_perm_scope.py`、`ops/test_perm_matrix.py`（夹具泄漏修复） | `HANDOFF.md §七 #61` |
-| #62 | 2026-11-05 | **主设计师** | 前后端 | **架构管理编辑入口调整 + 节点新增分级授权（补记）**：①点击架构树节点 → 直接进入编辑态（标题「编辑：节点名」），移除树行「编辑」按钮；②「＋新增节点」仅超管可见且为唯一能选「无上级」的入口；「+子节点」按 can_add_child 能力位 + 层级规则置灰（无权限/常规小组行 disabled）；③create_org_node 从 require_admin 放开为分级授权（无上级仅超管；有上级按管辖范围）；非管理员新建后绑定走节点级专项接口 | `src/app/app.py`、`src/static/index.html`、`ops/test_bind_perm.py`（断言同步）、`ops/ui_check_org_entry.py`（新增 29 断言） | 详见 `src` 提交 2da0e0f / 顶层 72bca26；正文要点见 `.workbuddy/memory/2026-11-05.md` |
+| #62 | 2026-11-05 | **主设计师** | 前后端 | **架构管理编辑入口调整 + 节点新增分级授权（补记）**：①点击架构树节点 → 直接进入编辑态（标题「编辑：节点名」），移除树行「编辑」按钮；②「＋新增节点」仅超管可见且为唯一能选「无上级」的入口；「+子节点」按 can_add_child 能力位 + 层级规则置灰（无权限/常规小组行 disabled）；③create_org_node 从 require_admin 放开为分级授权（无上级仅超管；有上级按管辖范围）；非管理员新建后绑定走节点级专项接口 | `src/app/app.py`、`src/static/index.html`、`ops/test_bind_perm.py`（断言同步）、`ops/ui_check_org_entry.py`（新增 29 断言） | `HANDOFF.md §七 #62`（另见 src 提交 2da0e0f / 顶层 72bca26；要点 `.workbuddy/memory/2026-11-05.md`） |
 | #63 | 2026-11-05 | **主设计师** | 流程建设 | **新增执行策略文档**：代码探索与成果验证的「边界控制 + 三级分层验证」规则 —— 每轮六步固定流程（申报→定点探查→最小实施→分层验证→升级判定→收尾留痕）；门禁随范围缩放档位表（G0/L1/L2/L3/全量）；每级明确升级触发条件；全量 verify.py 仅限重要节点（提交/同步/全局结构改动） | `docs/执行策略.md`（新增） | `HANDOFF.md §七 #63` |
 | #64 | 2026-11-05 | **主设计师** | 流程建设 | **执行策略 v1.1 + 必读项进 HANDOFF**：①「全量」从绝对红线改为**判断制** —— 到达全量候选先过「三问」（要出门同步？全局结构被改？累积影响不可追踪？），三问全否不跑、判断留痕（verify.py 仅在要同步时由 sync.sh 凭证机制强制）；②执行纪律必读项写入「🔴 开工前必读 ② 开工检查项」+ 5 分钟路径 | `docs/执行策略.md`（v1.0→v1.1）、`HANDOFF.md`（§一①/②、§六、§七） | `HANDOFF.md §七 #64` |
 | #65 | 2026-11-05 | **主设计师** | 前端 | **看板管理弹窗首开尺寸异常修复**：根因 = openBoardConfigModal 先 renderBoardList 后 display:flex，setBcListScroll 用 offsetHeight 量行高时弹窗隐藏 → 量到 0 → maxHeight=20px 压扁（二开被上次可见渲染纠正所以正常）；修复 = 先显示再渲染 + setBcListScroll 隐藏态守卫（offsetParent 空则跳过） | `src/static/index.html`、`ops/ui_check_bc_first_open.py`（新增 5 断言） | `HANDOFF.md §七 #65` |
@@ -1274,20 +1305,13 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #124b | 2026-11-26 | **主设计师** | 前端 | **排序设定弹窗压缩空白（用户截图反馈：底部空白带+滚动条）**：scoped CSS（#sortSetModal 前缀，不影响其他弹窗）压缩——.modal 内边距 20px→10px、header 下边距 16→4px、footer 上/内距 18+14→6+8px、维度行内边距 5→1px、section 内边距 8→6px、body gap 10→8px；弹窗高度 730→528px，12 行配置完整展示，短视口（680px）实测 scroll=0 无滚动条、footer 按钮可见。验证：CDP 几何断言（scroll=0/rows=12/footVisible）；回归 t236 13/13、t205y 26/26，夹具零残留 | `src/static/index.html` | `.workbuddy/memory/2026-11-26.md` |
 | #126 | 2026-11-26 | **主设计师** | 后端 | **追加人员接受后同步权限——仅查看+评论（用户需求）**：新增 `_syn_write_denied(username, card_id, board_id, column_id)` 护栏：综合模式（_SYN_CTX 存在）下，对该资源**无任何原生身份**（事项/板块/看板负责人、参与人、架构任命——has_role ≥ LV_PARTICIPANT 判定）的追加者禁止一切数据变更；**拥有任何原生身份者返回 False**（保持原有权限，由权限内核按身份档位判定，综合授予不改变内核档位）；管理员/超管放行；非综合模式放行（相关看板本就不可见）；PERM_ENABLED=False 时以原生可见性 fail-safe（原生不可见禁止变更）。接线 11 个数据变更端点：create_card/update_card/delete_card（单删+_delete_card_core 批删共用）/copy_card/copy_column/move_card/set_card_participants/subtasks×3/**week-progress（唯一只查可见性的真实缺口）**；护栏置于**编辑锁认领之前**（防 403 泄漏锁 → 409 连锁）；评论端点明确不设护栏（允许评论）。边界处理：原生身份者不降级（实测 U2 板块负责人在综合模式下修改/周进展/评论全部 200）；纯追加者十类写操作全部 403（提示「仅可查看与评论，如需编辑请联系负责人或管理员」）；非综合模式无感知。验证：test_t239_writeguard **15/15**（可见/评论放行/十类写 403/原生身份三操作不降级/非综合不可见/零残留）；回归 t211 32/32、t232 7/7、t233 23/23（G 比较排序键修复：id 序 vs name 序中文错位）、t235 30/30、t237 13/13、verify 7/7；lsy 实测：邀请确认后接收行 active、syn_depts=[4] 按钮显示、写护栏生效 | `src/app/app.py`、`ops/test_t239_writeguard.py`、`ops/test_t233_schemes.py` | `.workbuddy/memory/2026-11-26.md` |
 | #127 | 2026-11-26 | **主设计师** | 后端 + 前端 | **消息清空 + 双带固定高度（用户需求①②，附截图）**：①**消息中心「清空消息」**——后端 POST /api/messages/clear-all（receiver=账号∪绑定成员姓名，与 GET 同范围，物理删除、审计留痕、返回 cleared 计数）；面板头部【全部已读】旁新增【清空消息】按钮——confirm 二次确认（提示共 N 条、不可恢复），清空后列表空状态展示、铃铛未读徽标归零，无消息时按钮禁用；用户隔离实测（他人消息不受影响）。②**架构带+看板带高度固定两行**——syncBoardBandHeight 扩展双栅格（tbDepts+tbBoards），改设 inline **height**（非 max-height：只有 1 行内容也撑出第二行空位）+ maxHeight:none，高度=首行高+rowGap+次行高+6px 余量（JS 动态实测，防卡片样式变更裁切——#122 教训延续）；CSS 两带统一 overflow-y:auto + 滚动条样式 + 102px 兜底值；超出部分各自区域内滚动。验证：test_t240_msg_band **12/12**（清空计数/隔离/再清 cleared=0/CDP 两带几何（h/twoRowOK/overflowY）/面板清空流 confirm+空态+徽标归零/admin 消息数与运行前一致）；回归 t234 12/12（⑦ 断言随 T-237b 弹窗精简口径更新：说明文字已删）、t237 13/13、verify 7/7 | `src/app/app.py`、`src/static/index.html`、`ops/test_t240_msg_band.py`、`ops/test_t234_ui.py` | `.workbuddy/memory/2026-11-26.md` |
-| #129 | 2026-11-26 | **主设计师** | 前端 | **方案选择弹窗退出按钮恒显（用户截图反馈：非自建方案行无退出按钮）**：synPaintMy 渲染条件 on→!s.self —— 追加（接收）的方案无论勾选与否恒显【退出】（未勾选=已 exited，点击幂等重存）；自建方案（self）不显退出（自己的方案走配置弹窗管理）；「适用中」徽标仍只在 active 态显示。验证：t235 30/30、t237 13/13、verify 7/7 | `src/static/index.html` | 回归 t235/t237 | `.workbuddy/memory/2026-11-26.md` |
+| #129 | 2026-11-26 | **主设计师** | 前端 | **方案选择弹窗退出按钮恒显（用户截图反馈：非自建方案行无退出按钮）**：synPaintMy 渲染条件 on→!s.self —— 追加（接收）的方案无论勾选与否恒显【退出】（未勾选=已 exited，点击幂等重存）；自建方案（self）不显退出（自己的方案走配置弹窗管理）；「适用中」徽标仍只在 active 态显示。验证：t235 30/30、t237 13/13、verify 7/7 | `src/static/index.html`、`.workbuddy/memory/2026-11-26.md` | `HANDOFF.md §七 #129` |
 | #129b | 2026-11-26 | **主设计师** | 后端 + 测试 | **接受方案≠默认适用（用户反馈：接受后弹窗不应默认选中）**：syn_scheme_member 引入第三态 accepted（已接受未勾选）——邀请确认与配置保存恢复已确认成员两处登记从 active 改 accepted；按钮显隐口径 active∪accepted（防接受后按钮消失进不了弹窗）；主动退出仍 exited；综合视图/白名单仍只取 active（弹窗勾选并确定后才适用）。前端零改动（GET 直下发 accepted、pick 按 active 初始化天然不勾选）。测试随语义修订：t235 30→33（+默认不勾选/确定落库/退出语义）、t233 23→24（+未勾选适用为空）、t211 32、t237 13、t239 15 全绿。**基线变更：t235 33 / t233 24（建议管家更新 §3.1）** | src/app/app.py、ops/test_t233/235/239/211 | 回归五套 | .workbuddy/memory/2026-11-26.md |
 | #129c | 2026-11-26 | **主设计师** | 后端 + 前端 | **方案单选适用（用户截图：两方案同时「适用中」）**：synMyToggle 单选互斥（勾选一个自动取消其余并重绘，允许全不选）+ 弹窗说明文案改单选口径；后端保存端点防御收敛（want 多个取第一个）；综合视图白名单仍并集口径（单选后天然单方案）。测试：t235 +单选互斥断言（API 传多个收敛为 1 active/改勾互斥）→ 34/34；五套全绿 verify 7/7。**基线变更：t235 34（建议管家更新 §3.1）** | src/app/app.py、src/static/index.html、ops/test_t235_selpick.py | 五套回归 | .workbuddy/memory/2026-11-26.md |
 | #129d | 2026-11-26 | **主设计师** | 前端 | **【综合配置】按钮常驻放出（用户需求：不必进综合看板再跳出）**：applySynBtn 普通模式分支 ed 显隐改 ME.syn_depts 口径（与【综合看板】一致）；openSynConfigModal 去掉「请先进入综合看板模式」拦截——普通模式缺省 target=第一个可编辑架构（syn_edit_depts[0]），弹窗标题下拉仍可切换全部可编辑架构（T-227c）；纯追加人员点击按既有 can_edit 拦截提示。CDP 实测：普通模式按钮可见 → 点击直接打开（下拉 6 架构）；五套全绿 verify 7/7。| src/static/index.html | 五套回归 | .workbuddy/memory/2026-11-26.md |
 | #117 | 2026-11-13 | **主设计师** | 前端（截断修复） | **T-203 锁标识长标题截断修复**（用户报告：标题触发省略号时锁定标识被截断）：①**根因**：事项行 lockHtml 插在 `.item-title`（overflow:hidden + ellipsis 省略号容器）**内部** → 长标题省略号把标识一并吞掉；②修复：标识移出为标题的**兄弟节点**（`.item-title` 后），flex-shrink:0（.lock-tag 自带）保证省略号之后始终完整显示——实测 1280/1440/1920 三宽度 tagW=138 全程 clipped:false、标题 ellipsis 正常；③**子事项行补齐**（排查发现子行根本没渲染锁标识，数据接口 /api/cards/{id}/children 本已下发 locked_by/locked_by_name）：subNodeHtml 同款兄弟节点形态补标识；④**板块头实测无截断**（col-lock-tag 本就是兄弟节点 + flex-shrink:0，三宽度验证 clipped:false），无需改动；⑤验证方式：CDP 长标题夹具（90+ 字板块名/事项名）+ Emulation.setDeviceMetricsOverride 三档宽度实测几何（tagW/tagRight/rowRight/clipped/titleEll） | `src/static/index.html`（cardItem lockHtml 出容器 + subNodeHtml 补标识） | `.workbuddy/memory/2026-11-13.md` |
 | #112 | 2026-11-13 | **主设计师** | 前端 | **T-196 勾选分类快速勾选按钮**（用户需求）：①新增【负责事项】（绿描边 #52c41a/#389e0d）【参与事项】（橙描边 #faad14/#d46b08）两钮，【全选当前】改蓝描边（btn-cat-all）——三钮 1.5px 彩色描边区分，选择器 `.toolbar-title-btns .btn-clear.btn-cat-*` 特异性压过 A1 降噪灰描边；②显隐与「全选当前」一致（仅勾选模式启用后出现，syncChkModeBtn 三钮统一显隐）；③匹配按**数据归属**（owner/cc 含我，`;` 分隔比对 display_name/username）——**不复用 isCardOwnerOf**（管理员恒真会让「负责事项」=全选，语义失真），meta 注册两处补 `cc` 字段；④双态切换（已全勾该类→再点取消该类）；⑤板块联动：勾=板块内全部事项可见且全被勾+板块权限；取消=板块可见事项全部无勾才解除（部分勾保留板块态）；⑥勾选仍受 #163 权限约束（无权事项跳过并在 toast 说明数量） | `src/static/index.html`（CSS + 2 钮 + selectCategoryCards/CAT_META/cardMetaHit + syncChkModeBtn）、`ops/ui_check_t196_chkcat.py`（新增 12 断言） | `.workbuddy/memory/2026-11-13.md` |
-| #110 | 2026-11-13 | **主设计师** | 缺陷修复 | **T-195b 两个 bat 打不开（CRLF 丢失）**：用户报告 数据库同步回滚.bat/图片快照管理.bat 双击即退——根因 = #107/#109 的 GBK 文本补丁用 `open(...,newline='')` 写回，而 text 模式读取时 universal newline 已把 CRLF 转成 LF → **写回后整文件变 LF-only**（cmd 对 LF-only 批处理的标签/流程解析出错，双击闪退）；发布回滚.bat 因补丁用了显式 `
-
-` join 而幸免。修复：二进制读 → 统一 
- → 写回 `
-
-`（CRLF=150/104，纯 LF=0）；验证：图片快照 I→菜单→Q 管道 rc=0、db-sync-ctl list 后端正常、GBK 中文完好。**铁律新增：改 .bat 必须二进制方式读写（rb/wb + 显式 
-
-），禁止 text 模式 + newline=''**；管道测试的「语法不正确」/rc=255 是 choice/set /p 在 EOF 下的假象，不作为故障依据 | `数据库同步回滚.bat`、`图片快照管理.bat` | `.workbuddy/memory/2026-11-13.md` |
+| #110 | 2026-11-13 | **主设计师** | 缺陷修复 | **T-195b 两个 bat 打不开（CRLF 丢失）**：用户报告 数据库同步回滚.bat / 图片快照管理.bat 双击即退 —— 根因 = #107/#109 的 GBK 文本补丁用 text 模式读（universal newline 把 CRLF 转成 LF）+ `newline=''` 写回 → 整文件 LF-only，cmd 解析标签失败闪退；发布回滚.bat 因显式 `\r\n` join 幸免。修复：二进制读 → 统一 `\n` → 写 `\r\n`；验证 CRLF=150/104、纯 LF=0，图片快照 I→菜单→Q 管道 rc=0、db-sync-ctl list 正常、GBK 中文完好。**铁律：改 .bat 必须 rb/wb 二进制读写并显式保证 CRLF，禁止 text 模式 + `newline=''`**；管道喂 choice/set /p 的「语法不正确」/rc=255 是 EOF 假象，不作故障依据（**原行曾被转义拆成 6 行、尾部文字丢失，2026-11-26 按当日流水复原**） | `数据库同步回滚.bat`、`图片快照管理.bat`、`发布回滚.bat` | `.workbuddy/memory/2026-11-13.md` |
 | #103 | 2026-11-13 | **主设计师** | CSS/可访问性 | **T-192 UI审查报告落地**（评估后实施 8 项 / 1 项判定误判不改 / 5 项暂缓）：**P0**：①B1 登录页品牌色 #1890ff→#002D74（按钮/图标/焦点/hover + 阴影 rgba(0,45,116,.28)）；②B2 登录页文案对比度（label #8c8c8c→#595959 ≈7:1、hint/logo p →#566275、logo .en →#6e7891）；③E1 登录页补 :focus-visible 兜底（⚠️ .field input 基础 outline:none 特异性高于 :where 兜底，必须显式写 input 规则才生效）；④D2 .app-header 加内层 .app-header-inner（背景全宽保留，内容锁 max-width:1440 居中，与 topbar/wrap 同口径；header-actions 的 margin-left:auto 右对齐行为不变）；**P1**：⑤A1 工具栏按钮降噪（保守方案：类名/padding 不变，仅作用域内 CSS 把前三颗降描边、清空筛选加 #clearFilterBtn 保持实心；#dueFilterBadge 白底蓝字→蓝底白字适配白底按钮）；⑥B3/B4 notice-tag #d46b08→#874d00、dept-count →#444b54（仅该规则，不动全局 token）、pp-tag/cf-chip 叉 #85b7eb→#4a7db5；⑦E4 header-user/personFilterCount/ccFilterCount/weekFilterCount/imp-x 补 role=button+tabindex+Enter/Space 键盘触发；⑧E2 登录页 409 alert→内嵌提示卡 #conflictBox（复用 lock-box.err 样式，doLogin 起始/成功路径隐藏）。**误判不改**：D1「hint 被精灵压住」实测 Range 量文字左缘 876 ≥ 精灵右缘 866（10px 间距正确）——报告漏算 card padding-left:36（60+36=96），改了反而破坏对齐。**暂缓**：C1 小字统一提字号（多处徽标宽度/行高微移风险）、P2-9 死 CSS 删除+双 :root 合并（150+ 行需逐条验证引用）、P2-10/11/12（emoji 定稿/按钮体系合并/z-index 层级表，全局重构） | `src/static/login.html`、`src/static/index.html`、`ops/ui_check_t192_uiaudit.py`（新增 13 断言，1920 视口 Emulation.setDeviceMetricsOverride 实测居中）、`ops/ui_check_t191.py`（探针同步 #clearFilterBtn id） | `.workbuddy/memory/2026-11-13.md` |
 | #118 | 2026-11-13 | **主设计师** | 后端 + 前端 + 数据库 | **T-204 板块功能六项增强**（用户需求 ①~⑥）：①**板块评论复刻事项评论**：column_comments 加 `mentions` 列（幂等迁移）、`_mention_pool_names` 抽出 `_mention_pool_names_for_board`（事项/板块共用同一候选池口径：看板可见 ∩ 对当前用户可见，管理员超管可见性不计入）、POST /api/columns/comments 支持 mentions（池外 403 防直调）+ 消息投递（card_id 留空，正文带板块名上下文）+ WS 广播、新端点 GET /api/columns/mention_pool；前端 columnDetailModal 评论表单加 @ 按钮/提及条/候选下拉，**mention 函数族泛化双上下文**（MENTION_CTXS：'d'=事项详情/'cd'=板块浏览，两弹窗可叠开互不串扰），板块评论列表升序（对齐事项 ASC）；②**评论显示优化**：两处评论表单发送右侧加【全部评论】按钮 → 共用 #allCommentsModal 全量弹窗；#d_comments/#cd_comments 加 .comment-list（max-height 140px ≈4 条可见、超出滚动），预览仅渲染最近 10 条 + 「共 N 条」提示；③**板块预览追加操作记录**：新表 `column_actions`（col_key 维度，改名随迁/板块删除清理/导入孤儿清理四处同步），`log_column_action` 打点（create/update/delete/pin/comment/todo_add/todo_update/todo_delete），GET /api/columns/actions（可见即可查，最近 30 条）；前端 columnDetailModal 加「操作记录」区块（#cd_actions，最近 12 条 + 提示，与事项 #116 同款，顺手修复板块浏览弹窗 modal-body 早期闭合的 HTML 结构）；④**移除逾期标识列**：板块行/事项行/子事项行三处 slot-overdue 删除（板块行本为空占位），46px 槽位释放 → 标题 flex:1 自动吸收（1920 视口实测标题 506px），.slot-overdue/.lock-tag-overdue CSS 一并清理；⑤**待办权限修复**：板块待办追加 add_column_todo 原先仅 require_writer（任何登录账号可直调 API 越权）→ 加 LV_COLUMN_OWNER 门槛（板块负责人及以上，与事项待办 #130 的 LV_CARD_OWNER 同构）；事项侧前端 isCardOwnerOf 只比 cards.owner → 上级负责人被误拦（后端本就放行）→ 新增 canManageCardTodos = isCardOwnerOf ∪ chkColOwnerOf（板块负责人及以上），编辑弹窗新增/勾选/删除入口与板块编辑弹窗待办添加行（#c_todo_add_row）同口径显隐；⑥**折叠子事项上收**：板块「操作 ▾」两项删除；工具栏【操作 ▾】新增全局【展开子事项】【折叠子事项】（foldAllItems：一键操作当前所有可见板块）；SUBTREE_OPEN 状态按用户持久化（user_prefs.subtree_open，只存展开项防膨胀 >600 键清理，loadUserPrefs 恢复 + toggleSubTree 防抖上传），foldItems 折叠分支改走 toggleSubTree(cid,false)（原先不记内存 → 刷新后状态回跳）；验证：ops/verify.py 7/7、test_t204_column_features 22/22（夹具公共看板+参与人/负责人双账号：可见即可评/池外 403/消息投递/操作记录流水/待办 403-200-200 矩阵/候选池重构等价性/零残留）、test_t204_ui 26/26（CDP 1920 视口：无 slot-overdue/标题 506px/全部评论弹窗/cd @ 提及 chip 全链路/操作记录渲染/双菜单口径/全局折叠展开 + prefs 落库/零残留） | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/test_t204_column_features.py`（新增 22 断言）、`ops/test_t204_ui.py`（新增 26 断言） | `.workbuddy/memory/2026-11-13.md` |
 | #119 | 2026-11-13 | **主设计师** | 后端 + 前端 | **T-205 板块「完成情况」按体系来**（权限体系梳理专项复核裁决）：修复前仅板块负责人本人（board_columns.owner 精确账号相等）或管理员可设置 → 看板/架构负责人被 403，违反「上级拥有下级全部权限」继承通则；用户裁决「按体系来，不搞特殊」→ **删除 _update_column_locked 里的 _is_col_owner 特例校验**，完成情况跟随板块编辑权限（入口 perm_check OP_UPDATE LV_COLUMN_OWNER 已把关：板块负责人及以上，上级经继承放行；T-191i「已完成」前置条件 = 板块下全部事项完成，保留不变）；前端 colCanEditCompletionOf 改用 chkColOwnerOf（与板块待办/勾选同一「板块负责人及以上」代理），setColumnCompletionStatus 传 board 上下文（编辑弹窗 COLUMN_EDIT_BOARD / 预览 COLUMN_DETAIL.bid），toast/tooltip 文案同步「及以上」。验证：新增 ops/test_t205_completion.py 13/13（板块负责人 200 / **看板负责人 200（修复前 403）** / 无身份 editor 403 / 参与人 403 / done 前置条件 400→完成后 200 / 管理员 200，零残留）；verify 7/7；test_t204_column_features 22/22 回归。同批权限梳理报告（docs/权限体系梳理报告_2026-11-13.md）§九确认：继承通则在轨道 B 内核成立，遗留缺口=轨道 A can_edit 闸门结构性风险（check_board_access 要求 role∈editor/admin，当前库 admin×3/editor×68 无 viewer → 无实际违反）+ 前端 chkColOwnerOf editor 直通（前宽后严，仅 UI） | `src/app/app.py`、`src/static/index.html`、`ops/test_t205_completion.py`（新增 13 断言）、`docs/权限体系梳理报告_2026-11-13.md`（§九专项核查） | `.workbuddy/memory/2026-11-13.md` |
@@ -1349,6 +1373,9 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | T-211 | 2026-11-24 | **主设计师** | 后端 + 前端 + 存储 | **部门架构【综合看板】模式（用户需求）**。①按钮：顶栏看板带【＋ 新建看板】左侧加【综合看板】（synEntry，样式同款；syn_depts 非空显示）；综合模式中按钮变【普通看板】（退出），左侧追加【综合编辑】（仅 syn_edit_depts 含当前部门）。②模式：锚定架构区**单选部门** → curBoards 临时替换为该架构下全部可见看板（/api/syn-boards，经 syn_board_config.columns 白名单 + user_allowed 双重过滤）→ 聚合渲染；退出恢复 SYN_PREV_BOARDS；selHint 显示🧩综合标识。③排序：cmpColumn 综合模式**类别优先于置顶**（枚举序：年度重点→业财→数智化→其他→文化；未知类别殿后），普通模式不变。④配置持久化：新表 syn_board_config（dept_node_id PK/columns 白名单/extra_members 追加人员）；GET/PUT /api/syn-config（PUT 校验：追加人员必须子树成员、白名单必须子树看板，防越权/错配）；候选池 _syn_subtree_member_candidates（center 型全员、dept 型本架构子树 —— 跨部门不可选）。⑤权限：_syn_default_depts（管理员/超管全部；center_head/gm 全部；dept_head 本部门）∪ _syn_extra_depts（追加）= syn_depts；syn_edit_depts = 默认集合（追加人员不可编辑）；/api/me 下发双能力位。验证：test_t211_syn **25/25**（能力位 5 + 读写持久化 10 + 候选范围 3 + 白名单校验 2 + 数据端点 4 + 汇总）+ 零残留；Node 冒烟 6/6（排序矩阵/HTML/函数）；CDP 一次性验收全过（token 注入绕过 admin 单点 409；进入/退出/按钮文案/徽标渲染 18 看板聚合）；T-206/T-209 回归绿；verify 7/7 | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/test_t211_syn.py` | `.workbuddy/memory/2026-11-24.md` |
 | T-212 | 2026-11-24 | **主设计师** | 后端加固 + 运维工具 | **强制下线 admin 三环境 bat（用户需求）+ WS 心跳会话校验加固**。①根因性修复：ws_endpoint 存量 WS 不受 active_seq 变更影响（token 只在握手校验）→ 强制下线/重登后僵尸 WS 心跳占位、单点「已在线」永不清除——ping 处理时 verify_token(token) 失效 → close(4401)+disconnect（每 25s 一次，开销可忽略）。本地已重启生效；服务器待下次 sync.sh 同步。②ops/kick_admin.py：三环境强制下线（kick API「禁止踢自己」无法踢 admin → 走 active_seq+1 作废全部 token：页面下次请求 401 回登录页 + WS ≤25s 被服务端断开）。local=本地 sqlite 直改；prod/dev=ssh（tapd_deploy_key，sync.sh 同通道）→ python3 stdin UPDATE。实测 local 302 / prod 250 / dev 230 全成功，行数≠1 中止、前后值打印可回退。③强制下线.bat：菜单 1 本地/2 生产/3 开发/4 全部（prod/dev/all Y 确认）+ CLI 直通；bat 主体英文（UTF-8 写中文 bat 乱码坑），python 输出中文。④坑记录：ssh `python3 - -- <db>` argv 错位（argv[1]='--'，误建远端 /root/-- 空文件已清理，取 argv[-1]）；targets.sh 的 DEV_REMOTE_DIR 与实际部署不符（实际 dev=/opt/tapd-dev，sync.sh 为准，待修正）。⑤**本机 PowerShell 工具不可用**（用户确认，空输出静默失败）——已入用户 MEMORY，替代=wmic CSV+python。verify 7/7 | `src/app/app.py`、`ops/kick_admin.py`、`强制下线.bat` | `.workbuddy/memory/2026-11-24.md` |
 | #205ad-bis-2 | 2026-11-19 | **主设计师** | 后端 + 前端 | **封存看板的配置编辑一并锁定（用户需求：封存后禁止编辑、启用后方可再编辑，任何用户包括超管一致生效 —— 固化为系统固定行为）**。实现：①新增 `_ensure_board_not_archived()` —— PUT /api/board-config/{cid}（保存配置）与 PUT /api/boards/{bid}/acl（负责人/参与人变更）在封存态一律 403「看板已封存，启用后才能编辑配置」，**管理员/超级管理员同样受限**（封存=冻结编辑，与权限体系无关）；②GET /api/boards 的 can_edit/can_assign_owner 对封存看板置 False（前端表单只读 + 保存按钮不渲染）；③前端面板封存时红字锁定提示 + bcArchive 封存/启用当前选中看板后重绘面板。**修复自伤 bug（重要）**：user_allowed 管理员分支剔除封存看板时 cols 误返回 `{}`（空 dict=无任何可见板块）→ 板块过滤把全部卡剔光 → verify 冒烟「宽区间 0 条」6/7 翻车 → 改返回 None（=可见看板全部板块）。**教训①**：user_allowed 的 cols 语义三态必须精确（None=全板块 / dict=显式列举 / {}=空），管理员差集分支只能给 None；**教训②**：封存测试后必须恢复 boards.archived=0，否则下游 verify/测试的可见集合被掏空（本地库曾被批量封存触发 verify 假警报，已全部恢复）。验证：test_t205ad_archive **35/35**（⑯-a 封存保存配置 admin 被拦 403 明确固化「含超管」⑯-b 负责人变更被拦 ⑯-c can_edit/can_assign_owner=False ⑯-d 前端接线）；回归 t205aa 12/12、t205ab 20/20、t205z 15/15；残留零；verify 7/7 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205ad_archive.py` | `.workbuddy/memory/2026-11-19.md` |
+
+| #128（补记） | 2026-11-26 | **主设计师** | 流程记录（补记） | 原提交 `3fc1831`（工作转移手册 2026-11-26 版全量重写）**未在 §六/§七 留痕**，按铁律③在此补记；正文见 `git show 3fc1831` | `工作转移手册.md` | `git show 3fc1831` |
+| #130 | 2026-11-26 | **主设计师** | 流程建设 | **交接管家下线移交 + 文档基线回正**：台账与写权限移交、元信息 v1.3→v1.4、★B 与 §3.1 按当日实跑重写、手册坐标/远端校正、登记 T-016/T-017、补记 #128 | `HANDOFF.md`、`工作转移手册.md`、`.workbuddy/memory/2026-11-26.md`、`docs/handoff/INDEX.md`、`docs/handoff/check_index.py` | `HANDOFF.md §七 #130` |
 
 ---
 
@@ -2866,6 +2893,35 @@ meta 行不再因宽度不足把「编辑 ›」挤到**下一行右对齐**（�
 
 **坑**：无。
 
+### #130 · 2026-11-26 · 主设计师 · 交接管家下线移交与文档基线回正
+
+**类型**：流程建设（交接机制变更 + 文档校正）
+
+**做了什么**：
+1. **台账**：交接管家置 ⚪ 已下线（§4.1），§4.2 记下线时间 **2026-11-26 14:30**、去向「主设计师临时兼管交接文档 + 根目录梳理」。管家角色由此空悬，等用户指派。
+2. **写权限**：§0.5.0 / §0.5.2 补变更说明 —— 在用户指定新管家之前，摘要层（A/B/C）、§3.1 基线、元信息块、归档区 + INDEX 由**主设计师代管**；代管仍只动文档。
+3. **元信息块 v1.3 → v1.4**：最后更新改为 2026-11-26，更新者改为主设计师，当前期号 #130，基线代码 `src@b438b46`；归档批次如实标注**第 3 批欠账**、INDEX 只到 #43。
+4. **★B 当前基线**：实测日期 2026-11-02 → **2026-11-26 14:31**，基线提交 `src@4f623d3` → `src@b438b46`；作废「144/22/222/54」那批旧数字。
+5. **§3.1 全量重写**：拆成 3.1（现行门禁 = `verify.py` 7/7 + t2xx 套件）/ **3.1.1 当日实测条数**（t211 32、t233 24、t235 34、t236 13、t237 13、t239 15、t240 12、t205y 26）/ **3.1.2 旧脚本漂移对照**（134/16、96/1、89/18、127/6，三个装载失败，ui_check_filter 失败）。
+6. **摘要层两处**：A-15 的「归档区由交接管家维护」改为「由文档维护角色维护（现主设计师代管）」；A-1~A-11 下面「工作转移手册尚未入库」的过期说明改为**已入库**（`3fc1831`）。
+7. **手册校正**（§1.2 坐标 / §2.1 远端与入库状态 / §3.1 旧 Node 测试口径 / §3.2 基线 / §5.3 红线 16）。
+8. **登记 §五**：**T-016** 旧 UI 检查脚本失效；**T-017** 交接记录索引与归档欠账。
+9. **补记 #128**：`3fc1831` 只改了手册、未在 §六/§七 留痕，按铁律③补一行索引 + 本说明（正文用 `git show 3fc1831` 取）。
+10. **索引急救**（T-017 部分闭环）：`INDEX.md` #18–#40 共 20 行「正文在 HANDOFF.md §七 #N」改指真实归档文件；§六 39 行指向已归档小节的指针改指 `records/R00NN-*.md`；#40 / #62 路径列修正；#110（2026-11-13）被转义拆成 6 行的残缺索引行按当日流水复原；`check_index.py` 修正 7 列行的「正文路径」列取值（此前把「涉及文件」当路径，报 #88/#89 假警）。修完告警从 5 类降到 2 类（序号连续性 / §六与 INDEX 集合不一致 —— 均属第 3 批归档欠账）。
+
+**涉及文件**：`HANDOFF.md`、`工作转移手册.md`、`.workbuddy/memory/2026-11-26.md`、`docs/handoff/INDEX.md`、`docs/handoff/check_index.py`
+
+**注意事项与约束**：
+- 本次只动 §0.5.0 表里带 ✅ 的文档层，未碰 `src/`、`ops/` 功能性脚本、服务器与数据库。
+- §3.1 的数字全部来自 **2026-11-26 14:31–14:36 本机实跑**（8100 在跑，`PYTHONIOENCODING=utf-8`）；`t205y 26 / t233 24 / t235 34` 与 memory 里「建议管家更新 §3.1」一致，本次终于落盘。
+- **归档与索引只做了急救，没做整批**（T-017）：已修 INDEX #18–#40 的 20 条指空、§六 39 条指针、#40/#62 路径、#110 断行复原、`check_index.py` 的 7 列解析；**仍欠** §七 54 条（>3）、§六 151 行（>40）、INDEX 缺 #44–#130、重号 #42/#43/#117–#121、缺 #125、跳段 #148–#205。整批归档必须专用脚本 + 回读校验，手改必坏。
+- 改 HANDOFF 全程用 Edit 工具（未用 heredoc），已逐段回读。
+
+**遗留待确认**：
+- **第 3 批归档**是否执行、编号规则如何归一（`#NNN` / `T-xxx` / `#205x` 三套并存）—— 待用户拍板。
+- **T-016** 旧 UI 检查脚本：删还是按现行结构重写 —— 待用户拍板。
+- 新交接管家由谁担任 —— 待用户指派；代管期到那一刻为止。
+
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。
 > 本项目有**多 Agent 协作**，所有改动必须留痕。
@@ -2959,7 +3015,8 @@ meta 行不再因宽度不足把「编辑 ›」挤到**下一行右对齐**（�
 > `git restore` / `git reset --hard` 覆盖工作区、未确认的 `git push --force` / `git rebase`、
 > 把 `HANDOFF.md.bak` 提交进库。
 >
-> 🔴 **注意写权限**：「★ 当前状态摘要」与 §3.1 基线表**只有交接管家能改**（§0.5.2）。
+> 🔴 **注意写权限**：「★ 当前状态摘要」与 §3.1 基线表**只有文档维护角色能改**（§0.5.2）。
+> **2026-11-26 起交接管家已下线，暂由主设计师代管**（§0.5.0 变更说明）。
 > 你改了结论或基线 → **写在 §七 记录里 + 标注「建议更新 摘要 A 第 N 条」**，
 > 由管家合并。理由见 §0.5.2（两份互相矛盾的"当前结论"比没有结论更糟）。
 >

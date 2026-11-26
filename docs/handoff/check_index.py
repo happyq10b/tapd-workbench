@@ -48,8 +48,9 @@ def check_rows(text, label):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         num = cells[0].lstrip("#")
-        # 「正文路径」列 = 倒数第二列（最后一列是归档状态）
-        p = paths_of(cells[-2]) if len(cells) >= 2 else None
+        # 8 列（INDEX，含归档状态）→ 正文路径 = 倒数第二列；
+        # 7 列（HANDOFF §六 旧格式，无归档状态列）→ 正文路径 = 最后一列
+        p = paths_of(cells[-2] if len(cells) >= 8 else cells[-1]) if len(cells) >= 2 else None
         if p is None:
             bad.append("%s #%s：正文路径列为空" % (label, num))
             continue
