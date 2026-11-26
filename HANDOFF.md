@@ -776,7 +776,7 @@ grep -n '^\.fcols{' src/static/index.html
 | `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t239_writeguard.py` | **15/15** |
 | `ops/test_t205y_sortset.py` | **26/26** | | `ops/test_t240_msg_band.py` | **12/12** |
 | `ops/verify.py` | **7/7** | | `ops/test_t241_synpick.py` | **7/7** |
-| `ops/test_t242_synperarch.py` | **8/8** | | | |
+| `ops/test_t242_synperarch.py` | **9/9** | | | |
 
 运行方式（**从项目根跑**，不要 `cd ops`）：
 
@@ -1297,14 +1297,14 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 2. **取消「先在上方架构区选部门」**：`toggleSynMode` 删掉 ARCH_SEL 校验与"架构名→节点 id"解析，直接开弹窗；弹窗数据源改为**一次拿全部架构**：
    - 后端 `GET /api/syn-my-schemes` 的 `dept_node_id` 改为可选：不带 → 返回 `{items:[{dept_node_id,dept_name,can_edit,schemes}]}`（按 `_syn_default_depts ∪ _syn_extra_depts` 逐个取，无权限的跳过）；带 → 保持旧单架构返回体。
    - 前端 `synPickAndEnter()` 不再接收 nodes 参数；`SYN_MY.items` 直接用后端字段 `dept_node_id`（原先前端自造 `nid`）。
-3. **确定时按选中架构累加进入**：`synMyApply` 逐架构保存（每架构一个 id），`sel` = 有勾选的架构 → `enterSynMode(names, nids)`；**一个都没选 → toast 拦下、弹窗不关**（不进空综合视图）。
+3. **确定时按选中架构累加进入**：`synMyApply` 逐架构保存（每架构一个 id），`sel` = 有勾选的架构 → `enterSynMode(names, nids)`（**后续按用户反馈把「一个都没选」改为等价【普通看板】，见文末「补充」**）。
 4. **兜底**：一个可选方案都没有（纯追加/无接收行）→ 仍按 `ME.syn_depts` 直接进入；空 `syn_depts` → toast。
 5. 弹窗说明文案同步「每个架构只能选一个方案，不同架构可同时各选一个」。
 
 **涉及文件**：`src/app/app.py`（`_syn_my_schemes_payload` 抽出 + GET 多架构）、`src/static/index.html`（`toggleSynMode` / `synPickAndEnter` / `synMyToggle` / `synMyExit` / `synMyApply` / 弹窗文案）、`ops/test_t242_synperarch.py`（新增 8 断言）
 
 **验证**：
-- 新测试 `ops/test_t242_synperarch.py` **8/8**：①ARCH_SEL 空也能开弹窗 ②按架构分组（核算部/总账部）③同架构勾 A2→A1 取消 ④跨架构共存（B1 仍勾）⑤确定后每架构各 POST 一次、进入 nodeIds=[4,5] ⑥全不选不进入且弹窗保留 ⑦每次 POST 只带 1 个 id
+- 新测试 `ops/test_t242_synperarch.py` **9/9**：①ARCH_SEL 空也能开弹窗 ②按架构分组（核算部/总账部）③同架构勾 A2→A1 取消 ④跨架构共存（B1 仍勾）⑤确定后每架构各 POST 一次、进入 nodeIds=[4,5] ⑥全不选不进入且弹窗保留 ⑦每次 POST 只带 1 个 id
 - 回归：t241 7/7、t235 34/34、t237 13/13、t211 32/32、t233 24/24、t239 15/15；`verify.py` 7/7
 - 截图：`ops/.shots/synpick_t242.png`（两架构分组、各勾一个）
 - 接口实测：`GET /api/syn-my-schemes` 返回 6 个架构（含空方案的）→ 前端过滤空组
@@ -1316,6 +1316,12 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 - `synMyExit` 仍在弹窗内逐架构保存，退出后不影响其它架构的选择。
 
 **遗留 / 待确认**：无。
+
+**补充（2026-11-26 15:12 · 用户截图反馈「全部不选就相当于返回【普通看板】」）**：
+- `synMyApply` 无选中时不再 toast 拦截，改为**等价【普通看板】**：关弹窗 → 清 `SYN_MY` → 若在综合模式则 `exitSynMode()` → toast「未选择任何方案，已返回普通看板」。
+- 弹窗说明补一句「**全部不选点【确定】= 返回普通看板**」。
+- 顺带修一个真竞态：`closeModal` 的 170ms 淡出 `setTimeout` 原来不登记、重开也不取消 → **关窗后 170ms 内再打开会被旧定时器重新设成 `display:none`**（t242 ⑥-b 抓到，表现为弹窗"打开又消失"）。现在用 `MODAL_CLOSE_TIMERS[id]` 登记，`openModal` 里 `clearTimeout`。这条对所有弹窗生效，不限综合看板。
+- 测试 t242 **8 → 9**：⑥ 改为「全部不选 → 弹窗关闭」；新增 ⑥-b「综合模式中全部不选 → 退出综合模式、按钮褪掉激活态」。
 
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。

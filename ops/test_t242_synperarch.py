@@ -152,17 +152,41 @@ async def main():
           await toggleSynMode();            // 重开弹窗（正常模式下）
           await new Promise(function(r){setTimeout(r,200);});
           synMyToggle(901,false); synMyToggle(902,false); synMyToggle(903,false);
-          var before=document.getElementById('synMyModal').style.display;
           await synMyApply();
           await new Promise(function(r){setTimeout(r,200);});
-          var out={syn:!!SYN_MODE, modal:document.getElementById('synMyModal').style.display, before:before};
+          var out={syn:!!SYN_MODE, modal:document.getElementById('synMyModal').style.display};
           window.api=window.__bakApi;
           closeModal('synMyModal'); SYN_MY=null;
           return out;
         })()""", aw=True)
-        ok(isinstance(r4, dict) and r4.get('syn') is False and r4.get('before') != 'none'
-           and r4.get('modal') != 'none',
-           '⑥ 一个都不选 → 不进入、弹窗保留（%s）' % r4)
+        ok(isinstance(r4, dict) and r4.get('syn') is False and r4.get('modal') == 'none',
+           '⑥ 全部不选 + 确定 → 不开综合视图、弹窗关闭（= 普通看板：%s）' % r4)
+
+        # ⑥-b 综合模式中全部不选 → 等于点【普通看板】退出
+        r4b = await ev("""(async function(){
+          window.__bakApi2=window.api;
+          window.api=async function(path,opt){
+            if(path==='/api/syn-my-schemes')return {items:%s};
+            if(path.indexOf('/api/syn-my-schemes/')===0)return {ok:true};
+            return window.__bakApi2(path,opt);
+          };
+          SYN_MODE={name:'核算部',names:['核算部'],nodeIds:[4]};
+          applySynBtn();
+          try{ await synPickAndEnter(); }catch(e){ window.__e=(e&&e.message)||String(e); }
+          await new Promise(function(r){setTimeout(r,200);});
+          synMyToggle(901,false); synMyToggle(902,false);
+          var before=document.getElementById('synMyModal').style.display;
+          await synMyApply();
+          await new Promise(function(r){setTimeout(r,250);});
+          var out={before:before, syn:!!SYN_MODE, modal:document.getElementById('synMyModal').style.display,
+                   on:document.getElementById('bandSynBtn').classList.contains('on'),
+                   myN:(SYN_MY&&SYN_MY.items)?SYN_MY.items.length:-1, err:window.__e||null};
+          window.api=window.__bakApi2; closeModal('synMyModal'); SYN_MY=null;
+          return out;
+        })()""" % json.dumps(STUB_ITEMS, ensure_ascii=False), aw=True)
+        ok(isinstance(r4b, dict) and r4b.get('before') == 'flex' and r4b.get('syn') is False
+           and r4b.get('modal') == 'none' and r4b.get('on') is False,
+           '⑥-b 综合模式中全部不选 + 确定 → 退出综合模式（%s）' % r4b)
 
     finally:
         try:
