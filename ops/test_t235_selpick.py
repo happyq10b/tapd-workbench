@@ -301,10 +301,17 @@ def main():
         st, dmy2 = api('/api/syn-my-schemes?dept_node_id=%d' % NID, tk=tk_u)
         ok(all(s['status'] == 'exited' for s in (dmy2.get('schemes') or [])) and len(dmy2.get('schemes') or []) == 2,
            '④ 弹窗数据仍列全部已接收方案（status=exited，可重新勾选）')
-        # 重新勾选 → 恢复
+        # 重新勾选 → 恢复（#129c 单选：仅一个适用）
         st, _ = api('/api/syn-my-schemes/%d' % NID, 'POST', {'scheme_ids': [s['id'] for s in (dmy2.get('schemes') or [])]}, tk=tk_u)
         rows = db_rows("SELECT status FROM syn_scheme_member WHERE username=? AND dept_node_id=?", (U, NID))
-        ok(all(r['status'] == 'active' for r in rows), '④ 重新勾选 → 全部恢复 active')
+        ok(sum(1 for r in rows if r['status'] == 'active') == 1,
+           '④ 重新勾选（API 传多个）→ 后端收敛为单方案适用（#129c 单选：%s）' % [r['status'] for r in rows])
+        # 单选互斥：改勾另一方案 → 原方案自动退出
+        ids2 = [s['id'] for s in (dmy2.get('schemes') or [])]
+        st, _ = api('/api/syn-my-schemes/%d' % NID, 'POST', {'scheme_ids': [ids2[-1]]}, tk=tk_u)
+        rows = db_rows("SELECT scheme_id,status FROM syn_scheme_member WHERE username=? AND dept_node_id=?", (U, NID))
+        act = [r['scheme_id'] for r in rows if r['status'] == 'active']
+        ok(act == [ids2[-1]], '④-b 单选互斥：改勾另一方案 → 仅新方案适用（%s）' % rows)
 
         # ── ⑤ 全量候选（除 admin 外）──
         st, dc2 = api('/api/syn-config?dept_node_id=%d' % NID)

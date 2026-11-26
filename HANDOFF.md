@@ -1276,6 +1276,7 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #127 | 2026-11-26 | **主设计师** | 后端 + 前端 | **消息清空 + 双带固定高度（用户需求①②，附截图）**：①**消息中心「清空消息」**——后端 POST /api/messages/clear-all（receiver=账号∪绑定成员姓名，与 GET 同范围，物理删除、审计留痕、返回 cleared 计数）；面板头部【全部已读】旁新增【清空消息】按钮——confirm 二次确认（提示共 N 条、不可恢复），清空后列表空状态展示、铃铛未读徽标归零，无消息时按钮禁用；用户隔离实测（他人消息不受影响）。②**架构带+看板带高度固定两行**——syncBoardBandHeight 扩展双栅格（tbDepts+tbBoards），改设 inline **height**（非 max-height：只有 1 行内容也撑出第二行空位）+ maxHeight:none，高度=首行高+rowGap+次行高+6px 余量（JS 动态实测，防卡片样式变更裁切——#122 教训延续）；CSS 两带统一 overflow-y:auto + 滚动条样式 + 102px 兜底值；超出部分各自区域内滚动。验证：test_t240_msg_band **12/12**（清空计数/隔离/再清 cleared=0/CDP 两带几何（h/twoRowOK/overflowY）/面板清空流 confirm+空态+徽标归零/admin 消息数与运行前一致）；回归 t234 12/12（⑦ 断言随 T-237b 弹窗精简口径更新：说明文字已删）、t237 13/13、verify 7/7 | `src/app/app.py`、`src/static/index.html`、`ops/test_t240_msg_band.py`、`ops/test_t234_ui.py` | `.workbuddy/memory/2026-11-26.md` |
 | #129 | 2026-11-26 | **主设计师** | 前端 | **方案选择弹窗退出按钮恒显（用户截图反馈：非自建方案行无退出按钮）**：synPaintMy 渲染条件 on→!s.self —— 追加（接收）的方案无论勾选与否恒显【退出】（未勾选=已 exited，点击幂等重存）；自建方案（self）不显退出（自己的方案走配置弹窗管理）；「适用中」徽标仍只在 active 态显示。验证：t235 30/30、t237 13/13、verify 7/7 | `src/static/index.html` | 回归 t235/t237 | `.workbuddy/memory/2026-11-26.md` |
 | #129b | 2026-11-26 | **主设计师** | 后端 + 测试 | **接受方案≠默认适用（用户反馈：接受后弹窗不应默认选中）**：syn_scheme_member 引入第三态 accepted（已接受未勾选）——邀请确认与配置保存恢复已确认成员两处登记从 active 改 accepted；按钮显隐口径 active∪accepted（防接受后按钮消失进不了弹窗）；主动退出仍 exited；综合视图/白名单仍只取 active（弹窗勾选并确定后才适用）。前端零改动（GET 直下发 accepted、pick 按 active 初始化天然不勾选）。测试随语义修订：t235 30→33（+默认不勾选/确定落库/退出语义）、t233 23→24（+未勾选适用为空）、t211 32、t237 13、t239 15 全绿。**基线变更：t235 33 / t233 24（建议管家更新 §3.1）** | src/app/app.py、ops/test_t233/235/239/211 | 回归五套 | .workbuddy/memory/2026-11-26.md |
+| #129c | 2026-11-26 | **主设计师** | 后端 + 前端 | **方案单选适用（用户截图：两方案同时「适用中」）**：synMyToggle 单选互斥（勾选一个自动取消其余并重绘，允许全不选）+ 弹窗说明文案改单选口径；后端保存端点防御收敛（want 多个取第一个）；综合视图白名单仍并集口径（单选后天然单方案）。测试：t235 +单选互斥断言（API 传多个收敛为 1 active/改勾互斥）→ 34/34；五套全绿 verify 7/7。**基线变更：t235 34（建议管家更新 §3.1）** | src/app/app.py、src/static/index.html、ops/test_t235_selpick.py | 五套回归 | .workbuddy/memory/2026-11-26.md |
 | #117 | 2026-11-13 | **主设计师** | 前端（截断修复） | **T-203 锁标识长标题截断修复**（用户报告：标题触发省略号时锁定标识被截断）：①**根因**：事项行 lockHtml 插在 `.item-title`（overflow:hidden + ellipsis 省略号容器）**内部** → 长标题省略号把标识一并吞掉；②修复：标识移出为标题的**兄弟节点**（`.item-title` 后），flex-shrink:0（.lock-tag 自带）保证省略号之后始终完整显示——实测 1280/1440/1920 三宽度 tagW=138 全程 clipped:false、标题 ellipsis 正常；③**子事项行补齐**（排查发现子行根本没渲染锁标识，数据接口 /api/cards/{id}/children 本已下发 locked_by/locked_by_name）：subNodeHtml 同款兄弟节点形态补标识；④**板块头实测无截断**（col-lock-tag 本就是兄弟节点 + flex-shrink:0，三宽度验证 clipped:false），无需改动；⑤验证方式：CDP 长标题夹具（90+ 字板块名/事项名）+ Emulation.setDeviceMetricsOverride 三档宽度实测几何（tagW/tagRight/rowRight/clipped/titleEll） | `src/static/index.html`（cardItem lockHtml 出容器 + subNodeHtml 补标识） | `.workbuddy/memory/2026-11-13.md` |
 | #112 | 2026-11-13 | **主设计师** | 前端 | **T-196 勾选分类快速勾选按钮**（用户需求）：①新增【负责事项】（绿描边 #52c41a/#389e0d）【参与事项】（橙描边 #faad14/#d46b08）两钮，【全选当前】改蓝描边（btn-cat-all）——三钮 1.5px 彩色描边区分，选择器 `.toolbar-title-btns .btn-clear.btn-cat-*` 特异性压过 A1 降噪灰描边；②显隐与「全选当前」一致（仅勾选模式启用后出现，syncChkModeBtn 三钮统一显隐）；③匹配按**数据归属**（owner/cc 含我，`;` 分隔比对 display_name/username）——**不复用 isCardOwnerOf**（管理员恒真会让「负责事项」=全选，语义失真），meta 注册两处补 `cc` 字段；④双态切换（已全勾该类→再点取消该类）；⑤板块联动：勾=板块内全部事项可见且全被勾+板块权限；取消=板块可见事项全部无勾才解除（部分勾保留板块态）；⑥勾选仍受 #163 权限约束（无权事项跳过并在 toast 说明数量） | `src/static/index.html`（CSS + 2 钮 + selectCategoryCards/CAT_META/cardMetaHit + syncChkModeBtn）、`ops/ui_check_t196_chkcat.py`（新增 12 断言） | `.workbuddy/memory/2026-11-13.md` |
 | #110 | 2026-11-13 | **主设计师** | 缺陷修复 | **T-195b 两个 bat 打不开（CRLF 丢失）**：用户报告 数据库同步回滚.bat/图片快照管理.bat 双击即退——根因 = #107/#109 的 GBK 文本补丁用 `open(...,newline='')` 写回，而 text 模式读取时 universal newline 已把 CRLF 转成 LF → **写回后整文件变 LF-only**（cmd 对 LF-only 批处理的标签/流程解析出错，双击闪退）；发布回滚.bat 因补丁用了显式 `
@@ -2831,6 +2832,23 @@ meta 行不再因宽度不足把「编辑 ›」挤到**下一行右对齐**（�
 **遗留**：无。
 
 **基线变更**：t235 33 / t233 24 —— **建议管家更新 §3.1**。
+
+### #129c · 2026-11-26 · 主设计师 · 方案单选适用
+
+**类型**：前端交互 + 后端防御
+
+**做了什么**：用户截图「默认方案 + 方案2 同时适用中」——新口径**方案不可同时适用，只能单选**。
+
+**实现**：
+- 前端 synMyToggle：勾选一个 → 其余 pick 全部置 false → synPaintMy 重绘（互斥反馈即时可见）；允许全不选（都不适用=退出综合视图）；弹窗说明文案同步「同一时间只能适用一个方案」
+- 后端 syn-my-schemes 保存端点：want 收敛（多个入选仅保留第一个）——前端单选的兜底，API 直调也不会出现双 active
+- _syn_cfg_for 白名单并集口径不变（单选后天然单方案；空白名单方案=全放开的语义保留）
+
+**测试**：t235 34/34（④ 断言改单选收敛 + 新增 ④-b 单选互斥：改勾另一方案原方案自动退出）；t211 32、t233 24、t237 13、t239 15 全绿；verify 7/7。
+
+**坑**：pick 的键是数字 id（对象键自动字符串化）——互斥比较必须 String(sid)，否则数字键清不掉。
+
+**基线变更**：t235 34 —— **建议管家更新 §3.1**。
 
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。
