@@ -79,7 +79,8 @@ def setup():
               "VALUES ('__t204t乙','','__t204t_a2','管理部')")
     c.commit()
     c.close()
-    st, r = api('/api/boards', 'POST', {'board_name': '__t204t 测试看板'})
+    # ⚠️ #206（2026-11-19）起「归属部门」必选 —— 夹具必须带 dept，否则 400
+    st, r = api('/api/boards', 'POST', {'board_name': '__t204t 测试看板', 'dept': '核算部'})
     assert st == 200, f'夹具看板创建失败 {st} {r}'
     IDS['bid'] = r.get('board_id') or (r.get('board') or {}).get('board_id')
     c = sqlite3.connect(DB)

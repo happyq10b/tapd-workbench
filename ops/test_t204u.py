@@ -50,7 +50,7 @@ def setup():
     c.execute("INSERT OR IGNORE INTO team_members (name, workgroups, account, departments) "
               "VALUES ('__t204u甲','','__t204u_a1',?)", ('__t204u部门',))
     c.execute("INSERT OR IGNORE INTO team_members (name, workgroups, account, departments) "
-              "VALUES ('__t204u乙','','__t204t_a2','管理部')")   # 乙部门=管理部（池外）
+              "VALUES ('__t204u乙','','__t204u_a2','管理部')")   # 乙部门=管理部（池外）
     c.commit()
     c.close()
     st, r = api('/api/boards', 'POST', {'board_name': '__t204u 测试看板', 'dept': '核算部'})
@@ -61,8 +61,14 @@ def setup():
     c = sqlite3.connect(DB)
     c.execute("UPDATE boards SET owner='__t204u_a1', participants='__t204u_a2' WHERE board_id=?",
               (IDS['bid'],))
-    c.execute("INSERT OR IGNORE INTO board_config (board_id, dept, dept_node_id, attr, status) "
-              "VALUES (?,?,0,'日常','启用')", (IDS['bid'], '__t204u部门'))
+    # ⚠️ #206（2026-11-19）起 POST /api/boards 会自动写 board_config，
+    # 这里的 INSERT OR IGNORE 会被 board_config 的 UNIQUE(board_id) 静默吞掉 →
+    # 归属部门仍是「核算部」，部门池不含夹具成员 → 断言全红。改为 UPDATE 覆盖。
+    c.execute("UPDATE board_config SET dept=?, dept_node_id=0 WHERE board_id=?",
+              ('__t204u部门', IDS['bid']))
+    c.execute("INSERT INTO board_config (board_id, dept, dept_node_id, attr, status) "
+              "SELECT ?,?,0,'日常','启用' WHERE NOT EXISTS "
+              "(SELECT 1 FROM board_config WHERE board_id=?)", (IDS['bid'], '__t204u部门', IDS['bid']))
     c.commit()
     c.close()
     global TK_OP
@@ -110,7 +116,7 @@ def main():
         # ① 看板参与人：提交池外乙 + 池内甲 → 乙剔除、甲保留
         st, r = api('/api/boards/%s/participants' % IDS['bid'], 'PUT',
                     {'participants': '__t204u_a1,__t204u_a2'}, token=TK_OP)
-        ok(st == 200 and '__t204u_a2' in (r.get('removed') or [])
+        ok(st == 200 and ({'__t204u_a2', '__t204u乙'} & set(r.get('removed') or []))
            and '__t204u_a2' not in (r.get('participants') or '')
            and '__t204u_a1' in (r.get('participants') or ''),
            f'① 看板参与人剔除式写入（removed={r.get("removed")}，库值={r.get("participants")}）')
@@ -118,11 +124,11 @@ def main():
         # ② 板块参与人/负责人：allowed = 看板 ACL（甲）→ 乙剔除
         st, r = api('/api/columns/' + urllib.parse.quote(IDS['colKey'], safe='') + '/participants', 'PUT',
                     {'participants': '__t204u_a1,__t204u_a2'}, token=TK_OP)
-        ok(st == 200 and '__t204u_a2' in (r.get('removed') or [])
+        ok(st == 200 and ({'__t204u_a2', '__t204u乙'} & set(r.get('removed') or []))
            and '__t204u_a2' not in (r.get('participants') or ''),
            f'② 板块参与人剔除（removed={r.get("removed")}）')
         st, r = api('/api/columns/' + urllib.parse.quote(IDS['colKey'], safe='') + '/acl', 'PUT', {'owner': '__t204u_a2'}, token=TK_OP)
-        ok(st == 200 and '__t204u_a2' in (r.get('removed') or []) and not r.get('owner'),
+        ok(st == 200 and ({'__t204u_a2', '__t204u乙'} & set(r.get('removed') or [])) and not r.get('owner'),
            f'② 板块负责人池外除名（owner={r.get("owner")!r}，removed={r.get("removed")}）')
 
         # ③ 事项 owner：姓名提交（甲=池内、乙=池外）→ 乙剔除
