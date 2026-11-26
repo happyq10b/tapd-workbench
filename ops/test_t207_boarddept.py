@@ -41,6 +41,10 @@ def req(tok, path, method='GET', body=None):
 _c = sqlite3.connect(DB, timeout=15)
 _c.execute('PRAGMA busy_timeout=15000')
 CLEAN_SQL = [
+    # ⚠️ 先按**看板名**清：POST /api/boards 生成的 board_id 形如 B1795682721640，
+    # 不带夹具前缀，只按 board_id LIKE 会漏（2026-11-26 实测漏 3 块/次）。
+    "DELETE FROM board_config WHERE board_id IN (SELECT board_id FROM boards WHERE board_name LIKE ?)",
+    "DELETE FROM boards WHERE board_name LIKE ?",
     "DELETE FROM board_config WHERE board_id LIKE ?",
     "DELETE FROM boards WHERE board_id LIKE ?",
     "DELETE FROM org_appointments WHERE node_id IN (SELECT id FROM org_nodes WHERE name LIKE ?)",

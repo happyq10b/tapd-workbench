@@ -75,6 +75,10 @@ def cleanup():
     c.execute("DELETE FROM org_nodes WHERE name LIKE ?", (PREFIX + '%',))
     c.execute("DELETE FROM users WHERE username LIKE ?", (PREFIX + '%',))
     c.execute("DELETE FROM team_members WHERE account LIKE ?", (PREFIX + '%',))
+    # ⚠️ API 新建的看板 id 不带前缀 → 先按看板名清（2026-11-26 补）
+    c.execute("DELETE FROM board_config WHERE board_id IN "
+              "(SELECT board_id FROM boards WHERE board_name LIKE ?)", (PREFIX + '%',))
+    c.execute("DELETE FROM boards WHERE board_name LIKE ?", (PREFIX + '%',))
     c.execute("DELETE FROM board_config WHERE board_id LIKE ?", (PREFIX + '%',))
     c.execute("DELETE FROM boards WHERE board_id LIKE ?", (PREFIX + '%',))
     c.commit()
