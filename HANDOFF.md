@@ -11,10 +11,10 @@
 | 项 | 值 |
 |---|---|
 | **文档版本** | `v1.4`（v1.3 之后：**交接管家下线移交** + 元信息 / 基线回正 + 台账更新；结构未变，故不动主版本） |
-| **最后更新** | 2026-11-26 15:06 |
+| **最后更新** | 2026-11-26 15:29 |
 | **更新者** | **主设计师**（交接管家 2026-11-26 14:30 被开除，文档维护由主设计师接任 —— 见 §0.5.0 / §4.2） |
-| **当前期号** | `#212`（§六 保留最近 40 行；§七 保留最近 3 条：**#210 / #211 / #212**） |
-| **归档批次** | 第 1 批 #1–#17 + 第 2 批 #18–#40 + **第 3 批（2026-11-26）#41–#208**；此后单条归档：#209 → `R0095`（`docs/handoff/records/` 共 **95 篇**，R0001–R0095） |
+| **当前期号** | `#213`（§六 保留最近 40 行；§七 保留最近 3 条：**#211 / #212 / #213**） |
+| **归档批次** | 第 1 批 #1–#17 + 第 2 批 #18–#40 + **第 3 批（2026-11-26）#41–#208**；此后单条归档：#209 → `R0095`、#210 → `R0096`（`docs/handoff/records/` 共 **96 篇**，R0001–R0096） |
 | **全量索引** | `docs/handoff/INDEX.md` —— **全量 187 行**（#1–#211，历史重号并列保留）；§六 只保留最近 40 行（是子集）；`check_index.py` 2026-11-26 重写后**通过**（重号/缺号只告警） |
 | **归档正文区** | `docs/handoff/records/R00NN-<标题>.md`（一期一文件） |
 | **机制方案** | `docs/交接记录文档管理方案.md`（设计全文 + 与旧方案的差异对照） |
@@ -776,7 +776,7 @@ grep -n '^\.fcols{' src/static/index.html
 | `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t239_writeguard.py` | **15/15** |
 | `ops/test_t205y_sortset.py` | **26/26** | | `ops/test_t240_msg_band.py` | **12/12** |
 | `ops/verify.py` | **7/7** | | `ops/test_t241_synpick.py` | **7/7** |
-| `ops/test_t242_synperarch.py` | **9/9** | | | |
+| `ops/test_t242_synperarch.py` | **9/9** | | `ops/test_t243_cfgswitch.py` | **10/10** |
 
 运行方式（**从项目根跑**，不要 `cd ops`）：
 
@@ -1195,7 +1195,6 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #129b | 2026-11-26 | **主设计师** | 后端 + 测试 | **接受方案≠默认适用（用户反馈：接受后弹窗不应默认选中）**：syn_scheme_member 引入第三态 accepted（已接受未勾选）——邀请确认与配置保存恢复已确认成员两处登记从 active 改 accepted；按钮显隐口径 active∪accepted（防接受后按钮消失进不了弹窗）；主动退出仍 exited；综合视图/白名单仍只取 active（弹窗勾选并确定后才适用）。前端零改动（GET 直下发 accepted、pick 按 active 初始化天然不勾选）。测试随语义修订：t235 30→33（+默认不勾选/确定落库/退出语义）、t233 23→24（+未勾选适用为空）、t211 32、t237 13、t239 15 全绿。**基线变更：t235 33 / t233 24（建议管家更新 §3.1）** | src/app/app.py、ops/test_t233/235/239/211 | 回归五套 | `docs/handoff/records/R0092-2026-11-26-接受方案≠默认适用（accepted 第三态）.md` |
 | #129c | 2026-11-26 | **主设计师** | 后端 + 前端 | **方案单选适用（用户截图：两方案同时「适用中」）**：synMyToggle 单选互斥（勾选一个自动取消其余并重绘，允许全不选）+ 弹窗说明文案改单选口径；后端保存端点防御收敛（want 多个取第一个）；综合视图白名单仍并集口径（单选后天然单方案）。测试：t235 +单选互斥断言（API 传多个收敛为 1 active/改勾互斥）→ 34/34；五套全绿 verify 7/7。**基线变更：t235 34（建议管家更新 §3.1）** | src/app/app.py、src/static/index.html、ops/test_t235_selpick.py | 五套回归 | `docs/handoff/records/R0093-2026-11-26-方案单选适用.md` |
 | #129d | 2026-11-26 | **主设计师** | 前端 | **【综合配置】按钮常驻放出（用户需求：不必进综合看板再跳出）**：applySynBtn 普通模式分支 ed 显隐改 ME.syn_depts 口径（与【综合看板】一致）；openSynConfigModal 去掉「请先进入综合看板模式」拦截——普通模式缺省 target=第一个可编辑架构（syn_edit_depts[0]），弹窗标题下拉仍可切换全部可编辑架构（T-227c）；纯追加人员点击按既有 can_edit 拦截提示。CDP 实测：普通模式按钮可见 → 点击直接打开（下拉 6 架构）；五套全绿 verify 7/7。| src/static/index.html | 五套回归 | `docs/handoff/records/R0094-2026-11-26-【综合配置】按钮常驻放出.md` |
-| #205l | 2026-11-18 | **主设计师** | 前端 | **筛选树「点击跳闪」修复 + 选中值归一纯姓名（用户反馈：参与人/负责人点击后跳闪）**：根因=输入框 onclick+onfocus 双绑定（一次点击 focus 先 click 后）→ 打开函数并发调用两次，各自走完 ensureOrgTree(true)+cascadePersonCandidates 后 openTreePick（开头先 closeTreePick 移除面板再重建）→ 面板拆建两次=跳闪。修复：①openPersonFilterPicker/openCcFilterPicker 拆「去重 wrapper + _ 实现」（并发复用同一 Promise + TREE_PICK.srcAnchor 同锚点已打开不重建）；②顺带修既有口径——poolOrgShapeTree members.name 统一纯姓名（旧 poolTree 存 label「姓名(账号)」→ 确定回传带后缀、后端 person/cc 子串匹配失效 + 回填勾选态不亮），与 bcDeptShapeTree 同口径。验证：test_t205kb 5/5（双触发面板只建 1 次/重复调用不重建/cc 同款/勾选→确定 CC_SEL=纯姓名）；回归 t205j 14/14、t205i 4/4、filter-ui 基线一致 | `src/static/index.html`、`ops/test_t205kb_flicker.py` | `.workbuddy/memory/2026-11-18.md` |
 | #205m | 2026-11-18 | **主设计师** | 前端 | **板块勾选「无法勾选」修复（用户反馈：1/2周板块勾选框点击无反应，admin）**：根因=syncCheckStates 板块聚合——板块下无可聚合事项（CHK_COL_CARDS 空：空板块或事项被当前筛选过滤而板块行仍显示）时 all=states.length>0&&... 恒 false → 点击后 checked 被立即打回，永远勾不上（CDP 复现：CHK_COL_CARDS[key]=[] 时点击后 checked=false）。修复：syncCheckStates 对 cards 空的板块按板块自身勾选态（COL_CHECKED.has(key)）显示——板块勾选权威状态本就是 COL_CHECKED（sessionStorage 按账号隔离）。验证：test_t205m 3/3（有事项勾选正常/无事项不被打回/取消生效）；回归 t205d 4/4（样本改 BCP 板 9/10周——**1162 板同板块已被用户在 #205d 修复后成功删除**，佐证斜杠路由修复生效）、filter-ui 136/14 基线一致 | `src/static/index.html`、`ops/test_t205m_emptycol.py`、`ops/test_t205d_slashcol.py`（样本更新） | `.workbuddy/memory/2026-11-18.md` |
 | #205n | 2026-11-18 | **主设计师** | 后端 + 前端 | **新建事项/板块默认状态改「进行中」（用户需求）**：前端 8 处——NEW_CARD_STATUS 定义与两处弹窗重置、statusPickerHtml 初始渲染三处（n/n/ce）、COL_COMPLETION 定义与新建板块重置，open→progressing；后端——ColumnCreate.completion 模型默认 + 新建板块落库默认 + create_card vals 补 status/status_name 兜底（未指定→progressing/进行中，API 直调不再落空）+ 复制事项运行时重置同改。不动：编辑状态回退（存量语义）、批量导入映射。验证：test_t205n 6/6（CDP 两弹窗初始 picker 高亮进行中/API 直调板块+事项落库 progressing/编辑存量显示原状态/夹具零残留）；回归 t205d 4/4、t205kb 5/5、filter-ui 基线一致 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205n_default_status.py` | `.workbuddy/memory/2026-11-18.md` |
 | #205o | 2026-11-18 | **主设计师** | 后端 + 前端 | **追加状态「未开始」（notstarted）并同步筛选项（用户需求；排序口径=未开始/进行中/已完成/未完成）**：①前端——statusText/statusDotColor（灰 #8a93a6）/statusPickerHtml 四态化+菜单未开始置顶；顶部统计卡 4→5 张（全可点击筛选）；板块状态筛选下拉四项同序；板块行状态标签与编辑回显三元→四元；部门主页统计卡 4→5 个；.stat-value.gray。②后端——COLUMN_COMPLETIONS 四态；/api/overview 加 notstarted 统计且 open 口径=total-done-progressing-notstarted（五卡和=total 恒成立）；status 筛选 _status_hit 加 notstarted 分支+open 排除（口径互斥）；部门统计四态；XLSX 导入「未开始」→notstarted（原归 open）+ status_name 映射；板块完成情况校验文案更新。验证：test_t205o 8/8（菜单排序/统计五卡和=total/下拉同序/事项+板块落库 notstarted/notstarted 筛选仅命中未开始/open 筛选不含未开始/夹具零残留）；回归 t205b 7/7、t205n 6/6、t205d 4/4、t205kb 5/5、filter-ui 基线一致 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205o_notstarted.py` | `.workbuddy/memory/2026-11-18.md` |
@@ -1233,34 +1232,16 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 | #209 | 2026-11-26 | **主设计师** | 前端 | **T-241【普通看板】进弹窗 + 方案列表 5 行限高**：`bandSynBtn` 文案恒为【综合看板】（模式中蓝底 .on），退出综合模式只走方案选择弹窗新增的【普通看板】（未在模式=等同取消）；模式中再点【综合看板】=重开弹窗且不覆盖 `SYN_PREV_BOARDS`；方案 >5 条时 `synFitMyList()` 按 offset 度量算高、只露 5 行 + `overflow-y:auto`，≤5 条无滚动 | `src/static/index.html`、`ops/test_t241_synpick.py` | `docs/handoff/records/R0095-2026-11-26-T-241 普通看板进弹窗 + 方案列表 5 行限高.md` |
 
-| #210 | 2026-11-26 | **主设计师** | 流程建设 | **T-016 闭环（删 8 个失效旧脚本）+ 文档维护角色正式化**：删除 `test-filter-ui`/`test-real-render`/`test-subitem`/`test-filter`/`test-org`/`test-org-priority`/`test-board-perm`/`ui_check_filter.py`（git 可回溯）；§0.5.0 / §4.1 / §4.2 / 附录 A / 元信息里「临时代管」改为「接任」 | `ops/`（8 个脚本）、`HANDOFF.md`、`工作转移手册.md` | `HANDOFF.md §七 #210` |
+| #210 | 2026-11-26 | **主设计师** | 流程建设 | **T-016 闭环（删 8 个失效旧脚本）+ 文档维护角色正式化**：删除 `test-filter-ui`/`test-real-render`/`test-subitem`/`test-filter`/`test-org`/`test-org-priority`/`test-board-perm`/`ui_check_filter.py`（git 可回溯）；§0.5.0 / §4.1 / §4.2 / 附录 A / 元信息里「临时代管」改为「接任」 | `ops/`（8 个脚本）、`HANDOFF.md`、`工作转移手册.md` | `docs/handoff/records/R0096-2026-11-26-T-016 闭环（删失效旧脚本）+ 文档维护角色正式化.md` |
 
 | #211 | 2026-11-26 | **主设计师** | 流程建设 | **第 3 批归档执行**：§七 正文 57 → **3** 条（54 条搬 `docs/handoff/records/R0041–R0094`）；§六 186 → **40** 行；INDEX 重建为全量 186 行（7 列表头）；`check_index.py` 重写（§六 ⊆ INDEX、历史重号/缺号只告警）；HANDOFF 3056 → 约 1450 行 | `HANDOFF.md`、`docs/handoff/INDEX.md`、`docs/handoff/records/`（54 个新文件）、`docs/handoff/check_index.py` | `HANDOFF.md §七 #211` |
 
 | #212 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-242 方案弹窗按架构选（各选一个/跨架构共存）+ 取消「先选架构」门槛**：`GET /api/syn-my-schemes` 可省 `dept_node_id` 一次返回全部架构 `{items}`；`toggleSynMode` 不再要求 ARCH_SEL、直接开弹窗；`synMyToggle` 互斥范围收窄到**同一架构**；确定时按选中架构累加进入、全不选拦下 | `src/app/app.py`、`src/static/index.html`、`ops/test_t242_synperarch.py` | `HANDOFF.md §七 #212` |
+| #213 | 2026-11-26 | **主设计师** | 前端 | **T-243 配置弹窗架构切换联动修复**：`synCfgSwitchTo` 在普通模式（`SYN_MODE=null`，#129d 后配置按钮常驻）抛 TypeError → 切换整个失效；改 null 守卫 + 分支重写，切换时重载目标架构方案并复位勾选/索引，新增未保存修改确认与下拉回退 | `src/static/index.html`、`ops/test_t243_cfgswitch.py` | `HANDOFF.md §七 #213` |
 
 ---
 
 ## 七、详细记录　`🔵 只读最近 3 条 · 旧的走索引表定位`
-
-### #210 · 2026-11-26 · 主设计师 · T-016 闭环（删失效旧脚本）+ 文档维护角色正式化
-
-**类型**：流程建设（测试资产清理 + 交接机制定案）
-
-**做了什么**：
-1. **T-016 闭环**（用户 14:40 拍板「按你说的做」）：按 T-208 政策删除 8 个已漂移/装不上的旧 UI 检查脚本 —— `test-filter-ui.js`、`test-real-render.js`、`test-subitem.js`、`test-filter.js`、`test-org.js`、`test-org-priority.js`、`test-board-perm.js`、`ui_check_filter.py`。删除前实测数字留在 §3.1.2 作凭据；`git log -- ops/test-filter-ui.js` 可回溯。
-2. **文档维护角色正式化**：用户同日对三件事拍板，其中一条是「文档维护归主设计师兼管」→ §0.5.0 / §4.1 / §4.2 / §3.1 尾注 / 附录 A / 元信息「更新者」里的「临时代管 / 暂由」统一改为**接任**；手册 §1.2 同步。
-
-**涉及文件**：`ops/`（删 8 个脚本）、`HANDOFF.md`、`工作转移手册.md`
-
-**注意事项与约束**：
-- 删除后**不再有 Node 侧 UI 回归**，现行门禁只有 `verify.py` 7/7 + t2xx CDP/API 套件；新增 UI 行为要写 t2xx 测试（参照 `test_t241_synpick.py` 的纯 stub 写法）。
-- 旧文档（`docs/调试指南.md`、`docs/UI问题排查清单.md`、历史 records）里仍提到这些脚本 —— 属历史引用，不回改；要按文档跑旧测试的人看到 §3.1.2 即可。
-
-**遗留 / 待确认**：无（第 3 批归档另记 #211）。
-
-> 📌 **编号说明**：本条提交 `a7ed291` 的 message 里写的是「#132」（提交时用号）；**同日发现 #130–#132 与 11-17 的 T-204 系列撞号**，随后统一改为 #208–#210（见 #211）。以本文为准。
-
 
 ### #211 · 2026-11-26 · 主设计师 · 第 3 批归档执行（§七 收敛 + INDEX 全量重建）
 
@@ -1322,6 +1303,33 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 - 弹窗说明补一句「**全部不选点【确定】= 返回普通看板**」。
 - 顺带修一个真竞态：`closeModal` 的 170ms 淡出 `setTimeout` 原来不登记、重开也不取消 → **关窗后 170ms 内再打开会被旧定时器重新设成 `display:none`**（t242 ⑥-b 抓到，表现为弹窗"打开又消失"）。现在用 `MODAL_CLOSE_TIMERS[id]` 登记，`openModal` 里 `clearTimeout`。这条对所有弹窗生效，不限综合看板。
 - 测试 t242 **8 → 9**：⑥ 改为「全部不选 → 弹窗关闭」；新增 ⑥-b「综合模式中全部不选 → 退出综合模式、按钮褪掉激活态」。
+
+### #213 · 2026-11-26 · 主设计师 · T-243 配置弹窗架构切换联动修复
+
+**类型**：前端缺陷修复（配置弹窗 × 架构切换）
+
+**根因（复现实测）**：`synCfgSwitchTo` 第一行是 `if(SYN_MODE.nodeIds &&...)`。而 #129d 之后【综合配置】按钮常驻，**普通模式下也能直接打开配置弹窗**，此时 `SYN_MODE === null` → 这里抛 `TypeError`；`onchange` 调用的是 async 函数且没人 await，异常被静默吞掉 → **下拉选了没反应**：弹窗标题/方案列表/板块树都停在旧架构，而保存时 `saveSynConfig` 用的 `SYN_CFG.dept_node_id` 还是旧架构 → 用户以为改了 A 架构，实际全部写回 B 架构（数据不一致）。
+
+**修复**：
+1. **null 守卫 + 分支重写**：普通模式 / 多架构综合模式 → 直接 `await openSynConfigModal(nid)`（只切弹窗配置对象）；**只有单架构综合模式**才顺带把 `SYN_MODE` 锚定到目标架构（保 T-227b 语义：保存后刷新回到该架构）。
+2. **切换即重载**：`openSynConfigModal` 重新 `GET /api/syn-config?dept_node_id=N` → 重建 `SYN_SCHEMES` → `synLoadScheme()` 复位 `SYN_SCHEME_IDX`、`SYN_CHECKED`、`SYN_MEM_CHECKED` → 重绘方案 chips / 板块树 / 人员列表；标题处 `renderSynCfgDeptSel` 同步选中项。旧架构的方案对象不再残留。
+3. **未保存修改保护**：新增 `SYN_CFG_SNAP`（装载完成时 `synCfgSnapshot()`），切换前比对；有改动弹 confirm「切换架构会丢弃当前未保存的修改」；取消则 `renderSynCfgDeptSel(cur)` 把下拉**回退**到当前架构（否则下拉视觉上已跳走）。
+4. **提交口径**：`saveSynConfig` 的 PUT 路径与 payload 全部取 `SYN_CFG.dept_node_id`，切换后自动指向新架构 —— 测试 ⑦ 用 stub 捕获请求体验证。
+
+**涉及文件**：`src/static/index.html`（`synCfgSwitchTo` / 新增 `synCfgSnapshot` `SYN_CFG_SNAP` / `openSynConfigModal` 末尾记快照）、`ops/test_t243_cfgswitch.py`（新增 10 断言）
+
+**验证**：
+- `ops/test_t243_cfgswitch.py` **10/10**：⓪普通模式（SYN_MODE=null）能开弹窗且方案=核算部 ①切到财务中心：dept/标题同步 ②方案列表换成财务中心方案、下拉值=1、方案索引复位 ③勾选集合按新架构方案重载（33 = 该方案 columns 数）④切回核算部：方案与勾选回到原样 ⑤未保存修改 + 取消：不切换、下拉回退 ⑥同意后切换生效 ⑦保存打到 `/api/syn-config/1` 且方案属于新架构
+- 回归：t211 32/32、t233 24/24、t235 34/34、t237 13/13、t241 7/7、t242 9/9；`verify.py` 7/7
+- 截图目录同前（弹窗形态无变化，变的是切换后的数据）
+
+**注意事项与约束**：
+- **async 事件处理器里的异常是静默的**：`onchange` 直接调 async 函数，没人 await，抛错既不 toast 也不冒泡 —— 以后这类处理器必须 `await` + `try/catch` 或至少 `console.error`。
+- 切换会丢弃未保存修改，现在有 confirm 兜底；**不要**把 confirm 去掉换成静默丢弃（用户会以为改的是新架构）。
+- 三个状态源要一起复位：`SYN_SCHEMES`（方案模型）、`SYN_SCHEME_IDX`（当前方案）、`SYN_CHECKED/SYN_MEM_CHECKED`（工作集）。少复位任何一个都会出现"方案换了但勾选还是旧的"。
+- `GET /api/syn-config` 的 `schemes[].columns` 是**数组**（不是逗号串）；保存 payload 才是逗号串。写测试时别按串处理。
+
+**遗留 / 待确认**：无。
 
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。
