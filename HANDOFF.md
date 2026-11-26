@@ -10,12 +10,12 @@
 
 | 项 | 值 |
 |---|---|
-| **文档版本** | `v1.5`（v1.4 之后：**T-244 中心级配置范围收窄 + 保存后弹窗保持打开** + 第 4 次归档：#211 → `R0097`、§六 回正 40 行；结构未变，故不动主版本） |
-| **最后更新** | 2026-11-26 15:52 |
+| **文档版本** | `v1.6`（v1.5 之后：**T-245 取消方案的默认设置（★/is_display）** + 第 5 次归档：#212 → `R0098`、§六 保持 40 行；结构未变，故不动主版本） |
+| **最后更新** | 2026-11-26 16:02 |
 | **更新者** | **主设计师**（交接管家 2026-11-26 14:30 被开除，文档维护由主设计师接任 —— 见 §0.5.0 / §4.2） |
-| **当前期号** | `#214`（§六 保留最近 40 行；§七 保留最近 3 条：**#212 / #213 / #214**） |
-| **归档批次** | 第 1 批 #1–#17 + 第 2 批 #18–#40 + **第 3 批（2026-11-26）#41–#208**；此后单条归档：#209 → `R0095`、#210 → `R0096`、**#211 → `R0097`**（`docs/handoff/records/` 共 **98 篇**，R0001–R0097） |
-| **全量索引** | `docs/handoff/INDEX.md` —— **全量 190 行**（#1–#214，历史重号并列保留）；§六 只保留最近 40 行（是子集）；`check_index.py` 2026-11-26 重写后**通过**（重号/缺号只告警） |
+| **当前期号** | `#215`（§六 保留最近 40 行；§七 保留最近 3 条：**#213 / #214 / #215**） |
+| **归档批次** | 第 1 批 #1–#17 + 第 2 批 #18–#40 + **第 3 批（2026-11-26）#41–#208**；此后单条归档：#209 → `R0095`、#210 → `R0096`、#211 → `R0097`、**#212 → `R0098`**（`docs/handoff/records/` 共 **99 篇**，R0001–R0098） |
+| **全量索引** | `docs/handoff/INDEX.md` —— **全量 191 行**（#1–#215，历史重号并列保留）；§六 只保留最近 40 行（是子集）；`check_index.py` 2026-11-26 重写后**通过**（重号/缺号只告警） |
 | **归档正文区** | `docs/handoff/records/R00NN-<标题>.md`（一期一文件） |
 | **机制方案** | `docs/交接记录文档管理方案.md`（设计全文 + 与旧方案的差异对照） |
 | **基线代码** | `src@b438b46`（2026-11-26，#129d 综合配置按钮常驻）—— 行号 / 测试条数以此为基线 |
@@ -118,8 +118,8 @@ docs/handoff/records/R00NN-<标题>.md ← 单条完整正文（一次只读一�
 
 | 项 | 值 |
 |---|---|
-| **最新实测日期** | **2026-11-26 15:41**（主设计师实跑 `verify.py` 7/7 + 11 个 t2xx 套件全绿，共 198 条断言；逐条见 §3.1.1；本机 8100 在跑） |
-| **基线代码** | `src@` T-244 提交（2026-11-26，`_syn_scope_board_ids` + 保存后不关窗） |
+| **最新实测日期** | **2026-11-26 16:00**（主设计师实跑 `verify.py` 7/7 + 13 个 t2xx 套件全绿，共 230 条断言；逐条见 §3.1.1；本机 8100 在跑） |
+| **基线代码** | `src@` T-245 提交（2026-11-26，取消方案默认设置 / `is_display` 下线） |
 | **数值真源** | **§3.1.1**（t2xx 实跑条数）· **§二 布局硬约束**（C-1 ~ C-6 标定值） |
 
 > 🔴 **用数字前先看日期。** 2026-11-02 那批「144/22/222/54」基线已**作废** ——
@@ -767,17 +767,18 @@ grep -n '^\.fcols{' src/static/index.html
 | 2 | 按改动面挑 t2xx 套件（见 §3.1.1） | 逐条全绿 |
 | 3 | 涉及布局 / 对齐时：headless Chrome **逐像素**测量 | 见 `docs/调试指南.md` §6.3 |
 
-#### 3.1.1 当日实测基线（2026-11-26 15:31–15:41 本机实跑，8100 在跑）
+#### 3.1.1 当日实测基线（2026-11-26 15:45–16:00 本机实跑，8100 在跑）
 
 | 测试 | 实测 | | 测试 | 实测 |
 |---|---|---|---|---|
-| `ops/test_t211_syn.py` | **32/32** | | `ops/test_t237_synui.py` | **13/13** |
-| `ops/test_t233_schemes.py` | **24/24** | | `ops/test_t239_writeguard.py` | **15/15** |
-| `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t240_msg_band.py` | **12/12** |
-| `ops/test_t236_sortscheme.py` | **13/13** | | `ops/test_t241_synpick.py` | **7/7** |
-| `ops/test_t242_synperarch.py` | **9/9** | | `ops/test_t243_cfgswitch.py` | **13/13** |
-| `ops/test_t244_centerscope.py` | **22/22** | | `ops/test_t205y_sortset.py` | **26/26** |
-| `ops/verify.py` | **7/7** | | | |
+| `ops/test_t211_syn.py` | **32/32** | | `ops/test_t239_writeguard.py` | **15/15** |
+| `ops/test_t232_syn_cards.py` | **7/7** | | `ops/test_t240_msg_band.py` | **12/12** |
+| `ops/test_t233_schemes.py` | **24/24** | | `ops/test_t241_synpick.py` | **7/7** |
+| `ops/test_t233_ui.py` | **7/7** | | `ops/test_t242_synperarch.py` | **9/9** |
+| `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t243_cfgswitch.py` | **13/13** |
+| `ops/test_t236_sortscheme.py` | **13/13** | | `ops/test_t244_centerscope.py` | **22/22** |
+| `ops/test_t237_synui.py` | **13/13** | | `ops/test_t245_nodefault.py` | **16/16** |
+| `ops/test_t205y_sortset.py` | **26/26** | | `ops/verify.py` | **7/7** |
 
 运行方式（**从项目根跑**，不要 `cd ops`）：
 
@@ -1196,7 +1197,6 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #129b | 2026-11-26 | **主设计师** | 后端 + 测试 | **接受方案≠默认适用（用户反馈：接受后弹窗不应默认选中）**：syn_scheme_member 引入第三态 accepted（已接受未勾选）——邀请确认与配置保存恢复已确认成员两处登记从 active 改 accepted；按钮显隐口径 active∪accepted（防接受后按钮消失进不了弹窗）；主动退出仍 exited；综合视图/白名单仍只取 active（弹窗勾选并确定后才适用）。前端零改动（GET 直下发 accepted、pick 按 active 初始化天然不勾选）。测试随语义修订：t235 30→33（+默认不勾选/确定落库/退出语义）、t233 23→24（+未勾选适用为空）、t211 32、t237 13、t239 15 全绿。**基线变更：t235 33 / t233 24（建议管家更新 §3.1）** | src/app/app.py、ops/test_t233/235/239/211 | 回归五套 | `docs/handoff/records/R0092-2026-11-26-接受方案≠默认适用（accepted 第三态）.md` |
 | #129c | 2026-11-26 | **主设计师** | 后端 + 前端 | **方案单选适用（用户截图：两方案同时「适用中」）**：synMyToggle 单选互斥（勾选一个自动取消其余并重绘，允许全不选）+ 弹窗说明文案改单选口径；后端保存端点防御收敛（want 多个取第一个）；综合视图白名单仍并集口径（单选后天然单方案）。测试：t235 +单选互斥断言（API 传多个收敛为 1 active/改勾互斥）→ 34/34；五套全绿 verify 7/7。**基线变更：t235 34（建议管家更新 §3.1）** | src/app/app.py、src/static/index.html、ops/test_t235_selpick.py | 五套回归 | `docs/handoff/records/R0093-2026-11-26-方案单选适用.md` |
 | #129d | 2026-11-26 | **主设计师** | 前端 | **【综合配置】按钮常驻放出（用户需求：不必进综合看板再跳出）**：applySynBtn 普通模式分支 ed 显隐改 ME.syn_depts 口径（与【综合看板】一致）；openSynConfigModal 去掉「请先进入综合看板模式」拦截——普通模式缺省 target=第一个可编辑架构（syn_edit_depts[0]），弹窗标题下拉仍可切换全部可编辑架构（T-227c）；纯追加人员点击按既有 can_edit 拦截提示。CDP 实测：普通模式按钮可见 → 点击直接打开（下拉 6 架构）；五套全绿 verify 7/7。| src/static/index.html | 五套回归 | `docs/handoff/records/R0094-2026-11-26-【综合配置】按钮常驻放出.md` |
-| #205x | 2026-11-18 | **主设计师** | 前端 | **板块筛选栏【负责人】【参与人】改板块维度（用户需求）**：原两框锚定**事项** owner/cc（API person/cc 参数过滤事项行），现按需求改为**板块**维度——①renderBoard 新增客户端过滤：板块 owner（单账号）/participants（逗号分隔账号）与姓名选择集经 BC_ACL_MEMBERS 账号→姓名映射比对（空映射回退账号直比），「无负责人/无参与人」（OWNER_NONE）= 对应字段为空，混合多选 OR 语义；②候选池改板块名单——colOwnerNames/colParticipantNames（COLS_META 载荷→姓名去重），废弃事项级 boardFilterCandidates+cascade 级联；③buildFilterParams 停发 person/cc（否则板块内他人事项被误过滤；与板块状态/性质筛选同模式，导出同此口径）；④_ccFilter 逗号串残留全清（clearAllRowFilters/removeFilterChip/syncFilterHint/filtersActive 改读 CC_SEL）；板块内事项不再按负责人裁剪（选了负责人=看该板块全部事项）。验证：test_t205x 7/7（候选池=板块名单/负责人筛选只剩甲/甲内事项照常渲染/无负责人→乙/参与人筛选→乙/无参与人→甲，夹具零残留）；回归 t205j 14/14、t205t 12/12、filter_scope 14/14 | `src/static/index.html`、`ops/test_t205x_colpeople.py` | `.workbuddy/memory/2026-11-18.md` |
 | #205y | 2026-11-18 | **主设计师** | 前端 + 后端 | **排序设定弹窗（用户需求①-⑤）**：①**筛选栏排序下拉移除**——#205u/#205w 的「↕️ 排序」下拉与 .sort-filter CSS 删除（该行样式回滚到 #205u 之前）；②**【排序设定】按钮**——位于【到期筛选】与【清空筛选】之间，同 .btn-clear 形态（class/内边距/字号一致实测）；③**弹窗独立组件**——板块/事项两个分区各自勾选 开始时间/截止时间/创建时间（勾选先后顺序=优先级，「第N优先」徽标实时编号，取消勾选后续前移），每字段独立升/降序分段按钮（未勾选灰显禁用），取消=还原打开时快照、恢复默认=仅创建时间降序，配置按账号持久化（localStorage tapd.sortCfg_<user>，loadSortCfg 随 renderBoard 恢复）；④**置顶恒最前**——cmpCard/cmpColumn 把 isPinned 保留为公共首级（不参与配置），cmpByCfg 多级比较（空值恒排最后、与方向无关）+创建时间降序兜底（板块再 column_sort/名称兜底）；⑤**导出 xlsx 同步排序**——exportXlsx 下发 sort_keys/sort_dirs（事项配置）+pin_ids（个人置顶∩勾选），后端 /api/export/xlsx cmp_to_key 多级比较（置顶恒最前/空值最后/created 降序兜底），未配置时保留旧稳定排序。板块无独立开始字段 → begin 以 created_at 承担（#205w 口径延续）。验证：test_t205y 21/21（回滚+按钮就位同形态/弹窗默认态/优先级机制/快照还原/事项+板块 DOM 实测/置顶浮顶/两分区互不影响/导出三场景）；回归 t205w 10/10、t205u 14/14（断言随配置化更新）、t205t 12/12、t205x 7/7、t205s 15/15，夹具零残留 | `src/app/app.py`、`src/static/index.html`、`ops/test_t205y_sortset.py`、`ops/test_t205w_ui.py`、`ops/test_t205u_ui.py`（断言更新） | `.workbuddy/memory/2026-11-18.md` |
 | #205y-bis | 2026-11-18 | **主设计师** | 前端 | **排序默认配置改为用户截图指定**：SORT_CFG_DEFAULT 拆分 card/col 两函数——事项 = 开始↑/截止↑/创建↑（勾选优先级 1/2/3，全升序）、板块 = 开始↓/截止↓/创建↓（全降序）；「恢复默认」按钮与 loadSortCfg 异常兜底同用新默认（未自定义配置的账号打开弹窗即见截图形态）。验证：test_t205y 23/23（默认态断言更新：三字段全参与/两分区方向各异/徽标编号）；回归 t205w 10/10、t205u 14/14，夹具零残留 | `src/static/index.html`、`ops/test_t205y_sortset.py` | `.workbuddy/memory/2026-11-18.md` |
 | #205z | 2026-11-18 | **主设计师** | 前端 | **排序方式改为个人偏好设置（用户需求：保存/读取/按用户隔离）**：服务端真源=既有 user_prefs 表新增 `sort_cfg` key（PUT /api/prefs/sort_cfg，按 username 行隔离天然成立，**后端零改动**）——①**保存**：saveSortCfg 在写 localStorage（本地缓存兜底）后追加 `_prefPush('sort_cfg',SORT_CFG)`（复用 pins 同款 800ms 防抖上传，失败静默内存态已生效），排序设定弹窗「确定」即固化，直到用户主动更改；②**读取**：loadUserPrefs 新增 sort_cfg 分支——服务端有 → normalizeSortCfg 覆盖内存 + 回写 localStorage（与内存不同则 reload(curPage) 静默重载让排序立即生效，幂等防首屏双刷）；服务端缺、本地浏览器有 → `_migrateLocalPref` 一次性迁移上传（换设备/换浏览器不丢）；③**隔离**：user_prefs 按 username 行隔离（两账号 PUT 不同值 GET 各自读回实测），localStorage key 已按 ME.username 分桶；④弹窗提示文案同步「确定即固化保存到您的账号，换设备不丢失」。验证：test_t205z 15/15（API 保存读回/隔离双向/CDP 弹窗确定→本地+服务端双固化/换设备清 localStorage 恢复/一次性迁移上传/换用户默认态互不影响，夹具零残留）；回归 t205y 23/23、t205w 10/10、t205t 12/12。**坑**：①_prefsPush 防抖 800ms → DELETE 清理与 PUT 竞态会「复活」行——场景前清零须等 1.2s 再二次删、finally 同理；②夹具 editor 账号无看板选中 → reload 不走 renderBoard → loadSortCfg 不自动执行（真实用户必选看板），断言须手动触发 loadSortCfg | `src/static/index.html`、`ops/test_t205z_pref.py` | `.workbuddy/memory/2026-11-18.md` |
@@ -1226,48 +1226,14 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 | #211 | 2026-11-26 | **主设计师** | 流程建设 | **第 3 批归档执行**：§七 正文 57 → **3** 条（54 条搬 `docs/handoff/records/R0041–R0094`）；§六 186 → **40** 行；INDEX 重建为全量 186 行（7 列表头）；`check_index.py` 重写（§六 ⊆ INDEX、历史重号/缺号只告警）；HANDOFF 3056 → 约 1450 行 | `HANDOFF.md`、`docs/handoff/INDEX.md`、`docs/handoff/records/`（54 个新文件）、`docs/handoff/check_index.py` | `docs/handoff/records/R0097-2026-11-26-第 3 批归档执行（§七 收敛 + INDEX 全量重建）.md` |
 
-| #212 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-242 方案弹窗按架构选（各选一个/跨架构共存）+ 取消「先选架构」门槛**：`GET /api/syn-my-schemes` 可省 `dept_node_id` 一次返回全部架构 `{items}`；`toggleSynMode` 不再要求 ARCH_SEL、直接开弹窗；`synMyToggle` 互斥范围收窄到**同一架构**；确定时按选中架构累加进入、全不选拦下 | `src/app/app.py`、`src/static/index.html`、`ops/test_t242_synperarch.py` | `HANDOFF.md §七 #212` |
+| #212 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-242 方案弹窗按架构选（各选一个/跨架构共存）+ 取消「先选架构」门槛**：`GET /api/syn-my-schemes` 可省 `dept_node_id` 一次返回全部架构 `{items}`；`toggleSynMode` 不再要求 ARCH_SEL、直接开弹窗；`synMyToggle` 互斥范围收窄到**同一架构**；确定时按选中架构累加进入、全不选拦下 | `src/app/app.py`、`src/static/index.html`、`ops/test_t242_synperarch.py` | `docs/handoff/records/R0098-2026-11-26-T-242 方案弹窗按架构选 + 取消「先选架构」门槛.md` |
 | #213 | 2026-11-26 | **主设计师** | 前端 | **T-243 配置弹窗架构切换联动修复**：`synCfgSwitchTo` 在普通模式（`SYN_MODE=null`，#129d 后配置按钮常驻）抛 TypeError → 切换整个失效；改 null 守卫 + 分支重写，切换时重载目标架构方案并复位勾选/索引，新增未保存修改确认与下拉回退 | `src/static/index.html`、`ops/test_t243_cfgswitch.py` | `HANDOFF.md §七 #213` |
 | #214 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-244 中心级配置范围收窄 + 保存后弹窗保持打开**：`_syn_scope_board_ids` 取代 `_syn_subtree_board_ids` —— 部门=本部门+下属小组（不变），中心=本级+直属非部门节点，**跳过其下部门**（四处调用同步：弹窗可勾选清单 / PUT 越界校验 / `_syn_grant` / `syn-boards`）；历史白名单按作用域剔除、剔空回落本作用域全部；弹窗下拉标「（中心级）」+ 说明按 node_type 切换；`saveSynConfig` 成功后**不关窗**（保留状态 + 刷新 `SYN_CFG_SNAP` + 主界面 silent 刷新） | `src/app/app.py`、`src/static/index.html`、`ops/test_t244_centerscope.py`、`ops/test_t243_cfgswitch.py` | `HANDOFF.md §七 #214` |
+| #215 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-245 取消方案的默认设置（原「外部显示方案」★/is_display）**：保存不再接受/使用 `display_index`、`is_display` 统一写 0；`GET /api/syn-config` 方案清单不再下发 `is_display`；适用配置回落 = **第一份方案**（`_pick` / `_syn_scheme_admit` / 邀请方案名兜底同口径）；方案选择弹窗自建方案**无默认勾选**（status 一律 exited）；前端删 ★/☆ 与 `synSchemeSetDisplay`、模型去 `disp`、payload 去 `display_index`、提示改「进入综合看板时在方案弹窗里选择适用方案」 | `src/app/app.py`、`src/static/index.html`、`ops/test_t245_nodefault.py`、`ops/test_t233_schemes.py`、`ops/test_t233_ui.py`、`ops/test_t237_synui.py` | `HANDOFF.md §七 #215` |
 
 ---
 
 ## 七、详细记录　`🔵 只读最近 3 条 · 旧的走索引表定位`
-
-### #212 · 2026-11-26 · 主设计师 · T-242 方案弹窗按架构选 + 取消「先选架构」门槛
-
-**类型**：前端交互 + 后端接口（向后兼容）
-
-**做了什么**（用户 15:01 两条需求）：
-1. **弹窗按架构分组、各架构独立单选**：`synMyToggle` 原来全局互斥（勾一个清掉所有），改为**只清同一架构**里的其它方案；不同架构可同时各留一个。同架构互斥与后端 `POST /api/syn-my-schemes/{nid}` 的 `want_list[:1]` 单选取第一个口径一致。
-2. **取消「先在上方架构区选部门」**：`toggleSynMode` 删掉 ARCH_SEL 校验与"架构名→节点 id"解析，直接开弹窗；弹窗数据源改为**一次拿全部架构**：
-   - 后端 `GET /api/syn-my-schemes` 的 `dept_node_id` 改为可选：不带 → 返回 `{items:[{dept_node_id,dept_name,can_edit,schemes}]}`（按 `_syn_default_depts ∪ _syn_extra_depts` 逐个取，无权限的跳过）；带 → 保持旧单架构返回体。
-   - 前端 `synPickAndEnter()` 不再接收 nodes 参数；`SYN_MY.items` 直接用后端字段 `dept_node_id`（原先前端自造 `nid`）。
-3. **确定时按选中架构累加进入**：`synMyApply` 逐架构保存（每架构一个 id），`sel` = 有勾选的架构 → `enterSynMode(names, nids)`（**后续按用户反馈把「一个都没选」改为等价【普通看板】，见文末「补充」**）。
-4. **兜底**：一个可选方案都没有（纯追加/无接收行）→ 仍按 `ME.syn_depts` 直接进入；空 `syn_depts` → toast。
-5. 弹窗说明文案同步「每个架构只能选一个方案，不同架构可同时各选一个」。
-
-**涉及文件**：`src/app/app.py`（`_syn_my_schemes_payload` 抽出 + GET 多架构）、`src/static/index.html`（`toggleSynMode` / `synPickAndEnter` / `synMyToggle` / `synMyExit` / `synMyApply` / 弹窗文案）、`ops/test_t242_synperarch.py`（新增 8 断言）
-
-**验证**：
-- 新测试 `ops/test_t242_synperarch.py` **9/9**：①ARCH_SEL 空也能开弹窗 ②按架构分组（核算部/总账部）③同架构勾 A2→A1 取消 ④跨架构共存（B1 仍勾）⑤确定后每架构各 POST 一次、进入 nodeIds=[4,5] ⑥全不选不进入且弹窗保留 ⑦每次 POST 只带 1 个 id
-- 回归：t241 7/7、t235 34/34、t237 13/13、t211 32/32、t233 24/24、t239 15/15；`verify.py` 7/7
-- 截图：`ops/.shots/synpick_t242.png`（两架构分组、各勾一个）
-- 接口实测：`GET /api/syn-my-schemes` 返回 6 个架构（含空方案的）→ 前端过滤空组
-
-**注意事项与约束**：
-- **单选口径三层统一**：前端同架构互斥 → 提交每架构 1 个 id → 后端 `want_list[:1]`。改任意一层都要同步另两层。
-- 弹窗只列**有方案**的架构（空 `schemes` 被 `filter` 掉），别改成"列所有架构"，否则会出现一堆空组。
-- 进入的架构集合 = 本次勾选的架构；**没勾的架构不会进综合视图**（不是"保留上次"）。
-- `synMyExit` 仍在弹窗内逐架构保存，退出后不影响其它架构的选择。
-
-**遗留 / 待确认**：无。
-
-**补充（2026-11-26 15:12 · 用户截图反馈「全部不选就相当于返回【普通看板】」）**：
-- `synMyApply` 无选中时不再 toast 拦截，改为**等价【普通看板】**：关弹窗 → 清 `SYN_MY` → 若在综合模式则 `exitSynMode()` → toast「未选择任何方案，已返回普通看板」。
-- 弹窗说明补一句「**全部不选点【确定】= 返回普通看板**」。
-- 顺带修一个真竞态：`closeModal` 的 170ms 淡出 `setTimeout` 原来不登记、重开也不取消 → **关窗后 170ms 内再打开会被旧定时器重新设成 `display:none`**（t242 ⑥-b 抓到，表现为弹窗"打开又消失"）。现在用 `MODAL_CLOSE_TIMERS[id]` 登记，`openModal` 里 `clearTimeout`。这条对所有弹窗生效，不限综合看板。
-- 测试 t242 **8 → 9**：⑥ 改为「全部不选 → 弹窗关闭」；新增 ⑥-b「综合模式中全部不选 → 退出综合模式、按钮褪掉激活态」。
 
 ### #213 · 2026-11-26 · 主设计师 · T-243 配置弹窗架构切换联动修复
 
@@ -1326,6 +1292,35 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 - 保存后不关窗 ⇒ 别再用「关窗」当保存成功信号；`SYN_CFG_SNAP` 必须同步刷新，否则再切架构会误报未保存修改。
 
 **遗留 / 待确认**：财务中心本级目前只有测试看板（`B1795511088478` / 0 板块）→ 中心综合看板实际为空；是否清理 `__t207_*` / `__t211_*` 测试看板、并给中心挂真实看板，等用户拍板。
+
+### #215 · 2026-11-26 · 主设计师 · T-245 取消方案的默认设置
+
+**类型**：后端口径 + 前端交互（综合看板配置弹窗 / 方案选择弹窗）
+
+**需求（用户 15:45）**：「这弹窗选择模式下，方案的默认设置已经毫无意义，取消方案的默认设置。」
+
+**判断依据（事实）**：进入综合看板自 T-241/T-242 起改成**弹窗选择制** —— 点【综合看板】先弹方案选择弹窗挑"适用方案"，配置侧那个「外部显示方案（★ 默认方案）」只被两处消费：①配置人没有选择行时的回落 ②选择弹窗首次打开时的预勾选。两者在弹窗选择制下都没有意义 → 连同 `is_display` 一起下线。
+
+**做了什么**：
+1. **保存不再接受默认设置**：`SynConfigReq.display_index` 保留但**忽略**（兼容旧前端），`syn_scheme.is_display` 统一写 0（列保留，历史值不再被读取）；PUT 响应去掉 `display` 字段。
+2. **读取不再下发默认**：`GET /api/syn-config` 的 `schemes[]` 去掉 `is_display`；`_syn_cfg_for` 的回落改 `rows[0]`（第一份方案，按建立顺序）；`_syn_scheme_admit`、邀请清单「方案名兜底」同口径（原 `ORDER BY is_display DESC` 全改 `ORDER BY id`）。
+3. **选择弹窗无默认勾选**：`_syn_my_schemes_payload` 里自建方案（owner=本人）无接收行时 status 由「is_display → active」改为**一律 exited**；勾选后才 active（选择态仍优先于回落）。
+4. **前端清干净**：删 ★/☆ 与 `synSchemeSetDisplay`、`.syn-scheme-chip.disp` 样式；`SYN_SCHEMES` 模型去 `disp`（快照同步）；新建/删除方案不再维护 disp；保存 payload 去 `display_index`、toast 不再报"外部显示方案"；方案条提示改「同一追加人员只能适配一个方案；进入综合看板时在方案弹窗里选择适用方案」；打开配置弹窗固定停在第一份方案。
+
+**涉及文件**：`src/app/app.py`、`src/static/index.html`、`ops/test_t245_nodefault.py`（新增）、`ops/test_t233_schemes.py`（A/B/F 断言按新口径重写）、`ops/test_t233_ui.py`（②④ 断言改「无 ★／无 is_display」+ 前置改 `enterSynMode`）、`ops/test_t237_synui.py`（① 自建方案默认态改「全 exited」）
+
+**验证**：
+- 新测 `ops/test_t245_nodefault.py` **16/16**：A1 方案清单无 `is_display`；A2 旧 `is_display=1` 被忽略 → 适用 = 第一份；A3 PUT 传 `display_index` 成功但响应无 `display`；A4 传值被忽略；A5 落库 `is_display` 全 0；A6 选择弹窗自建方案全 exited；A7 勾选后选择态优先；A8 全部退出 → 适用为空（T-237 语义）；B1 `synSchemeSetDisplay` 已不存在；B2 模型无 `disp`、chip 无 ★/☆ 与 `.disp`；B3 提示文案已改；B4 保存 payload 无 `display_index`；B5 保存后弹窗仍保持打开（T-244 回归）；B6/B7 选择弹窗可开且**一个都不预勾**、无「适用中」
+- 回归：t211 32、t232 7、t233_schemes 24、t233_ui 7、t235 34、t236 13、t237 13、t239 15、t240 12、t241 7、t242 9、t243 13、t244 22、t205y 26、t245 16 全绿；`verify.py` 7/7
+- 真实数据实测（admin）：#4 方案清单无 `is_display`、`sync-boards` 白名单仍 9 项（第一份方案兜底）、选择弹窗该方案 status=exited
+
+**注意事项与约束**：
+- **`syn_scheme.is_display` 列没删**（老库兼容），但**任何代码都不许再读**；落库统一 0。历史值 `1` 留在库里属惰性数据，不做批量 UPDATE（不可回滚的写，收益为零）。
+- 「适用方案」的唯一真源 = `syn_scheme_member.status`（选择弹窗落库）。配置侧没有默认，**不要**再加"隐藏的第一方案默认"。
+- 选择弹窗首次打开是**全不勾**状态；直接点【确定】= 返回普通看板（T-242 语义），这是有意的，不是 bug。
+- 旧前端若仍传 `display_index`，服务端静默忽略（不报 400）—— 兼容优先。
+
+**遗留 / 待确认**：无。
 
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。

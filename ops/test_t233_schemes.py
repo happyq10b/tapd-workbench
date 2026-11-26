@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
 """T-233 综合配置多方案（纯 API 测试）。
 
-需求（2026-11-25 用户）：
+需求（2026-11-25 用户；2026-11-26 T-245 修订：取消「外部显示方案/默认方案」设置）：
   ①【综合编辑】→【综合配置】改名（UI 文案，API 键 syn_edit_depts 保持）；
-  ② 每个架构可持续配置多个方案并保存；配置人选定一个「外部显示方案」，
-    点【综合看板】时生效（= 配置人自己综合视图的适用方案）；
+  ② 每个架构可持续配置多个方案并保存；T-245 起**取消「外部显示方案/默认方案」设置**
+    —— 配置人点【综合看板】时在方案选择弹窗里挑适用方案，配置侧没有默认；
   ③ 校验：同一配置人名下，同一追加人员只能适配一个方案（防配置冲突）。
 
 场景：
-  A. 多方案保存：2 方案各自白名单/追加人员 + display_index → 落库与回读一致；
-  B. 外部显示方案生效：GET 旧版 columns 字段 = 显示方案的白名单；切换 display_index 后跟随；
-  C. 追加人适配：m1 的适用配置 = 包含它的方案（月度），而非显示方案（季度）；
+  A. 多方案保存：2 方案各自白名单/追加人员 → 落库与回读一致（响应无 is_display）；
+  B. T-245：GET 旧版 columns 字段 = **第一份方案**的白名单；display_index 传值被忽略；
+  C. 追加人适配：m1 的适用配置 = 包含它的方案（月度）；
   D. 冲突校验：同一成员进两个方案 → 400；方案名重复 → 400；
   E. 跨配置人邀请带方案：第二配置人抢成员 → 邀请（含方案名）→ 成员确认 →
      加入邀请方案 + 原归属人全部方案移除该成员（T-228 语义）；
-  F. 兼容：旧版单配置 PUT（columns/extra_members）→ 编辑显示方案，其余方案不动；
+  F. 兼容：旧版单配置 PUT（columns/extra_members）→ 编辑第一份方案，其余方案不动；
   G. 夹具清理 + 真实配置快照恢复（admin 名下 nid=4 有真实「默认方案」，不得破坏）。
 """
 import json, os, sqlite3, sys, urllib.request, urllib.error, urllib.parse
@@ -162,18 +162,18 @@ def main():
             wl_all += [c['col_key'] for c in (b.get('columns') or [])]
         ck = wl_all[0] if wl_all else ''
 
-        # ── A. 多方案保存 ──
+        # ── A. 多方案保存（T-245：不再传 display_index）──
         st, d1 = api(tk_a, '/api/syn-config/%d' % NID, 'PUT', {'schemes': [
             {'name': '月度', 'columns': ck, 'extra_members': cm1},
             {'name': '季度', 'columns': '', 'extra_members': cm2},
-        ], 'display_index': 1})
-        ok(st == 200 and d1.get('schemes') == 2 and d1.get('display') == '季度',
-           'A 多方案保存成功（display=季度）')
+        ]})
+        ok(st == 200 and d1.get('schemes') == 2 and 'display' not in d1,
+           'A 多方案保存成功（无 display 字段：默认设置已取消）')
         st, d2 = api(tk_a, '/api/syn-config?dept_node_id=%d' % NID)
         scs = d2.get('schemes') or []
         ok(len(scs) == 2 and scs[0]['name'] == '月度' and scs[1]['name'] == '季度'
-           and scs[1]['is_display'] is True and scs[0]['is_display'] is False,
-           'A 回读：2 方案、is_display 唯一且指向「季度」')
+           and all('is_display' not in s for s in scs),
+           'A 回读：2 方案、响应不再下发 is_display')
         ok(scs[0]['columns'] == ([ck] if ck else []) and scs[0]['extra_members'] == [cm1]
            and scs[1]['extra_members'] == [cm2],
            'A 各方案白名单/追加人员与保存一致')
@@ -192,17 +192,20 @@ def main():
         msgs = json.dumps(dM, ensure_ascii=False)
         ok('已接受您发出的追加邀请' in msgs, 'A-bis 发起人收到接受反馈通知（T-235）')
 
-        # ── B. 外部显示方案生效（配置人综合视图适用方案 = 显示方案）──
-        ok(d2.get('columns') == [] , 'B 旧版 columns 字段 = 显示方案（季度=空白名单）')
+        # ── B. 无默认设置（T-245）：旧版 columns = 第一份方案；display_index 被忽略 ──
+        ok(d2.get('columns') == ([ck] if ck else []),
+           'B 旧版 columns 字段 = 第一份方案「月度」的白名单')
         st, d3 = api(tk_a, '/api/syn-config/%d' % NID, 'PUT', {'schemes': [
             {'name': '月度', 'columns': ck, 'extra_members': cm1},
             {'name': '季度', 'columns': '', 'extra_members': cm2},
         ], 'display_index': 0})
         st, d4 = api(tk_a, '/api/syn-config?dept_node_id=%d' % NID)
-        ok(st == 200 and d4.get('columns') == ([ck] if ck else []),
-           'B 切换 display_index=0 → 适用方案变为「月度」（点综合看板即此方案）')
+        scs4 = d4.get('schemes') or []
+        ok(st == 200 and d4.get('columns') == ([ck] if ck else [])
+           and all('is_display' not in s for s in scs4),
+           'B 传 display_index 被忽略：适用方案恒为第一份（不再有显示方案切换）')
 
-        # ── C. 追加人适配：m1 看到包含它的「月度」，而非显示方案 ──
+        # ── C. 追加人适配：m1 看到包含它的「月度」，而非其它方案 ──
         st, d5 = api(tk_cm1, '/api/syn-config?dept_node_id=%d' % NID)
         ok(st == 200 and not (d5.get('columns') or '') and d5.get('can_edit') is False,
            'C 追加人 cm1 已接收但未勾选 → 适用配置为空（#129b 接受≠适用）')
@@ -258,7 +261,7 @@ def main():
         ok('已接受您发出的追加邀请' in json.dumps(dM2, ensure_ascii=False),
            'E 发起人 o2 收到接受反馈通知（T-235）')
 
-        # ── F. 旧版单配置兼容（编辑显示方案「月度」，季度方案不动）──
+        # ── F. 旧版单配置兼容（编辑第一份方案「月度」，季度方案不动）──
         st, d14 = api(tk_a, '/api/syn-config/%d' % NID, 'PUT',
                       {'columns': '', 'extra_members': cm2})
         ok(st == 200, 'F 旧版 PUT 兼容')
@@ -266,7 +269,7 @@ def main():
         scs15 = d15.get('schemes') or []
         ok(len(scs15) == 2 and scs15[0]['name'] == '月度' and scs15[0]['columns'] == []
            and scs15[0]['extra_members'] == [cm2] and scs15[1]['extra_members'] == [cm2],
-           'F 显示方案（月度）被旧版保存覆盖为空白名单+cm2，季度方案不受影响')
+           'F 第一份方案（月度）被旧版保存覆盖为空白名单+cm2，季度方案不受影响')
     finally:
         cleanup([cm1, cm2])
         restore_snapshot()

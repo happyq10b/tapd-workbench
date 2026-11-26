@@ -76,8 +76,8 @@ async def main():
         # 改名断言：按钮文案 = 综合配置
         btn = await ev("(function(){var b=document.getElementById('bandSynEditBtn');return b?b.textContent.trim():null})()")
         ok(btn == '综合配置', '① 【综合编辑】已改名【综合配置】（实际 %r）' % btn)
-        # 打开配置弹窗（经综合模式路径：先锚定架构再进入综合模式）
-        await ev("ensureOrgTree(false).then(function(){ARCH_SEL=new Set(['核算部']);return toggleSynMode();})" )
+        # 打开配置弹窗（#212 起 toggleSynMode 一律先开方案选择弹窗 → 直接进综合模式）
+        await ev("ensureOrgTree(false).then(function(){return enterSynMode('核算部',%d);})" % NID)
         await asyncio.sleep(2.5)
         synm = await ev("SYN_MODE?SYN_MODE.name:null")
         ok(synm == '核算部', '② 前置：进入「核算部」综合模式（%r）' % synm)
@@ -86,8 +86,10 @@ async def main():
         chips = await ev("(function(){return [].slice.call(document.querySelectorAll('#syn_scheme_chips .syn-scheme-chip')).map(function(x){return x.textContent.trim();});})()")
         ok(chips and len(chips) >= 1 and '默认方案' in chips[0],
            '② 方案条渲染：存量「默认方案」chip 存在（%s）' % chips)
-        disp = await ev("(function(){return SYN_SCHEMES.map(function(s){return s.name+(s.disp?'*':'');});})()")
-        ok(disp and disp[0].endswith('*'), '② 存量方案默认标记为外部显示方案（%s）' % disp)
+        disp = await ev("(function(){return {has:SYN_SCHEMES.some(function(s){return 'disp' in s;}),"
+                       " star:!!document.querySelector('#syn_scheme_chips .syn-scheme-chip.disp')};})()")
+        ok(isinstance(disp, dict) and disp.get('has') is False and disp.get('star') is False,
+           '② T-245：方案条已无「外部显示方案」★/disp 标记（%s）' % disp)
         # 新建方案 + 切换
         await ev("synSchemeAdd()")
         await asyncio.sleep(0.3)
@@ -97,16 +99,14 @@ async def main():
         # 新方案勾一个板块（第一个可见 col_key）
         ck = await ev("(function(){var c=synCollectBoards();return c.length?c[0].col_key:null;})()")
         await ev("SYN_CHECKED=new Set([%s]);synFlushScheme();" % json.dumps(ck))
-        # 设为外部显示方案
-        await ev("synSchemeSetDisplay(1)")
         # 保存（新方案 1 板块、默认方案保持原样全选→空串）
         await ev("saveSynConfig()")
         await asyncio.sleep(2)
         st, d = api(tk, '/api/syn-config?dept_node_id=%d' % NID)
         scs = d.get('schemes') or []
         ok(len(scs) == 2 and scs[1]['name'].startswith('方案') and scs[1]['columns'] == [ck]
-           and scs[1]['is_display'] is True and scs[0]['is_display'] is False,
-           '④ 保存往返：2 方案、新方案白名单 1 项、外部显示方案=新方案')
+           and 'is_display' not in scs[1],
+           '④ 保存往返：2 方案、新方案白名单 1 项、无默认/显示方案字段')
         # 恢复真源
         conn = sqlite3.connect('src/app.db'); conn.row_factory = sqlite3.Row
         cfg = [dict(r) for r in conn.execute('SELECT * FROM syn_board_config WHERE dept_node_id=?', (NID,))]

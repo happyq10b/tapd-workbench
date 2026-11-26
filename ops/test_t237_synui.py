@@ -193,8 +193,8 @@ def main():
         ok(len(selfs) == 2 and [s['name'] for s in selfs] == ['甲', '乙'],
            '① 配置人选择清单含自己提交的两个方案（self=True）')
         stmap = {s['name']: s['status'] for s in selfs}
-        ok(stmap.get('甲') == 'active' and stmap.get('乙') == 'exited',
-           '① 自建方案默认态：显示方案「甲」=适用、「乙」=已退出（无接收行时）')
+        ok(stmap.get('甲') == 'exited' and stmap.get('乙') == 'exited',
+           '① T-245：自建方案无默认适用（无接收行时全为 exited）')
 
         # ── ② 自建方案选择生效（勾选空白名单的乙 → 视图全放开）──
         st, dsel = api('/api/syn-my-schemes?dept_node_id=%d' % NID)
