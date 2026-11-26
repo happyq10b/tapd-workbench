@@ -7,6 +7,9 @@
 背景：用户报告「收入工作事项」看板 participants 存量含 dsy（杜诗煜，管理部），
 但看板归属核算部——看板管理界面（bcFilterAclByDept）把他过滤了，而板块选人池
 直接读库值 → 候选出现杜诗煜。修复 = ACL 读取路径统一挂部门约束。
+T-018/#225（2026-11-26）：#206 后旧夹具失效已修——先建真实架构节点（9103）
+再带 dept 建板，删除失效的 INSERT OR IGNORE board_config（被 API 建板行顶掉，
+夹具部门绑定从未生效 → ①②假红；判定=测试过期，非产品回归）。
 数据安全守则 §3.4：夹具 API/sqlite 创建 + 精确清理；页面用 __cdp_ui（D6）。
 """
 import asyncio, json, os, shutil, sqlite3, subprocess, sys, time, urllib.request, urllib.parse
@@ -79,15 +82,22 @@ def setup():
               "VALUES ('__t204t乙','','__t204t_a2','管理部')")
     c.commit()
     c.close()
-    # ⚠️ #206（2026-11-19）起「归属部门」必选 —— 夹具必须带 dept，否则 400
-    st, r = api('/api/boards', 'POST', {'board_name': '__t204t 测试看板', 'dept': '核算部'})
+    # ⚠️ #206（2026-11-19）起「归属部门」必选且**必须在架构中真实存在**
+    #    （_validate_board_config）—— T-018/#225 修复：先建真实架构节点，再带 dept 建板。
+    #    旧写法的缺陷：POST dept='核算部' 时 API 已插入 board_config 行，随后的
+    #    INSERT OR IGNORE 被同 board_id 行顶掉（静默失效）→ 夹具部门绑定从未生效，
+    #    归属显示「核算部」、甲乙均被看板层读取过滤剥离（①②假红，非产品回归）。
+    c = sqlite3.connect(DB)
+    c.execute("INSERT OR IGNORE INTO org_nodes (id,name,node_type,parent_id,wg_id,is_anchor,function,sort,created_at)"
+              " VALUES (9103,?,'dept',1,0,'','',0,datetime('now','localtime'))", (DEPT,))
+    c.commit()
+    c.close()
+    st, r = api('/api/boards', 'POST', {'board_name': '__t204t 测试看板', 'dept': DEPT})
     assert st == 200, f'夹具看板创建失败 {st} {r}'
     IDS['bid'] = r.get('board_id') or (r.get('board') or {}).get('board_id')
     c = sqlite3.connect(DB)
     c.execute("UPDATE boards SET owner='__t204t_a1', participants='__t204t_a2' WHERE board_id=?",
               (IDS['bid'],))
-    c.execute("INSERT OR IGNORE INTO board_config (board_id, dept, dept_node_id, attr, status) "
-              "VALUES (?,?,0,'日常','启用')", (IDS['bid'], DEPT))
     c.commit()
     c.close()
 
@@ -104,6 +114,7 @@ def cleanup():
                    ('messages', 'content')):
         c.execute(f"DELETE FROM {t} WHERE {col} LIKE ? ESCAPE ?", (pat, BS))
     c.execute("DELETE FROM board_config WHERE dept LIKE ? ESCAPE ?", (pat, BS))
+    c.execute("DELETE FROM org_nodes WHERE name LIKE ? ESCAPE ?", (pat, BS))   # T-018：夹具架构节点一并清
     c.commit()
     res = {}
     for t, col in (('boards', 'board_name'), ('board_columns', 'col_key'),
@@ -112,6 +123,8 @@ def cleanup():
                            (pat, BS)).fetchone()[0]
     res['board_config'] = c.execute("SELECT COUNT(*) FROM board_config WHERE dept LIKE ? ESCAPE ?",
                                     (pat, BS)).fetchone()[0]
+    res['org_nodes'] = c.execute("SELECT COUNT(*) FROM org_nodes WHERE name LIKE ? ESCAPE ?",
+                                 (pat, BS)).fetchone()[0]
     c.close()
     print('清理完成，夹具残留：', res, flush=True)
 
