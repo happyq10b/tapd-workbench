@@ -10,15 +10,15 @@
 
 | 项 | 值 |
 |---|---|
-| **文档版本** | `v1.7`（v1.6 之后：**记录机制简化** —— 日常不再逐条追加 §六/§七/归档，改为「memory + 代码注释」，交接时集中重建；见 §0.2.2 / §0.5.3 / §0.5.4 与 #216） |
-| **最后更新** | 2026-11-26 16:10 |
+| **文档版本** | `v1.8`（v1.6 之后：**记录机制简化** —— 日常不再逐条追加 §六/§七/归档，改为「memory + 代码注释」，交接时集中重建；见 §0.2.2 / §0.5.3 / §0.5.4 与 #216） |
+| **最后更新** | 2026-11-26 17:25 |
 | **更新者** | **主设计师**（交接管家 2026-11-26 14:30 被开除，文档维护由主设计师接任 —— 见 §0.5.0 / §4.2） |
-| **当前期号** | `#216`（§六 已**冻结**，见下表上方时效戳；§七 保留 #213 / #214 / #215 三条历史正文） |
+| **当前期号** | `#223`（§六 冻结快照已按交接批次回填 #217–#223；§七 仍保留 #213 / #214 / #215 三条历史正文，新记录直接落 `docs/handoff/records/`） |
 | **归档批次** | 第 1 批 #1–#17 + 第 2 批 #18–#40 + **第 3 批（2026-11-26）#41–#208**；此后单条归档：#209 → `R0095`、#210 → `R0096`、#211 → `R0097`、**#212 → `R0098`**（`docs/handoff/records/` 共 **99 篇**，R0001–R0098） |
 | **全量索引** | `docs/handoff/INDEX.md` —— **全量 191 行**（#1–#215，历史重号并列保留）；§六 只保留最近 40 行（是子集）；`check_index.py` 2026-11-26 重写后**通过**（重号/缺号只告警） |
 | **归档正文区** | `docs/handoff/records/R00NN-<标题>.md`（一期一文件） |
 | **机制方案** | 现行 = 本文 §0.2.2 / §0.5；历史设计见 `docs/archive/交接记录文档管理方案.md`（2026-11-26 #216 前） |
-| **基线代码** | `src@bfa7ed2`（2026-11-26，T-245 取消方案默认设置）—— 行号 / 测试条数以此为基线 |
+| **基线代码** | `src@e29bc2a`（2026-11-26 17:15，T-249 方案改名单向通知）—— 行号 / 测试条数以此为基线 |
 | **仓库结构** | 顶层 `E:/WB缓存/2026-10-26-15-55-08` + 子仓库 `src/`（**双仓库**，提交顺序见 §3.2） |
 
 > ⏱ **文档时效戳（2026-11-26 16:10 起生效 · #216）**
@@ -29,8 +29,9 @@
 >
 > 本文件（摘要 A/B、§3.1 基线、§六 索引）**只在用户发起交接时集中重建一次**。
 >
-> **最近一次全面同步**：`src@bfa7ed2`（2026-11-26 16:00，T-245）。此后若代码与本文不符，
-> 以代码为准，并查 `git -C src log --oneline` 与当天 memory —— **别把 §六 冻结前的口径当现行**。
+> **最近一次全面同步**：`src@e29bc2a`（2026-11-26 17:15，T-249）。本次为**交接批次**：
+> §六 已回填 #217–#223、补写 7 条 `docs/handoff/records/R0100–R0106`、摘要 A/B 与 §3.1 已复核、
+> §五 开放项已更新。此后若代码与本文不符，以代码为准，并查 `git -C src log --oneline` 与当天 memory。
 
 > ⚠️ **元信息块是本文档的「当前状态指针」。** 换了版本、期号、基线提交，必须同步改这里 ——
 > 否则读者会拿旧基线去对照新代码（这坑本项目已经踩过一次：§3.1 的测试条数长期停在旧值）。
@@ -101,7 +102,7 @@ docs/handoff/records/R00NN-<标题>.md ← 单条完整正文（一次只读一�
 > **只有「交接管家」能改这一层。** 其他 Agent 发现结论要变 →
 > 写在 §七 记录里 + 标注「建议更新 摘要 A 第 N 条」，由管家合并（见 §0.5.2）。
 
-### A. 当前有效结论（15 条）
+### A. 当前有效结论（20 条）
 
 | # | 结论（仍然成立） | 权威出处 |
 |---|---|---|
@@ -120,7 +121,11 @@ docs/handoff/records/R00NN-<标题>.md ← 单条完整正文（一次只读一�
 | **A-13** | **同步服务器是用户的动作**（双击根目录 `同步开关.bat`），Agent 不主动同步 | 本文 §3.2 · `工作转移手册.md` §2.4 |
 | **A-14** | **派工权在用户**；**下线 = 被开除**；Agent 常年常驻、交付完状态不变 | 本文 §〇 铁律 · §4.3 |
 | **A-15** | 执行 Agent 只追加流水；**结论层 / 基线层 / 归档区由文档维护角色维护**（2026-11-26 前为交接管家；现由**主设计师代管**） | 本文 §0.5 · §4.2 · `docs/交接记录文档管理方案.md` |
-| **A-16** | **每一次 `git commit` 都必须对应一条 `HANDOFF.md` 记录**；无记录 = 禁止提交。提交前跑四问自检 | 本文 **铁律③** · §0.2.2 |
+| **A-16** | **日常不再逐条写 HANDOFF**（2026-11-26 #216 起）：每次提交只写 memory 当天段 + 代码注释；§六/§七/归档/摘要只在**用户发起交接**时集中重建 | 本文 §0.2.2 · §0.5.3 · §0.5.4 |
+| **A-17** | **看板归属的唯一真相是 `board_config.dept`（名称）**：`dept_node_id` 失效（节点已被删）时按名称回退，不再判成「未配置架构」。中心级归属 = 中心自身；方案配置作用域中心**不含其下部门**（T-244） | §七 #221 / #216 · `_dept_node_of_board()` |
+| **A-18** | **综合看板方案没有"默认方案"**（T-245）：`is_display` 列保留但不再被读；进综合看板必经选择弹窗自己勾选，同一架构**同时只适用一个**方案 | §七 #215 · `docs/交接简报-2026-11-26.md` |
+| **A-19** | **方案按 `id` 原地更新**（T-248）：保存不再 DELETE+重建，方案 id 稳定；别人邀请来的成员接收行不会因改名/调整而变孤儿。方案改名 → **单向通知**追加人员（T-249，无需确认） | §七 #222 / #223 · records R0105 / R0106 |
+| **A-20** | **弹窗里显示"人"一律用 `_syn_owner_display()`**：成员姓名 → `admin`→「管理员」→ 无档案回退账号（T-246） | §七 #220 · records R0103 |
 
 > ⚠️ **A-1 ~ A-11 的正文在 `工作转移手册.md`** —— 该文件**已入库**（2026-11-26 `3fc1831` #128，`git ls-files` 可查）。
 > 它是摘要层的上游真源；此前「未跟踪、建议入库」的说明已过期，特此更正。
@@ -129,8 +134,9 @@ docs/handoff/records/R00NN-<标题>.md ← 单条完整正文（一次只读一�
 
 | 项 | 值 |
 |---|---|
-| **最新实测日期** | **2026-11-26 16:00**（主设计师实跑 `verify.py` 7/7 + 13 个 t2xx 套件全绿，共 230 条断言；逐条见 §3.1.1；本机 8100 在跑） |
-| **基线代码** | `src@` T-245 提交（2026-11-26，取消方案默认设置 / `is_display` 下线） |
+| **最新实测日期** | **2026-11-26 17:12**（主设计师实跑 `verify.py` **7/7**，指纹 `419179d0…`；本轮回归 **15 个 t2xx 套件 232 条断言全绿**，逐条见 §3.1.1；本机 8100 在跑） |
+| **基线代码** | `src@e29bc2a`（2026-11-26 17:15，T-249 方案改名单向通知） |
+| **本轮范围** | T-244 中心作用域 / T-245 取消方案默认 / T-246 邀请人姓名 / T-247 归属按名称回退 / T-248 方案按 id 稳定 / T-249 改名单向通知 + 文档治理（#217–#219） |
 | **数值真源** | **§3.1.1**（t2xx 实跑条数）· **§二 布局硬约束**（C-1 ~ C-6 标定值） |
 
 > 🔴 **用数字前先看日期。** 2026-11-02 那批「144/22/222/54」基线已**作废** ——
@@ -784,7 +790,7 @@ grep -n '^\.fcols{' src/static/index.html
 
 ### 3.1 UI 侧（改了 `src/static/index.html` 必做）
 
-**现行门禁（2026-11-26 15:41 实跑 · 基线 `src@` T-244 提交）**
+**现行门禁（2026-11-26 17:12 实跑 · 基线 `src@e29bc2a`）**
 
 | 顺序 | 命令 | 通过标准 |
 |---|---|---|
@@ -803,7 +809,9 @@ grep -n '^\.fcols{' src/static/index.html
 | `ops/test_t235_selpick.py` | **34/34** | | `ops/test_t243_cfgswitch.py` | **13/13** |
 | `ops/test_t236_sortscheme.py` | **13/13** | | `ops/test_t244_centerscope.py` | **22/22** |
 | `ops/test_t237_synui.py` | **13/13** | | `ops/test_t245_nodefault.py` | **16/16** |
-| `ops/test_t205y_sortset.py` | **26/26** | | `ops/verify.py` | **7/7** |
+| `ops/test_t246_ownerlabel.py` | **14/14** | | `ops/test_t247_boardowner.py` | **12/12** |
+| `ops/test_t248_multischeme.py` | **15/15** | | `ops/test_t249_rename_notify.py` | **10/10** |
+| `ops/test_t205y_sortset.py` | **26/26** | | `ops/verify.py` | **7/7**（17:21:25，指纹 `419179d0…`） |
 
 运行方式（**从项目根跑**，不要 `cd ops`）：
 
@@ -1058,6 +1066,9 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | **T-015** | 2026-11-18 | **主设计师** | `ops/test_t205y_sortset.py` 回归失败 **14 PASS / 9 FAIL（#205aa 回归时发现；stash 双向验证与本改动无关）**。根因=**#205z 与该测试设计的交互**：#205z 把排序配置改为服务端 `user_prefs.sort_cfg` 真源（`_prefPush` 800ms 防抖上传 + 登录时 `loadUserPrefs` 拉取覆盖内存）→ t205y 自身的持久化断言在场景内保存排序即把 admin 的 sort_cfg 行写入本地库（行 updated_at 与回归时刻吻合），且该行**跨测试运行残留** → 下一轮测试登录即被服务端值覆盖内存+回写缓存，测试内 localStorage/SORT_CFG 操控失效 → ②默认配置/③优先级机制/④快照还原/⑤排序与持久化 9 项断言失败。属「测试设计与 #205z 新机制冲突」，非产品缺陷。修复方向：t205y 各场景前后**精确清理 admin 的 sort_cfg 行**（参照 t205z 的 `db_del_sort_cfg`：`DELETE FROM user_prefs WHERE username=? AND key='sort_cfg'`，等防抖 1.2s 后二次删防「复活」）；或夹具改用专用账号。⚠️ 注意：服务端无 DELETE /api/prefs 端点（仅 GET/PUT），清理只能走测试内直连库（key 精确匹配，非宽匹配） | `ops/test_t205y_sortset.py` | 主设计师（`ops/` 测试脚本归属） | ✅ 已处理 · **主设计师** · 2026-11-18 认领闭环（关联 **#205aa-bis**）：①启动前 `db_del_sort_cfg(['admin'])` 清场（⓪ 前置断言）②finally 等 1.2s 防抖落地后二删+零残留断言（⑨）③⑤持久化断言升级为**服务端真源**（GET /api/prefs `sort_cfg.card.order=['due']`）+ localStorage 缓存双口径 ④逐条根因核对：②③④⑤ 的 9 个 FAIL 实际值（如 ③ 得 `['begin','created']`、⑤ DOM 得 `[丙,乙,甲]`=兜底 created 降序）全部与「登录时被上一轮残留 `['begin']` 覆盖」的推演吻合。修复后 **26/26**（23 原有+⓪⑤⑨ 新增 3 条），连跑两遍稳定、check_residue 零残留。**基线变更：t205y 23/23 → 26/26**（建议管家更新 §3.1） |
 
 | **T-016** | 2026-11-26 | **主设计师** | **§3.1 曾把一批已失效的旧 UI 检查脚本当门禁**（2026-11-26 实测）：`test-filter-ui.js` 134 通过/16 失败、`test-org.js` 96/1、`test-org-priority.js` 89/18、`test-board-perm.js` 127/6；`test-real-render.js`/`test-subitem.js`/`test-filter.js` **装载失败**（内部 `<script>` 解析器与现行 `index.html` 不兼容，报 `Cannot read properties of undefined (reading 'match')`）；`ui_check_filter.py` **失败**（选择器取到 `None`）。按 T-208 政策（语义漂移测试直接删 / 一次性验收不写长命测试），处置方向 = 删或按现行结构重写。**已从 §3.1 摘出为 §3.1.2，不再作门禁** | `ops/test-filter-ui.js`、`ops/test-org.js`、`ops/test-org-priority.js`、`ops/test-board-perm.js`、`ops/test-real-render.js`、`ops/test-subitem.js`、`ops/test-filter.js`、`ops/ui_check_filter.py`、`HANDOFF.md §3.1` | 主设计师（测试脚本归属）+ **用户 2026-11-26 拍板：删** | ✅ 已处理 · **主设计师** · 2026-11-26 · 关联 **#210**（8 个脚本已删，git 可回溯） |
+| **T-018** | 2026-11-26 | **主设计师** | **两个既有坏测试（与 2026-11-26 的改动无关，A/B 对旧代码同结果）**：① `ops/test_t204t_deptpool.py` 夹具 `POST /api/boards` **不带 `dept`** → 被 #206「归属部门必选」拦下，测试直接 AssertionError；② `ops/test_t204u.py` **5/7**（`看板参与人剔除式写入`、`/api/me 看板 ACL 读取过滤` 两条失败）。 | `ops/test_t204t_deptpool.py`、`ops/test_t204u.py` | 执行 Agent（先判定是"测试过期"还是"产品回归"） | ⏳ 待认领 |
+| **T-019** | 2026-11-26 | **主设计师** | **历史脏数据（已不影响行为，待决定是否清洗）**：① `board_config` 里 `展示案例` 的 `dept_node_id=970199`、`__t207_B2/B3` 曾是 970153 —— 均指向已删节点（T-247 起按部门名回退，行为正确）；② `B1795147992627` 是**孤儿 `board_config`**（`boards` 表已无此看板）。 | `src/app.db` | 用户拍板后由执行 Agent 执行（改库前先备份） | ⏳ 待用户决定 |
+| **T-020** | 2026-11-26 | **主设计师** | **架构负责人两套口径未合并**：`org_nodes.owner`（显式配置）只在 `perm._arch_leader_nodes` 被认可，`app._org_leader_nodes`（可见性/负责范围层，`app.py:537`）**只读 `org_appointments`** → 显式配置的负责人在可见性上"不算负责人"。属跨模块改动，本轮只记录未改。 | `src/app/app.py`、`src/app/perm.py` | 执行 Agent（需用户先确认口径） | ⏳ 待用户决定 |
 | **T-017** | 2026-11-26 | **主设计师** | **交接记录索引与归档欠账**（部分已于 2026-11-26 修复）。**已修**：① `INDEX.md` #18–#40 共 20 行「正文在 HANDOFF.md §七 #N」改指真实归档文件；② §六 39 行指针（指向已归档小节）同步改指 `records/R00NN-*.md`；③ §六 #40 / #62 的路径列修正；④ §六 #110（2026-11-13）被转义拆成 6 行的残缺行，按 `.workbuddy/memory/2026-11-13.md` 复原为单行；⑤ `check_index.py` 修正 7 列行的「正文路径」列解析（此前把「涉及文件」当路径，报 #88/#89 假警）。**仍未修**：§七 正文 54 条（上限 3）、§六 151 行（上限 40）、`INDEX.md` 43 行（缺 #44–#130）、重号 #42 / #43 / #117–#121、缺 #125、跳段 #148–#205、**第 3 批归档从未执行**。修复需先定编号归一规则（`#NNN` / `T-xxx` / `#205x` 三套并存），再由专用脚本搬正文 + 重建 INDEX + 回读校验，不可手改 | `HANDOFF.md`（§六/§七）、`docs/handoff/INDEX.md`、`docs/handoff/records/`、`docs/handoff/check_index.py` | **主设计师**（文档维护） | ✅ 已处理 · **主设计师** · 2026-11-26 · 关联 **#211**（§七 54→3、§六 186→40、INDEX 全量重建、checker 重写） |
 
 ### 5.1.1 T-001 详情（已闭环 · 主设计师 认领）
@@ -1207,13 +1218,6 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 | 序号 | 日期 | 署名 | 类型 | 摘要 | 涉及文件 | 正文路径 |
 |---|---|---|---|---|---|---|
-| #117 | 2026-11-25 | **精卫** | 前端 + 后端 | **T-211~T-230 综合看板与交互批次**（用户逐项需求）：综合模式防误关（T-211）→ 完成时间到日+逾期按完成时间结算（T-222/228 存量重算 789 行）→ 板块三界面排版对齐事项弹窗（T-220）→ 每周进展独立编辑锁（T-221，week_progress: 前缀）→ 性质改下拉（T-223）→ 配置按配置人员固化隔离（T-224，PK(dept,owner)+syn_config_member 归属映射）→ 管理角色可被追加修复+多发起人邀请确认（T-225，syn_config_invite+站内通知+拒绝保持为空）→ 综合模式 tabs 按聚合架构渲染+详情看板名回退链（T-229b）→ 多架构累加（T-226，syn_depts 并集+free_boards）→ 配置弹窗架构切换下拉直列全部可编辑架构（T-227/c）→ 归属切换同步取消原配置人清单（T-228）→ **追加成员同步邀请人配置内看板可见权（T-229 大改：syn_depts 参数+中间件授予+user_allowed 应用，可见即可评论保持）** → API 错误文案友好化+创建人显示人名（T-230）。全部提交已推送 GitHub（src 最新 91a64a8）；回归 T-211 30/30、T-213 17/17、T-215 14/14、verify 7/7 | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/test_t211_syn.py`（E1b/E1c/E3 按新语义修订） | `docs/handoff/records/R0090-2026-11-25-综合看板体系扩展与交互批次（T-211 ~ T-230）.md` |
-| #118 | 2026-11-25 | **主设计师** | 前端 | **选人组件「勾选即弹窗」根因修复（用户截图报告：编辑板块弹窗选参与人，每勾一个面板即关需重开）**：根因=member-picker 下拉行 `<label>` 包 checkbox——label 激活行为把焦点从搜索框夺走（CDP 事件捕获实证 blur 先于 change 且 activeElement→BODY）→ blur 定时器 180ms 关面板 → 点成员**文字**必关面板、点 checkbox 本体才不关（此前自动化只点 checkbox 故 T-230 未复现、误判缓存）；连带发现勾选后 tags 行出现使面板下移 25px、按视觉位置点下一个会点错行（实测把刚勾的人又取消掉）。修复=组件级：①行元素 label→div + 文字 span 直调新辅助 ppSpanToggle/ppAllSpanToggle（容器 mousedown preventDefault 保焦点）→ 点文字/点框都不失焦、面板保持打开连续勾选；②曾试 position:fixed 消位移，被 .modal overflow:auto 裁剪（backdrop-filter 祖先成为 fixed 包含块）→ 回退 absolute，位移保留为视觉跳动不影响功能。**作用域=initPersonPicker 全部 6 处**（板块编辑/新建 c_owner/c_parts、事项编辑 e_owner/e_cc、新建事项 n_owner/n_cc）；全局排查其余选人组件（筛选栏负责人/参与人、看板管理选人、架构任命=tree-pick 弹窗模式、综合编辑=集合驱动 checkbox）均无此问题。验证：test_t231_picker **10/10**（真实鼠标路径：点文字连续勾选 2 人/面板零关闭/取消勾选/点外部关闭且选择保持/保存落库 zwt/原值恢复）；回归 t205g（①全选口径随 #205h 签名更新，修前即死断言）、t205h（选择器 label.pp-opt→.pp-opt:not(.pp-all) + 全选改真实 click 路径 + rd 重绘后重查节点）、verify 7/7 | `src/static/index.html`、`ops/test_t231_picker.py`、`ops/test_t205g_selectall_names.py`、`ops/test_t205h_checkbox.py` | `.workbuddy/memory/2026-11-25.md` |
-| #119 | 2026-11-25 | **主设计师** | 后端 | **综合看板追加可见人 → 父子事项递归可见（用户需求）**：现状缺口=T-229 已授予看板壳+白名单板块（_syn_grant col_grant），但 `_filter_cards_for_user` 的**事项级身份过滤（#113）**把这些板块下的事项剔光（追加人无事项负责人/参与人身份）→ 追加人只见板块空壳。修复=身份过滤处增加**综合授予豁免**：读 _SYN_CTX（syn_depts 中间件作用域），事项落在授予范围（boards ∩ cols，cols=None=全板块）→ 豁免身份过滤；子事项经 get_card_children 的板块级过滤天然随父事项子树递归返回（板块可见→子树全可见，产品本期两级即全树），事项详情/评论经 check_card_access（看板+板块两级，综合授予已覆盖）天然放行。作用域严格限定综合模式（无 syn_depts 的请求 _SYN_CTX 为空 → 豁免不触发，②⑤ 断言验证既有口径与不越权）。收口点单一 → 列表/导出/日历热力/筛选候选四个调用方一次全生效。验证：test_t232_syn_cards **7/7**（无 syn_depts 不可见/带 syn_depts 父事项可见/板块维度收口对照板块仍不可见/children 子事项递归/无归属用户 syn_depts 不产生授予/夹具零残留）；回归 t211_syn 30/30（含 E3 T-229 可见权同步）、t213_seal 17/17、verify 基线通过 | `src/app/app.py`、`ops/test_t232_syn_cards.py` | `.workbuddy/memory/2026-11-25.md` |
-| #120 | 2026-11-25 | **主设计师** | 后端 + 前端 | **综合配置改名 + 多方案体系（用户需求①②）**：①**【综合编辑】→【综合配置】**——按钮文案/title/提示/注释全量更新（API 键 syn_edit_depts 保持不动，前后端契约与 t211 断言不受影响）；②**多方案**——新表 syn_scheme（UNIQUE(dept,owner,name)，is_display=外部显示方案），init_db 幂等迁移存量 syn_board_config → 「默认方案」（syn_board_config 转历史存档不再读写）；GET /api/syn-config 下发 schemes 清单；PUT 支持 schemes 整体替换（旧版单配置字段兼容=编辑显示方案）；**适用方案口径**：配置人综合视图=外部显示方案（_syn_cfg_for is_display 优先）、追加成员=包含其的方案（校验保证唯一）；**校验规则**：方案名唯一 / 追加人员⊆子树候选 / 白名单⊆子树看板 / **同一配置人名下同一追加人员只能适配一个方案（400）** / 显示方案唯一；邀请流带 scheme_id（确认后 _syn_scheme_admit 加入目标方案、原归属人 _syn_scheme_expel 全部方案同步移除）；前端配置弹窗加方案管理条（chip 切换/新建/重命名/删除/★设显示方案，工作集 flush-load 状态机，保存前后端双重冲突校验）。验证：test_t233_schemes **19/19**（多方案保存回读/显示方案切换生效/追加人适配方案/冲突 400/重名 400/跨配置人邀请带方案+确认切换+原归属 expulsion/旧版兼容/真源恢复一致）；test_t233_ui **7/7**（CDP：改名断言/方案条渲染/新建切换/保存往返/真源恢复）；回归 t211_syn 30/30（旧版路径+邀请流全兼容）、t232 7/7、verify 7/7；⚠️ 排障中曾因测试快照污染误伤 admin 名下 nid=4 真实「默认方案」——已按真源 syn_board_config 完整重建（zwt→wwn/lyy→admin 映射回补核验） | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/test_t233_schemes.py`、`ops/test_t233_ui.py` | `.workbuddy/memory/2026-11-25.md` |
-| #121 | 2026-11-25 | **主设计师** | 前端 + 后端 | **六项（用户需求①置顶时序/②看板带高度/③-⑤排序设定升级/⑥字段盘点入库）**：①**置顶最新优先**——setPinned 存 Date.now() 时间戳（存量旧值 1=1970 视为最旧，免迁移），cmpCard/cmpColumn 置顶组内按 pinT 降序（最新置顶最上），导出 pin_ids 按时间新→旧下发（服务端按下发序排位）；②**看板选择带**——syncBoardBandHeight 动态测量 +6px 安全余量（描边/阴影/下伸部不裁切），CSS 兜底 96→102px；③**排序设定新增枚举维度**——SORT_FIELDS 增 status/nature/category + SORT_ENUM 权重表（状态 未开始0/进行中1/已完成2/未完成3；性质 日常0/专项1；类别 5 档，未知值排枚举后），cmpByCfg 枚举分支；事项性质/类别取 cardColMeta（board_id::column_name→COLS_META，板块名兜底——子事项载荷可能缺 board_id），板块「状态」= completion（四态同枚举）、板块无开始字段 begin 仍以 created_at 承担（#205w 口径）；④**【不排序】选项**——每维度升/降序/不排序三态按钮：不排序=退出 order（优先级前移、勾选框同步取消），未参与时点升/降序=自动加入；⑤**说明精简一句**；⑥**字段盘点入库**——审计结论：cards/board_columns 全部有效字段均有列，缺口=a) copy_card/copy_column/copy_board 三复制链路丢 card_week_progress → 补齐（⚠️ 表主键 (card_id,week) 无 id 列，首版 ORDER BY id 直接 500 已修）；b) 导出缺【每周进展】(_wp_text=【周】内容聚合)与【板块类别】(_col_category) → XLSX_COLUMNS 补齐；c) 后端导出排序支持枚举键（_colmap 提前装载附 _col_nature/_col_category，_w_of 权重比较）。验证：test_t234_ui **12/12**（看板带几何/置顶时序 stub+落盘/板块同规则/三枚举权重/未知值/三态交互/一句话说明）；test_t234_db **14/14**（周进展 API→DB 往返/copy_column 2卡3条/copy_card 2条/导出字段清单/枚举排序键 200/fail-fast 400/零残留）；回归 t205y 26/26（dirOn 三按钮断言同步）、t205z 15/15、t231 10/10、verify 7/7 | `src/app/app.py`、`src/static/index.html`、`ops/test_t234_ui.py`、`ops/test_t234_db.py`、`ops/test_t205y_sortset.py` | `.workbuddy/memory/2026-11-25.md` |
-| #122 | 2026-11-25 | **主设计师** | 后端 + 前端 | **综合看板按钮及功能升级四项（用户需求①-④）**：①**用户多方案接收 + 选择弹窗**——新表 syn_scheme_member（PK dept+username+scheme_id，status active/exited）：用户可同时接收多个发起人的方案，点【综合看板】→ 有接收方案时先弹「选择综合看板方案」弹窗（勾选=适用，逐方案【退出】即时生效可随时重选，确定后按勾选进入综合模式；无接收方案=纯配置人直接进入）；_syn_cfg_for 选择态优先（active 方案白名单**并集**、任一空白名单=全部放开；owner=首个命中方案配置人可见口径）；GET/POST /api/syn-my-schemes（数据源+选择/退出保存，403=无接收能力位）；方案整体重建按名称**重挂接收行**（scheme_id 变化选择态不丢）；_syn_extra_depts 计入接收行（退出全部仍可开弹窗重选）；旧归属路径仅无接收行时兼容回落（存量数据零迁移）。②**追加候选全量**——_syn_subtree_member_candidates 改 users 表除 admin 外全部账号（姓名经 team_members 映射），跨部门约束废止（原子树/中心全员口径）；③**全量邀请制**——首次追加也发邀请（原即时生效废除），已确认过本人邀请的成员再次追加直接生效；接受/拒绝均向**发起人**发反馈通知（_syn_feedback_notify，「XX 已接受/已拒绝您发出的追加邀请」）；确认**不再驱逐原归属发起人的方案**（多方案并存，syn_config_member 保留为最近归属兼容字段）；拒绝仍 expulsion 发起人方案。④**取消类别优先强排序**——cmpColumn 删除 SYN_MODE 类别块（排序设定 #121 已支持类别枚举维度），提示文案同步。验证：test_t235_selpick **30/30**（邀请制全流程/双发起人并存不驱逐/弹窗数据源/选择退出即时生效（并集→单选→退出全部→重选）/拒绝反馈/expulsion/已确认再追加直接生效/候选全量含跨部门不含 admin/CDP 类别排序取消/弹窗流程确定进入综合模式+退出落库，快照恢复零残留）；回归 t211 32/32（B5 邀请制+C 全量候选断言同步）、t233 23/23（A-bis 邀请确认+E 多方案保留断言同步+消息清理）、t232 7/7（旧归属兼容路径不受影响）、verify 7/7 | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/test_t235_selpick.py`、`ops/test_t211_syn.py`、`ops/test_t233_schemes.py` | `.workbuddy/memory/2026-11-25.md` |
-| #123 | 2026-11-25 | **主设计师** | 前端 | **排序设定追加方案储存（用户需求：便于快速应用，个人配置）**：排序设定弹窗顶部新增**方案条**——「＋ 存为方案」（prompt 命名，同名覆盖）固化当前排序配置为命名方案；chip 点击=应用方案到弹窗配置（激活标记=当前配置与方案一致；应用为弹窗内预览，【确定】后随 sort_cfg 固化生效）；chip ✕ 删除（confirm 确认）。存储=个人配置按账号隔离：user_prefs.sort_schemes（后端 PUT /api/prefs 通配键零改动，64KB 上限）+ localStorage 本地缓存兜底（tapd.sortSchemes_<user>）+ 登录 loadUserPrefs 拉取/一次性迁移（换设备不丢）。方案含板块+事项两分区完整配置（order+dir）。验证：test_t236_sortscheme **13/13**（prompt 真实对话框存方案/localStorage+服务端落库/chip 应用还原/确定固化/重开持久+激活标记/用户隔离/换设备拉回+回写缓存/真实 confirm 删除/快照恢复一致）；回归 t205y 26/26、t205z 15/15（⑥ 行数断言放宽：sortSetApply 现同时固化 sort_schemes 行）、t235 30/30、verify 7/7 | `src/static/index.html`、`ops/test_t236_sortscheme.py`、`ops/test_t205z_pref.py` | `.workbuddy/memory/2026-11-25.md` |
 | #124 | 2026-11-26 | **主设计师** | 后端 + 前端 | **综合看板/排序设定三处调整（用户需求①-③，附截图）**：①**自建方案入列**——GET/POST /api/syn-my-schemes 纳入 owner=本人的方案（self=True 标记，选择弹窗行显示「我提交」；无接收行时按「显示方案=active、其余=exited」取默认态），_syn_cfg_for 选择态提升为最优先（配置人勾选自己的方案落接收行即生效，覆盖显示方案口径；无选择行回落显示方案/旧归属，兼容不变）；②**综合看板按钮显隐**——/api/me syn_depts 追加部分改 **active 接收判定**：接受任一方案→显示，退出全部→自动隐藏（有接收行的架构不再回落 syn_config_member 旧归属），pending 未确认不显示，默认可见人员恒显示（不受退出影响，防自锁）；③**排序设定弹窗精简**——说明文字（due-info-banner）与方案条空态提示（红框「暂无方案…」）删除，12 行内容完整展示无滚动条（实测 scroll=0）。验证：test_t237_synui **13/13**（自建方案入列+默认态/自建选择生效（空白名单→free_boards、切回白名单）/按钮显隐五态（接受显示/退出全部隐藏/重选恢复/pending 不显示/配置人恒显示）/CDP 弹窗精简+无滚动条，快照恢复零残留）；回归 t211 32/32、t232 7/7、t233 23/23、t235 30/30、verify 7/7 | `src/app/app.py`、`src/static/index.html`、`ops/test_t237_synui.py` | `.workbuddy/memory/2026-11-26.md` |
 | #124b | 2026-11-26 | **主设计师** | 前端 | **排序设定弹窗压缩空白（用户截图反馈：底部空白带+滚动条）**：scoped CSS（#sortSetModal 前缀，不影响其他弹窗）压缩——.modal 内边距 20px→10px、header 下边距 16→4px、footer 上/内距 18+14→6+8px、维度行内边距 5→1px、section 内边距 8→6px、body gap 10→8px；弹窗高度 730→528px，12 行配置完整展示，短视口（680px）实测 scroll=0 无滚动条、footer 按钮可见。验证：CDP 几何断言（scroll=0/rows=12/footVisible）；回归 t236 13/13、t205y 26/26，夹具零残留 | `src/static/index.html` | `.workbuddy/memory/2026-11-26.md` |
 | #126 | 2026-11-26 | **主设计师** | 后端 | **追加人员接受后同步权限——仅查看+评论（用户需求）**：新增 `_syn_write_denied(username, card_id, board_id, column_id)` 护栏：综合模式（_SYN_CTX 存在）下，对该资源**无任何原生身份**（事项/板块/看板负责人、参与人、架构任命——has_role ≥ LV_PARTICIPANT 判定）的追加者禁止一切数据变更；**拥有任何原生身份者返回 False**（保持原有权限，由权限内核按身份档位判定，综合授予不改变内核档位）；管理员/超管放行；非综合模式放行（相关看板本就不可见）；PERM_ENABLED=False 时以原生可见性 fail-safe（原生不可见禁止变更）。接线 11 个数据变更端点：create_card/update_card/delete_card（单删+_delete_card_core 批删共用）/copy_card/copy_column/move_card/set_card_participants/subtasks×3/**week-progress（唯一只查可见性的真实缺口）**；护栏置于**编辑锁认领之前**（防 403 泄漏锁 → 409 连锁）；评论端点明确不设护栏（允许评论）。边界处理：原生身份者不降级（实测 U2 板块负责人在综合模式下修改/周进展/评论全部 200）；纯追加者十类写操作全部 403（提示「仅可查看与评论，如需编辑请联系负责人或管理员」）；非综合模式无感知。验证：test_t239_writeguard **15/15**（可见/评论放行/十类写 403/原生身份三操作不降级/非综合不可见/零残留）；回归 t211 32/32、t232 7/7、t233 23/23（G 比较排序键修复：id 序 vs name 序中文错位）、t235 30/30、t237 13/13、verify 7/7；lsy 实测：邀请确认后接收行 active、syn_depts=[4] 按钮显示、写护栏生效 | `src/app/app.py`、`ops/test_t239_writeguard.py`、`ops/test_t233_schemes.py` | `.workbuddy/memory/2026-11-26.md` |
@@ -1255,6 +1259,13 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #214 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-244 中心级配置范围收窄 + 保存后弹窗保持打开**：`_syn_scope_board_ids` 取代 `_syn_subtree_board_ids` —— 部门=本部门+下属小组（不变），中心=本级+直属非部门节点，**跳过其下部门**（四处调用同步：弹窗可勾选清单 / PUT 越界校验 / `_syn_grant` / `syn-boards`）；历史白名单按作用域剔除、剔空回落本作用域全部；弹窗下拉标「（中心级）」+ 说明按 node_type 切换；`saveSynConfig` 成功后**不关窗**（保留状态 + 刷新 `SYN_CFG_SNAP` + 主界面 silent 刷新） | `src/app/app.py`、`src/static/index.html`、`ops/test_t244_centerscope.py`、`ops/test_t243_cfgswitch.py` | `HANDOFF.md §七 #214` |
 | #215 | 2026-11-26 | **主设计师** | 前端 + 后端 | **T-245 取消方案的默认设置（原「外部显示方案」★/is_display）**：保存不再接受/使用 `display_index`、`is_display` 统一写 0；`GET /api/syn-config` 方案清单不再下发 `is_display`；适用配置回落 = **第一份方案**（`_pick` / `_syn_scheme_admit` / 邀请方案名兜底同口径）；方案选择弹窗自建方案**无默认勾选**（status 一律 exited）；前端删 ★/☆ 与 `synSchemeSetDisplay`、模型去 `disp`、payload 去 `display_index`、提示改「进入综合看板时在方案弹窗里选择适用方案」 | `src/app/app.py`、`src/static/index.html`、`ops/test_t245_nodefault.py`、`ops/test_t233_schemes.py`、`ops/test_t233_ui.py`、`ops/test_t237_synui.py` | `HANDOFF.md §七 #215` |
 | #216 | 2026-11-26 | **主设计师** | 流程建设 | **交接文档机制简化（按需交接）**：用户明确「交接前我会提前总结」→ 废止「每次 commit 必有 §六/§七 记录」；日常只写 memory + 代码注释，§六/§七/归档/元信息/摘要 A **只在交接时集中重建**；新增顶部时效戳（写明最近一次全面同步的 `src@hash`）；`check_index.py` 降级为交接时校验器 | `HANDOFF.md`、`docs/handoff/check_index.py`、`工作转移手册.md`、`.workbuddy/memory/2026-11-26.md` | `docs/handoff/records/R0099-2026-11-26-交接文档机制简化（按需交接）.md` |
+| #217 | 2026-11-26 | **主设计师** | 流程建设 | **文档盘点与简化**：全仓 27 份/700 KB 分档；新建 `docs/README.md` 文档地图（现行/参考/归档 + 已知过期点）；9 份一次性文档 `git mv` 到 `docs/archive/`；README 重写（修正 11-02 的行数/脚本/命令）；HANDOFF/手册/注释指针收口 | `HANDOFF.md`、`README.md`、`docs/README.md`、`docs/archive/*`、`工作转移手册.md` | `docs/handoff/records/R0100-2026-11-26-T-217 文档盘点与简化（docs 文档地图 + 9 份一次性文档归档）.md` |
+| #218 | 2026-11-26 | **主设计师** | 流程建设 | **调试指南拆分 + ops 清理**：`docs/调试指南.md` 3682 行/196 KB → 现行操作 17 KB + `功能说明-2026-11-04.md` 121 KB + 历史流水归档 57 KB（逐行搬、完整性脚本校验 0 缺失）；`ops/` 40 个一次性脚本 → `ops/legacy/`（含 README），5 个 db 夹具 → `archive/backup/` | `docs/调试指南.md`、`docs/功能说明-2026-11-04.md`、`docs/archive/…`、`ops/legacy/*`、`README.md` | `docs/handoff/records/R0101-2026-11-26-T-218 调试指南拆分（196KB→三份）+ ops 清理（legacy）.md` |
+| #219 | 2026-11-26 | **主设计师** | 流程建设 | **组织架构设计重写**：1081 行/64 KB → 380 行/23 KB，按现行代码整理（数据模型含 `owner`/`participants`/`ux_org_unique_slot`、层级矩阵、任命分级、5 个范围闭包对照、看板归属与可见性、T-244 作用域、接口/错误码/已知差异） | `docs/组织架构设计.md` | `docs/handoff/records/R0102-2026-11-26-T-219 组织架构设计重写（按现行代码整理）.md` |
+| #220 | 2026-11-26 | **主设计师** | 界面调整 + 后端 | **T-246 方案弹窗显示邀请人姓名**：新增 `_syn_owner_display()`（姓名 → admin→「管理员」→ 账号回退），`/api/syn-my-schemes` 与 `/api/syn-invites` 统一；前端「发起人」→「邀请人」；「我提交」不变。测试 t246 14/14 | `src/app/app.py`、`src/static/index.html`、`ops/test_t246_ownerlabel.py` | `docs/handoff/records/R0103-2026-11-26-T-246 方案选择弹窗显示邀请人姓名.md` |
+| #221 | 2026-11-26 | **主设计师** | 后端 | **T-247 看板归属按部门名回退**：「展示案例」`dept='财务中心'` 但 `dept_node_id=970199` 失效 → 新增 `_dept_node_of_board()`（id 有效则用，失效按名称回退），7 处调用点统一 + `_syn_scope_board_ids` 改走 `_dept_owned_boards()`；顺带修 t207/t205ad 清理缺口。测试 t247 12/12 | `src/app/app.py`、`ops/test_t247_boardowner.py`、`ops/test_t207_boarddept.py`、`ops/test_t205ad_archive.py` | `docs/handoff/records/R0104-2026-11-26-T-247 看板归属按部门名回退（dept_node_id 失效）.md` |
+| #222 | 2026-11-26 | **主设计师** | 后端 + 前端 | **T-248 多发起人方案都保留**：方案保存由 DELETE+重建改为**按 `id` 原地 UPDATE**（无 id 同名复用、未出现才删除），方案 id 不再漂移；接收行缺失时读侧只读自愈。测试 t248 15/15 | `src/app/app.py`、`src/static/index.html`、`ops/test_t248_multischeme.py` | `docs/handoff/records/R0105-2026-11-26-T-248 方案保存按 id 原地更新（多发起人方案都保留）.md` |
+| #223 | 2026-11-26 | **主设计师** | 后端 | **T-249 方案改名单向通知追加人员**：`_syn_rename_notify()` 站内消息（旧名/新名/无需操作），只通知改名前的成员 ∩ 现成员；响应 `renamed`/`renamed_notified`。测试 t249 10/10 | `src/app/app.py`、`ops/test_t249_rename_notify.py` | `docs/handoff/records/R0106-2026-11-26-T-249 方案改名单向通知追加人员.md` |
 
 ---
 
