@@ -179,17 +179,17 @@ async def main():
           SYN_MODE={name:'核算部',names:['核算部'],nodeIds:[4]};
           applySynBtn();
           const bak=window.synPickAndEnter;
-          let got=null;
-          window.synPickAndEnter=async function(nds){got=nds;};
+          let called=0,got='none';
+          window.synPickAndEnter=async function(nds){called++;got=nds;};
           await toggleSynMode();
           window.synPickAndEnter=bak;
-          const out={syn:!!SYN_MODE, got:got};
+          const out={syn:!!SYN_MODE, called:called, got:(got===undefined?'undefined':got)};
           SYN_MODE=null; applySynBtn();
           return out;
         })()""", aw=True)
-        ok(isinstance(r6, dict) and r6.get('syn') is True and isinstance(r6.get('got'), list)
-           and len(r6.get('got')) == 1 and r6.get('got')[0].get('id') == 4,
-           '⑥ 模式中再点【综合看板】→ 重开方案弹窗、不退出（%s）' % r6)
+        ok(isinstance(r6, dict) and r6.get('syn') is True and r6.get('called') == 1
+           and r6.get('got') == 'undefined',
+           '⑥ 模式中再点【综合看板】→ 调起方案弹窗（不再传架构参数）、不退出（%s）' % r6)
 
     finally:
         try:
