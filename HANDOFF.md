@@ -1266,37 +1266,11 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 | #221 | 2026-11-26 | **主设计师** | 后端 | **T-247 看板归属按部门名回退**：「展示案例」`dept='财务中心'` 但 `dept_node_id=970199` 失效 → 新增 `_dept_node_of_board()`（id 有效则用，失效按名称回退），7 处调用点统一 + `_syn_scope_board_ids` 改走 `_dept_owned_boards()`；顺带修 t207/t205ad 清理缺口。测试 t247 12/12 | `src/app/app.py`、`ops/test_t247_boardowner.py`、`ops/test_t207_boarddept.py`、`ops/test_t205ad_archive.py` | `docs/handoff/records/R0104-2026-11-26-T-247 看板归属按部门名回退（dept_node_id 失效）.md` |
 | #222 | 2026-11-26 | **主设计师** | 后端 + 前端 | **T-248 多发起人方案都保留**：方案保存由 DELETE+重建改为**按 `id` 原地 UPDATE**（无 id 同名复用、未出现才删除），方案 id 不再漂移；接收行缺失时读侧只读自愈。测试 t248 15/15 | `src/app/app.py`、`src/static/index.html`、`ops/test_t248_multischeme.py` | `docs/handoff/records/R0105-2026-11-26-T-248 方案保存按 id 原地更新（多发起人方案都保留）.md` |
 | #223 | 2026-11-26 | **主设计师** | 后端 | **T-249 方案改名单向通知追加人员**：`_syn_rename_notify()` 站内消息（旧名/新名/无需操作），只通知改名前的成员 ∩ 现成员；响应 `renamed`/`renamed_notified`。测试 t249 10/10 | `src/app/app.py`、`ops/test_t249_rename_notify.py` | `docs/handoff/records/R0106-2026-11-26-T-249 方案改名单向通知追加人员.md` |
+| #224 | 2026-11-27 | **精卫** | 新功能（后端+前端+架构） | **T-250 周报集成原型（不影响事项工作台）**：七级上推链（组员→组长→部门文书→部门长→中心文书→总经理→中心负责人）+ 组员按周拉取快照（模板.xlsx 还原五类别表格，零回写）+ 架构图式状态看板（下一级逐人状态/催促/24h 防轰炸/管理员全景）+ 部门文书/中心文书岗位（org_roles 唯一槽，分级指定，不进架构负责人口径）；weekly_* 四新表独立体系，/api/weekly/* 独立前缀，前端全屏视图 wk* 命名。测试 t250 34/34；回归 t211/233/235/237/239 全绿 verify 7/7 | `src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`、`ops/test_t250_weekly.py` | `docs/handoff/records/R0107-2026-11-27-T-250 周报集成原型.md` |
 
 ---
 
 ## 七、详细记录　`🔵 只读最近 3 条 · 旧的走索引表定位`
-
-### #213 · 2026-11-26 · 主设计师 · T-243 配置弹窗架构切换联动修复
-
-**类型**：前端缺陷修复（配置弹窗 × 架构切换）
-
-**根因（复现实测）**：`synCfgSwitchTo` 第一行是 `if(SYN_MODE.nodeIds &&...)`。而 #129d 之后【综合配置】按钮常驻，**普通模式下也能直接打开配置弹窗**，此时 `SYN_MODE === null` → 这里抛 `TypeError`；`onchange` 调用的是 async 函数且没人 await，异常被静默吞掉 → **下拉选了没反应**：弹窗标题/方案列表/板块树都停在旧架构，而保存时 `saveSynConfig` 用的 `SYN_CFG.dept_node_id` 还是旧架构 → 用户以为改了 A 架构，实际全部写回 B 架构（数据不一致）。
-
-**修复**：
-1. **null 守卫 + 分支重写**：普通模式 / 多架构综合模式 → 直接 `await openSynConfigModal(nid)`（只切弹窗配置对象）；**只有单架构综合模式**才顺带把 `SYN_MODE` 锚定到目标架构（保 T-227b 语义：保存后刷新回到该架构）。
-2. **切换即重载**：`openSynConfigModal` 重新 `GET /api/syn-config?dept_node_id=N` → 重建 `SYN_SCHEMES` → `synLoadScheme()` 复位 `SYN_SCHEME_IDX`、`SYN_CHECKED`、`SYN_MEM_CHECKED` → 重绘方案 chips / 板块树 / 人员列表；标题处 `renderSynCfgDeptSel` 同步选中项。旧架构的方案对象不再残留。
-3. **未保存修改保护**：新增 `SYN_CFG_SNAP`（装载完成时 `synCfgSnapshot()`），切换前比对；有改动弹 confirm「切换架构会丢弃当前未保存的修改」；取消则 `renderSynCfgDeptSel(cur)` 把下拉**回退**到当前架构（否则下拉视觉上已跳走）。
-4. **提交口径**：`saveSynConfig` 的 PUT 路径与 payload 全部取 `SYN_CFG.dept_node_id`，切换后自动指向新架构 —— 测试 ⑦ 用 stub 捕获请求体验证。
-
-**涉及文件**：`src/static/index.html`（`synCfgSwitchTo` / 新增 `synCfgSnapshot` `SYN_CFG_SNAP` / `openSynConfigModal` 末尾记快照）、`ops/test_t243_cfgswitch.py`（新增 10 断言）
-
-**验证**：
-- `ops/test_t243_cfgswitch.py` **10/10**：⓪普通模式（SYN_MODE=null）能开弹窗且方案=核算部 ①切到财务中心：dept/标题同步 ②方案列表换成财务中心方案、下拉值=1、方案索引复位 ③勾选集合按新架构方案重载（33 = 该方案 columns 数）④切回核算部：方案与勾选回到原样 ⑤未保存修改 + 取消：不切换、下拉回退 ⑥同意后切换生效 ⑦保存打到 `/api/syn-config/1` 且方案属于新架构
-- 回归：t211 32/32、t233 24/24、t235 34/34、t237 13/13、t241 7/7、t242 9/9；`verify.py` 7/7
-- 截图目录同前（弹窗形态无变化，变的是切换后的数据）
-
-**注意事项与约束**：
-- **async 事件处理器里的异常是静默的**：`onchange` 直接调 async 函数，没人 await，抛错既不 toast 也不冒泡 —— 以后这类处理器必须 `await` + `try/catch` 或至少 `console.error`。
-- 切换会丢弃未保存修改，现在有 confirm 兜底；**不要**把 confirm 去掉换成静默丢弃（用户会以为改的是新架构）。
-- 三个状态源要一起复位：`SYN_SCHEMES`（方案模型）、`SYN_SCHEME_IDX`（当前方案）、`SYN_CHECKED/SYN_MEM_CHECKED`（工作集）。少复位任何一个都会出现"方案换了但勾选还是旧的"。
-- `GET /api/syn-config` 的 `schemes[].columns` 是**数组**（不是逗号串）；保存 payload 才是逗号串。写测试时别按串处理。
-
-**遗留 / 待确认**：无。
 
 ### #214 · 2026-11-26 · 主设计师 · T-244 中心级配置范围收窄 + 保存后弹窗保持打开
 
@@ -1357,6 +1331,38 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 - 旧前端若仍传 `display_index`，服务端静默忽略（不报 400）—— 兼容优先。
 
 **遗留 / 待确认**：无。
+
+### #224 · 2026-11-27 · 精卫 · T-250 周报集成原型（逐层上推 + 状态看板 + 催促）
+
+**类型**：新功能（后端 + 前端 + 架构岗位扩展）· 用户口径「做个样子，但切记不要影响到事项工作台」
+
+**需求**：周报按 组员→组长→部门文书→部门长→中心文书→总经理→中心负责人 逐层上推；主界面含架构图式填报状态看板（上一级查看下一级提交状态 + 催促）；架构管理新增【部门文书】（部门长指定）与【中心文书】（中心负责人/总经理指定）；组员模板参考 模板.xlsx（类别/板块/事项/每周进展 五类别分组 + 手工增加），按周拉取板块事项生成快照、可增删改、**不得同步或回写原板块与事项**。
+
+**做了什么**：
+
+1. **岗位扩展**：org_roles 种子加 `dept_clerk`（部门文书，dept 节点，唯一槽）/ `center_clerk`（中心文书，center 节点，唯一槽）；`_APPOINT_RULES` 加分级（部门文书=部门长指定、中心文书=中心负责人/总经理指定）→ 架构管理任命面板**自动**获得两岗位（前端消费 appointable 角色，零前端改动）。`ux_org_unique_slot` 索引重建扩入 clerk（init_db 幂等迁移）。**文书是流程岗：未加入 perm._arch_leader_nodes/_org_leader_nodes（#228 口径教训）**。
+2. **新表四张**：weekly_reports（UNIQUE week+username+level）/ weekly_report_items（快照行）/ weekly_report_flows（审核留痕）/ weekly_report_reminds（催促计数）。
+3. **上推链**（/api/weekly/*，独立前缀）：`_weekly_context` 按任命解析层级与审核人（组员→组长→部门文书→部门长→中心文书→总经理→中心负责人，散员沿链上溯兜底）；submit 解锁门槛=链上直接下级全部 submitted/reviewed/archived；level7 提交=archived；review approve/reject（驳回回 draft + 意见）；view 仅审核人/管理员。
+4. **组员拉取快照**：GET /api/weekly/pull 按周匹配本人（owner/cc 姓名）板块事项 + 该周 card_week_progress 文本 → **副本**返回；改周报内容零回写 cards/进展（测试 ④ 断言）。
+5. **状态看板**：chain 模式（下一级逐人状态 + is_chain 徽标）/ admin 全景（中心→部门聚合：文书/部门长状态 + 组员提交率）；**催促**：POST remind → messages(kind weekly_remind) + 24h 防轰炸（weekly_report_reminds）。
+6. **前端**：头部 📋 按钮 → `#weeklyView` 全屏独立视图（填报/状态看板/待办三页签）；组员模板按 模板.xlsx 还原（五类别分组表格 + 类别内手工增加 + 行删除）；层级≥2 显示下级汇总只读视图 + 本级附加栏；wk* 命名空间 + wk-* CSS，**零触碰工作台渲染**。
+
+**涉及文件**：`src/app/app.py`（周报块 ~330 行 + _APPOINT_RULES）、`src/app/init_db.py`（四表 + 岗位种子 + 索引迁移）、`src/static/index.html`（头部按钮/视图/CSS/JS 均独立命名）、`ops/test_t250_weekly.py`（新）
+
+**验证**：
+- `ops/test_t250_weekly.py` **34/34**：①文书任命分级 4 断言 ②七级链上下文 7 断言 ③解锁门槛 409 ④拉取快照+零回写 4 断言 ⑤逐级上推+归档+通知 ⑥驳回/通过 ⑦越级查看 403/审核人 200 ⑧催促+24h 防轰炸 ⑨看板（组长/管理员全景）
+- 回归（工作台零影响）：t211 32、t233 24、t235 34、t237 13、t239 15 全绿；verify 7/7
+- CDP 三视角截图 t250_fill/board（admin 全景）/board_wwn（部门长链模式 20 人状态+催促钮）
+- 备份：ops/backup_db_20261127_周报集成.db（backup API 完整快照）
+
+**注意事项与约束**：
+- **文书岗位不是架构负责人**：勿把 clerk 加进 perm/app 的 leader 口径（流程岗与数据权分离，#228 教训）。
+- **拉取是快照**：weekly_report_items 不存 card_id 外键，天然隔离；若未来要"回写工作台"，须单独立项审批。
+- 周报消息 kind 前缀 `weekly_`（weekly_submit/reject/approve/remind）——消息面板按 kind 路由时注意放行。
+- 多角色用户取**最高层级**为填报角色（原型口径）；豁免/代填、截止时间、模板版本化、导出——未实现（登记后续）。
+- _wk_children 的 lv6/lv7 查询**必须限定本中心节点**（曾全库扫 gm 导致真实总经理挡住夹具链——已修）。
+
+**遗留 / 待确认**：组员模板的字段细节（解析 模板.xlsx 后仅还原了表格结构）与各层级模板差异化、豁免/代填、截止自动开周、归档导出——待用户对原型反馈后迭代。
 
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。
