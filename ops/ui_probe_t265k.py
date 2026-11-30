@@ -120,14 +120,24 @@ async def main():
             await ev("WK.rows=[{category:'年度重点工作',board:'" + longtxt[:20] + "',item:'" + longtxt + "',progress:'P',src_card:'',src_name:''}];wkRefreshRows();")
             await asyncio.sleep(0.5)
 
+            # T-267f 语义更新：自适应会先给长文本加宽列（单行放下=不增高，属正确表现）；
+            # 行高增高路径 = 窄列（用户拖窄）+ 长文本 → 换行增高。此处先测自适应态，再模拟窄列态。
             r1 = await ev("""(function(){
               var ta=[].slice.call(document.querySelectorAll('#wkRows td textarea'));
               var kinds=ta.map(function(x){return x.tagName;});
-              var h2=ta[1]?ta[1].clientHeight:0;
-              return {n:ta.length, kinds:kinds, itemH:h2, wraps:h2>=60};
+              var itemTh=document.querySelector('#wkRows table th[data-fld="item"]');
+              return {n:ta.length, kinds:kinds, itemW:Math.round(itemTh.getBoundingClientRect().width)};
             })()""")
             ok(r1.get('n') == 3 and (r1.get('kinds') or [])[0] == 'TEXTAREA', '① 板块/事项/每周进展均为 textarea（可换行）', r1)
-            ok(r1.get('wraps'), '① 长事项文本自动增高换行展示（clientHeight≥60）', r1.get('itemH'))
+            ok((r1.get('itemW') or 0) >= 200, '① 自适应加宽长文本列（无需换行折叠）', r1.get('itemW'))
+            # 模拟用户拖窄事项列（手动标记+窄宽）→ 行高自动增高
+            await ev("localStorage.setItem('wkColWManual',JSON.stringify({'item':true}));localStorage.setItem('wkColWGlobal',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('wkColWGlobal')||'{}'),{'item':80})));wkRefreshRows()")
+            await asyncio.sleep(0.6)
+            r1b = await ev("""(function(){
+              var ta=[].slice.call(document.querySelectorAll('#wkRows td textarea'))[1];
+              return {h:ta?ta.clientHeight:0, ok:ta?((ta.scrollHeight-ta.clientHeight)<=3):false};
+            })()""")
+            ok((r1b.get('h') or 0) >= 60 and r1b.get('ok'), '① 窄列长文本自动增高换行（clientHeight=%s，无截断）' % r1b.get('h'), r1b)
 
             # ② onchange 编辑保存链路：改 item → wkSetField → 保存 → DB 验证
             await ev("document.querySelectorAll('#wkRows td textarea')[1].value='改后事项名';")
