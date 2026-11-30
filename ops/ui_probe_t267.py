@@ -78,13 +78,17 @@ async def main():
             await asyncio.sleep(2)
             # ① 筛选行两段折行（负责人前有 toolbar-break）
             r1 = await ev("""(function(){
-              var brk=document.querySelectorAll('.toolbar-left .toolbar-break').length;
+              var tl=document.querySelector('.toolbar-left');
+              var tops=[].slice.call(tl.children).map(function(x){return x.getBoundingClientRect().top;}).sort(function(a,b){return a-b;});
+              var lines=1;for(var k=1;k<tops.length;k++){if(tops[k]-tops[k-1]>3)lines++;}
               var ops=[].slice.call(document.querySelectorAll('#toolbarOpsBtn')).map(function(b){return b.textContent.trim();});
               var ph=document.getElementById('searchInput')?document.getElementById('searchInput').placeholder:'';
               var lbls=[].slice.call(document.querySelectorAll('.cf-label')).map(function(x){return x.textContent.trim();});
-              return {brk:brk, ops:ops, ph:ph, lbls:lbls};
+              var sw=Math.round(document.querySelector('.search-group').getBoundingClientRect().width);
+              return {lines:lines, ops:ops, ph:ph, lbls:lbls, sw:sw, over:tl.scrollWidth>tl.clientWidth+1};
             })()""")
-            ok(r1.get('brk') == 1, '① 筛选行折行点存在', r1)
+            ok(r1.get('lines') == 1 and not r1.get('over'), '① 全部筛选控件单行排布且无溢出', r1)
+            ok((r1.get('sw') or 0) <= 260, '① 搜索框压缩（≤260px）', r1.get('sw'))
             ok(r1.get('ops') == ['⋯'], '① 工具栏操作钮 ⋯ 化', r1.get('ops'))
             ok(r1.get('ph') == '搜索事项 / 板块…' and '🚦' not in str(r1.get('lbls')) and r1.get('lbls', []).count('状态') >= 1,
                '① 搜索占位与筛选标签纯文字', {'ph': r1.get('ph'), 'lbls': r1.get('lbls')})
