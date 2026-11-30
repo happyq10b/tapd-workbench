@@ -192,7 +192,7 @@ def main():
     # 上面 submit 链未做 review，直接再测驳回：把 c1 重置为 submitted 再驳回
     db_exec("UPDATE weekly_reports SET status='submitted' WHERE week=? AND username=?", (WEEK, P + 'c1'))
     st, b = req(tk['dh'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'c1', 'action': 'reject', 'comment': '格式不对，重填'})
-    ok(st == 200 and b.get('status') == 'draft', '⑥ 部门长驳回部门文书 → 回草稿', b)
+    ok(st == 200 and b.get('status') == 'rejected', '⑥ 部门长驳回部门文书 → 打回 rejected（T-263）', b)
     rej = db_read("SELECT kind, content FROM messages WHERE receiver=? AND kind='weekly_reject'", (P + 'c1',))
     ok(rej and '格式不对' in rej[0]['content'], '⑥ 驳回通知含意见', rej)
     st, b = req(tk['dh'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'c1', 'action': 'approve'})

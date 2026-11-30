@@ -107,7 +107,7 @@ def main():
     ok(st == 200, '① 夹具用户提交周报 200', b)
 
     st, h = req(tk_u, '/api/weekly/history')
-    rows = h.get('reports') or []
+    rows = h.get('own') or []          # T-263：history 改版 own/children 结构
     rid = rows[0]['id'] if rows else None
     ok(st == 200 and len(rows) == 1 and rid, '① history 下发 id', rows)
 

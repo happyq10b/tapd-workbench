@@ -117,11 +117,12 @@ def main():
     st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
     ok(st == 409 and '反审核' in str(b), '② reviewed 态下级再提交 409（提示反审核）', b)
     st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
-    ok(st == 409, '② reviewed 态保存 409', b)
+    # T-263：普通保存恒生成新草稿（正式件 reviewed 不可被保存覆盖，历史里仍 reviewed）
+    ok(st == 200 and b.get('status') == 'draft', '② reviewed 态普通保存=新建草稿（正式件不受影响）', b)
 
     # ③ 反审核打回 → 下级可再次提交
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'unreview', 'comment': '数字有误，请核对'})
-    ok(st == 200 and b.get('status') == 'draft', '③ 反审核 → 打回 draft', b)
+    ok(st == 200 and b.get('status') == 'rejected', '③ 反审核 → 打回 rejected（T-263）', b)
     unv = db_read("SELECT kind, card_id, content FROM messages WHERE receiver=? AND kind='weekly_unreview'", (P + 'm1',))
     ok(unv and unv[0]['card_id'] == WEEK and '反审核' in unv[0]['content'], '③ 反审核通知（带周数）', unv)
     st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': 'v3'})
@@ -129,7 +130,7 @@ def main():
 
     # ④ 驳回路径回归
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'reject', 'comment': '重填'})
-    ok(st == 200 and b.get('status') == 'draft', '④ 驳回 → draft', b)
+    ok(st == 200 and b.get('status') == 'rejected', '④ 驳回 → rejected（T-263）', b)
     st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
     ok(st == 200, '④ 打回后重新提交', b)
 
@@ -141,11 +142,11 @@ def main():
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'approve'})
     ok(st == 200 and b.get('status') == 'reviewed', '⑤ 审核人 approve → reviewed', b)
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'unreview', 'comment': '核对后重提'})
-    ok(st == 200 and b.get('status') == 'draft', '⑤ 反审核 → 打回 draft（下级可再提交）', b)
+    ok(st == 200 and b.get('status') == 'rejected', '⑤ 反审核 → 打回 rejected（下级可再提交）', b)
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'approve'})
-    ok(st == 409, '⑤ 下级处于 draft（未提交）时上级审核推进 409', b)
+    ok(st == 409, '⑤ 下级处于 rejected（未提交）时上级审核推进 409', b)
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'unreview'})
-    ok(st == 409, '⑤ draft 件误用 unreview 409（提示语区分）', b)
+    ok(st == 409, '⑤ rejected 件误用 unreview 409（提示语区分）', b)
 
     n_pass = sum(1 for x in _results if x)
     print('结果: PASS=%d/%d' % (n_pass, len(_results)))
