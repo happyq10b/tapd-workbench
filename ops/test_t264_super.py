@@ -131,6 +131,11 @@ def main():
     srcs = h2.get('srcs', {})
     ok(srcs.get(str(rid_off)) and '来源甲' in srcs[str(rid_off)] and '来源乙' in srcs[str(rid_off)],
        '② srcs 聚合来源人（JSON 键为字符串）', srcs)
+    # ②-2 普通管理员可切角色看全员非草稿（T-265b：在 ③ 删除前断言）
+    st, h4 = req(tk['adm2'], '/api/weekly/history?role=member')
+    ok(st == 200 and h4.get('super_view') is True, '②-2 普通管理员 member 视角 super_view=True', h4.get('super_view'))
+    ok(any(r['username'] == P + 'm1' and r['status'] == 'submitted' for r in h4.get('children', [])),
+       '②-2 普通管理员可见全员非草稿件（m1 正式件）', [r['username'] for r in h4.get('children', [])])
 
     # ③ 删除权限：普通管理员 403；超管 200；归档外周报
     st, b = req(tk['adm2'], '/api/weekly/history/delete', 'POST', {'report_id': rid_off})
@@ -143,7 +148,7 @@ def main():
     ok(st == 200 and b.get('ok'), '③ 超管删除正式件 200', b)
     ok(not db_read('SELECT id FROM weekly_reports WHERE id=?', (rid_off,)), '③ 删除落库')
 
-    # ④ 普通用户 super_view=False
+    # ④ 普通用户 super_view=False；普通管理员可切角色看全员非草稿（T-265b），但删除 403
     st, h3 = req(tk['x'], '/api/weekly/history')
     ok(h3.get('super_view') is False, '④ 普通用户 super_view=False', h3.get('super_view'))
 
