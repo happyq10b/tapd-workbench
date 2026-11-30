@@ -152,7 +152,7 @@ async def main():
               var opts=['member','group_leader','dept_clerk','dept_head','center_clerk','gm','center_head'];   // T-265b：角色下拉已删，角色切换走流程栏
               var dupLbl=document.getElementById('hkYearQuick')?1:0;
               return {opts:opts, sup:document.getElementById('histBody').textContent.indexOf('管理员视角')>=0&&document.getElementById('histBody').textContent.indexOf('删除权仅限超级管理员')>=0,
-                      del:document.querySelectorAll('#histBody .wk-btn.d[data-rid]').length,
+                      del:document.querySelectorAll('#histBody [data-rid]').length,
                       remark:document.getElementById('histBody').textContent.indexOf('备注X')>=0,
                       draft:document.getElementById('histBody').textContent.indexOf('-草稿')>=0};
             })()""")
@@ -182,7 +182,7 @@ async def main():
                 if await ev("!!document.getElementById('hkRoleSel')") or await ev("!!document.getElementById('histBody')"):
                     break
             await asyncio.sleep(1)
-            r3 = await ev("(function(){return {del:document.querySelectorAll('#histBody .wk-btn.d[data-rid]').length, sup:ME.is_super}})()")
+            r3 = await ev("(function(){return {del:document.querySelectorAll('#histBody [data-rid]').length, sup:ME.is_super}})()")
             ok(not r3.get('sup') and r3.get('del', 0) == 0, '③ 普通管理员无删除按钮（is_super=False）', r3)
 
             # ④ 撰写主表 来源/链接列左对齐（以 m1 登录有行）

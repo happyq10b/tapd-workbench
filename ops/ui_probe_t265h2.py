@@ -10,6 +10,18 @@ CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 PORT = 9372
 BASE = 'http://127.0.0.1:8100'
 TK = make_token('zwt')
+import datetime
+def _wklabel(d):
+    d = d.isocalendar()
+    return '%d年第%d周' % (d[0], d[1])
+WK_LBL = _wklabel(datetime.date.today())
+def _api(path, body=None, method='GET'):
+    r = urllib.request.Request(BASE + path, method=method,
+                               headers={'Authorization': 'Bearer ' + TK, 'Content-Type': 'application/json'},
+                               data=json.dumps(body).encode() if body is not None else None)
+    return json.loads(urllib.request.urlopen(r, timeout=15).read() or b'{}')
+RID = _api('/api/weekly/save?role=group_leader', {'week': WK_LBL, 'content': [
+    {'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''}, 'POST')['report_id']
 PASSED = []
 
 
@@ -75,7 +87,7 @@ async def main():
             await ev("localStorage.removeItem('wkColWGlobal')")
             await ev("switchPage('weekly')")
             await ev("WK.role='group_leader'")
-            await ev("wkEditDraft(75)")
+            await ev("wkEditDraft(%d)" % RID)
             for _ in range(25):
                 await asyncio.sleep(0.5)
                 if await ev("WK_VIEW==='int'&&!!document.querySelector('#wkRows table.colrs')"):
@@ -136,13 +148,17 @@ async def main():
               });
               return res;
             })()""")
-            conv = all(abs(v['w'] - v['g']) <= 3 for v in r3.values()) if isinstance(r3, dict) else False
+            conv = all(abs(v['w'] - v['g']) <= 3 for v in r3.values()) if isinstance(r3, dict) and r3 and isinstance(list(r3.values())[0], dict) else False
             ok(conv, '③ 历史表同字段=全局宽度（类别列自适应也已收敛）', r3)
 
             errs = await ev('window.__errs')
             ok(not errs, '④ 无 JS 报错', errs)
             print('结果: PASS=%d/%d' % (sum(PASSED), len(PASSED)))
     finally:
+        try:
+            _api('/api/weekly/draft/delete', {'report_id': RID}, 'POST')
+        except Exception as ex:
+            print('夹具清理失败(需手工核查):', ex)
         out = subprocess.run(['wmic', 'process', 'where', "name='chrome.exe'", 'get', 'ProcessId,CommandLine',
                               '/FORMAT:CSV'], capture_output=True, text=True).stdout
         for line in out.splitlines():
