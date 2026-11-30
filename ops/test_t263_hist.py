@@ -26,8 +26,7 @@ P = '__t263_'
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src', 'app.db'))
 PAT = P.replace('_', '~_') + '%'
 WEEK = '%d年第%d周' % date.today().isocalendar()[:2]
-d2 = date.today() - timedelta(days=7)
-WEEK2 = '%d年第%d周' % d2.isocalendar()[:2]
+WEEK2 = '2020年第2周'   # 归档测试专用固定过去周——严禁用相对今天推算（2026-11-30 撞真实第48周误伤事故）
 
 _results = []
 
@@ -185,16 +184,24 @@ def main():
     st, it2 = req(tk['x'], '/api/weekly/items?report_id=%d' % rid_d1)
     ok(st == 403, '⑤-2 他人草稿 403', st)
 
-    # ⑥ 一键归档（WEEK2）：非文书 403；文书归档 → 全周 archived + 全链路 409
+    # ⑥ 一键归档（WEEK2=无真实数据的过去周，严禁与真实周撞周——2026-11-30 误伤事故教训）：
+    #    非文书 403；文书归档 → 正式件转 archived、草稿保持 draft（T-263b 语义）+ 全链路 409
     st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [], 'extras': ''})
     ok(st == 200, '⑥ WEEK2 造草稿', b)
     rid_w2 = b.get('report_id', 0)
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK2, 'content': [], 'extras': '', 'report_id': rid_w2})
+    ok(st == 200, '⑥ WEEK2 草稿转正（供归档测试）', b)
+    rid_off2 = b.get('report_id', 0)
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [], 'extras': ''})
+    rid_d2b = b.get('report_id', 0)
+    ok(st == 200, '⑥ WEEK2 再存一份草稿（应保持 draft）', b)
     st, b = req(tk['m1'], '/api/weekly/archive', 'POST', {'week': WEEK2})
     ok(st == 403, '⑥ 组员归档 403', st)
     st, b = req(tk['cc'], '/api/weekly/archive', 'POST', {'week': WEEK2, 'role': 'center_clerk'})
     ok(st == 200 and b.get('ok'), '⑥ 中心文书归档 200', b)
-    rows = db_read("SELECT status FROM weekly_reports WHERE week=? AND username=?", (WEEK2, P + 'm1'))
-    ok(rows and rows[0]['status'] == 'archived', '⑥ 归档周行状态全部 archived', rows)
+    rows = {r['id']: r['status'] for r in db_read("SELECT id,status FROM weekly_reports WHERE week=? AND username=?", (WEEK2, P + 'm1'))}
+    ok(rows.get(rid_off2) == 'archived', '⑥ 归档周正式件 → archived', rows)
+    ok(rows.get(rid_d2b) == 'draft', '⑥ 归档周草稿保持 draft（不虚假归档）', rows)
     st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [], 'extras': '', 'report_id': rid_w2})
     ok(st == 409, '⑥ 归档周保存 409', st)
     st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK2, 'content': [], 'extras': ''})
