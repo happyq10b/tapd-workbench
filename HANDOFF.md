@@ -1380,6 +1380,26 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 **遗留 / 待确认**：无。
 
+### #227 · 2026-11-30 · 精卫 · T-262 周报历史页：下拉多选筛选 + admin 删除 + 列宽自调
+
+**类型**：前端交互 + 后端端点（用户需求三条）
+
+**需求（用户）**：周报历史页——①周数筛选改为下拉勾选（多选）②历史周报提供删除按钮（仅 admin）③列宽重排优化排版，最好支持用户自调列宽。
+
+**实现**：
+1. 周数筛选：chips 行改为「🗓 周数筛选（已选 N/M）」下拉按钮 + 面板（双列勾选、全选/清空）；勾选**即时生效**且面板不闪关（hkDDSyncBtn 只更新计数，不重渲面板）；点面板外关闭。
+2. 删除：后端 POST /api/weekly/history/delete（`is_admin` 403 拦截；按主键 report_id 精确删除 weekly_reports + weekly_report_items + weekly_report_flows，D2 最小化；404 兜底；审计 weekly_hist_delete）；history 下发 id；前端行尾「🗑 删除」仅 ME.role==='admin' 渲染（data-rid 精确定位），confirm 二次确认。
+3. 列宽：查看内容表启用 table-layout:fixed（类别 104/板块 128/事项 168/进展自适应/来源 86/事项链接 158），每个 th 带 .col-rs 拖拽手柄，拖宽实时生效并持久化 localStorage('wkHistColW')（按列序存 px，重开恢复）。
+4. 附带加固：wkShow 全元素判空——openWeekly 异步装载未完成时点页签不再空指针（既有脆弱点）。
+
+**涉及文件**：`src/app/app.py`、`src/static/index.html`
+
+**验证**：`ops/test_t262_histdel.py` **10/10**（非 admin 403 / 主行+内容+留痕三清 / 404 / 审计留痕 / 夹具零残留）；`ops/ui_probe_t262.py` CDP **13/13**（下拉开合/勾选即时生效面板不闪关/点外关闭/admin 有删除钮+非 admin 无/UI 删除全链路（confirm 接管，探针行按 id 精确删除防误伤真实数据）/拖宽 +70px 与 localStorage 持久化/折叠重开保留/无 JS 报错）；回归 t261 13/13、t250 34/34、t250e 18/18、verify 7/7。提交 src `bbc002c..`（T-262 commit）/ 顶层 `3c5a7b5`。
+
+**坑**：探针测几何必须走真实入口 `switchPage('weekly')`——直接 `openWeekly()` 时 pageWeekly 容器仍 display:none，getBoundingClientRect 全为 0（连带发现并加固了 wkShow 空指针）；删除行后无行可展开，列宽断言须先于删除执行。
+
+**遗留 / 待确认**：无。
+
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。
 > 本项目有**多 Agent 协作**，所有改动必须留痕。
