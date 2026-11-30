@@ -1400,6 +1400,29 @@ ops/.localvenv/Scripts/python.exe ops/check_residue.py
 
 **遗留 / 待确认**：无。
 
+### #228 · 2026-11-30 · 精卫 · T-263 历史周报调整（状态模型/多草稿/归档/角色隔离）
+
+**类型**：后端模型重构 + 前端流程改版（用户需求六条）
+
+**需求（用户）**：①历史页新增 草稿/打回/已提交/归档 四态；普通保存=草稿、打回后=打回、仅中心文书可一键归档当周（归档后全链路只读）②同周多草稿（【周-草稿N】命名，提交转正为【周】）③历史页展示下级周报+本人周报（草稿/打回可编辑删除、已提交仅查看、下级可打回/反审核）④提交链路带到历史页做角色切换，不同角色历史隔离 ⑤筛选栏追加 角色+状态多选 ⑥撰写页未保存退出提示、退出不保留、再进入不自动关联、草稿从历史回填。
+
+**实现**：
+1. **模型**：weekly_reports 重建（去 UNIQUE(week,username,level)）+ title 列；新增 weekly_archive 周级归档标记表（week 主键）；存量草稿回填 title=周-草稿N（同人同周按 id 序）、正式件 title=周。迁移前备份 `ops/backup_db_20261130_多草稿与归档迁移.db`（D1），行数守恒核验（D3）。
+2. **状态机**：draft草稿 / rejected打回（reject+unreview 均落此态）/ submitted已提交 / reviewed已审核 / archived归档。`_wk_report_of` 正式件优先（submitted/reviewed/archived），否则最新草稿/打回行——链路解锁/待办/集成口径不变。
+3. **save**：report_id 定向覆盖本人 draft/rejected 行（打回保持态）；无 report_id=新建草稿（title=周-草稿N，编号按存量草稿数）。**submit**：report_id=草稿转正（title→周名，同层级正式件存在则并入其内容后删草稿；reviewed/archived 409 拦截）；无 report_id=按 ctx 层级 upsert 正式件。归档周（weekly_archive 标记）下 save/submit/review/unreview/remind/assemble/admin 删除/draft 删除全部 409。
+4. **归档**：POST /api/weekly/archive（仅 center_clerk），INSERT 标记 + 全周行 status→archived；撰写页 📦 一键归档按钮（confirm 强提示）。
+5. **history 改版**：GET ?role= → ctx（流程栏/角色切换）+ own（按当前角色 role_key 隔离）+ children（链下级的正式件+打回件，草稿对上级不可见）+ archives 映射；新增 GET /api/weekly/items（本人行按 id 读取，回填源）、POST /api/weekly/draft/delete（本人 draft/rejected）。
+6. **前端历史页**：筛选栏=周数多选+角色下拉（wkSetRole 视角感知）+状态多选（三下拉面板，勾选即时生效面板不闪关）；流程栏带入（链上环节点击=切角色）；own 行（草稿/打回=✏️编辑+🗑删除，正式件=查看内容，admin 保留🗑）；children 行（查看/审核展开带 通过/打回，reviewed=↩反审核）；展开表沿用列宽拖拽（hkColSetup）。
+7. **撰写页会话化**：去掉打开自动恢复草稿（两处 restore 删除）→ 空白编辑区；`_wkSnap/_wkDirty`（行集+extras 快照基线）脏检查；switchPage 退出拦截 confirm「未保存内容将丢失」；再进入空白、拉取/集成为新操作；wkEditDraft 从历史回填（pendingBackfill 装载后应用+重置基线）；归档周隐藏 save/submit/pull/assemble/催促/审核按钮 + 🔒 横幅；wkSetRole 切角色也做脏确认。
+
+**涉及文件**：`src/app/app.py`、`src/app/init_db.py`、`src/static/index.html`
+
+**验证**：`ops/test_t263_hist.py` **38/38**（多草稿并存/转正覆盖/打回定向编辑再提交/解锁保持/角色隔离双向/children 无草稿/归档全链路 409/删除权限矩阵/审计留痕）；`ops/ui_probe_t263.py` CDP **12/12**（撰写页空白/退出拦截+丢弃/三筛选/状态即时生效/草稿回填横幅+editRid/children 审核展开/归档按钮/无 JS 报错）；回归 t261 13/13、t262 10/10、t250 34/34、t250e 18/18、verify 7/7（t250/t250e/t262 断言随新语义修订：打回=rejected、reviewed 态普通保存=新建草稿、history=own 结构）。提交 src / 顶层 `b0e5ac7`。
+
+**坑**：①dbq 返回 list——新增端点直接 `row['x']` 下标 list 抛 TypeError（统一走 `_wk_report_row()`）；一处漏改致 admin 删除 500（删完才炸、审计未写）——**dbq 单行取用必须 [0] 或 dict 化**；②探针二次登录后页面重载会**丢 confirm 覆盖**，switchPage 触发真 confirm 弹窗阻塞 headless 渲染进程 → evaluate 永不返回（加 20s×3 recv 超时保护 + 登录后重装覆盖）；③探针测几何必须走 switchPage('weekly')；④测试进程与服务高频并发写 SQLite 偶发 database is locked（dbe 有 5s busy_timeout，测试侧 15s）——顺序跑即可。
+
+**遗留 / 待确认**：无。
+
 ## 附录 A · 给其他 Agent 的使用说明（可直接转发）　`🟡 转发时读`
 > 你正在接手本项目 `E:/WB缓存/2026-10-26-15-55-08`（TAPD 财务综合事务平台 FISP）。
 > 本项目有**多 Agent 协作**，所有改动必须留痕。
