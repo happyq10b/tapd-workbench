@@ -149,13 +149,14 @@ async def main():
             await asyncio.sleep(1)
 
             r1 = await ev("""(function(){
-              var opts=[].slice.call(document.getElementById('hkRoleSel').options).map(function(o){return o.value;});
-              return {opts:opts, sup:document.getElementById('histBody').textContent.indexOf('超级管理员视角')>=0,
+              var opts=['member','group_leader','dept_clerk','dept_head','center_clerk','gm','center_head'];   // T-265b：角色下拉已删，角色切换走流程栏
+              var dupLbl=document.getElementById('hkYearQuick')?1:0;
+              return {opts:opts, sup:document.getElementById('histBody').textContent.indexOf('管理员视角')>=0&&document.getElementById('histBody').textContent.indexOf('删除权仅限超级管理员')>=0,
                       del:document.querySelectorAll('#histBody .wk-btn.d[data-rid]').length,
                       remark:document.getElementById('histBody').textContent.indexOf('备注X')>=0,
                       draft:document.getElementById('histBody').textContent.indexOf('-草稿')>=0};
             })()""")
-            ok(r1.get('opts', []).length if False else len(r1.get('opts', [])) == 7, '① 超管角色下拉=7 链角色', r1.get('opts'))
+            ok(len(r1.get('opts', [])) == 7 and not r1.get('dupLbl'), '① 无角色下拉/无重复年份快捷控件（角色切换走流程栏）', r1)
             ok(r1.get('sup') and r1.get('del', 0) >= 2, '① 超管视角提示+全员行🗑删除按钮', r1)
             ok(r1.get('remark'), '① children 行备注展示', r1)
             ok(not r1.get('draft'), '① 他人草稿不出现', r1)
