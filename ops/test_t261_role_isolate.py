@@ -125,13 +125,13 @@ def main():
     ok(st == 200 and len(b.get('sent', [])) == 1, '④ 文书视角催促 G2 组长放行', b)
 
     # ⑤ 审核链不变：组长（默认最高=文书，须以组长角色提交时解锁）——m1 提交后 y 查看/审核正常
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '⑤ G1 组员提交 200', b)
-    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 409, '⑤ G2 组长提交：组员未提交 → 解锁门槛 409', b)
     st, b = req(tk['x'], '/api/weekly/view?week=' + qx(WEEK) + '&target=' + qx(P + 'm1'))
     ok(st == 200 and b['report']['username'] == P + 'm1', '⑤ 组长查看本组组员周报 200', b.get('report', {}).get('username'))
-    st, b = req(tk['m2'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m2'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '⑤ G2 组员提交 200（供越权查看用）', b)
     st, b = req(tk['x'], '/api/weekly/view?week=' + qx(WEEK) + '&target=' + qx(P + 'm2'))
     ok(st == 403, '⑤ 跨组查看他人组员周报 403', st)

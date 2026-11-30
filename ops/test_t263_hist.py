@@ -127,7 +127,7 @@ def main():
     ok(len(drafts) == 2, '① 同周两份草稿并存', drafts)
 
     # ② 草稿提交转正（草稿2 → 正式件；草稿1 保留）
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': '', 'report_id': rid_d2})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': '', 'report_id': rid_d2})
     ok(st == 200 and b.get('status') == 'submitted', '② 草稿提交 200/submitted', b)
     rows = db_read("SELECT id,title,status FROM weekly_reports WHERE week=? AND username=? ORDER BY id", (WEEK, P + 'm1'))
     ok(len(rows) == 2 and rows[0]['title'] == WEEK + '-草稿1' and rows[0]['status'] == 'draft'
@@ -135,7 +135,7 @@ def main():
        '② 草稿2 转正为周名、草稿1 保留', rows)
 
     # ③ 链路：m1 的审核人=x(组长)；x as 组长 提交（解锁已满足）；驳回 m1 → rejected
-    st, b = req(tk['x'], '/api/weekly/submit?role=group_leader', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['x'], '/api/weekly/submit?role=group_leader', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '③ x(组长) 提交（下级 m1 已提交解锁）', b)
     st, b = req(tk['x'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'reject', 'comment': '重写'})
     ok(st == 200 and b.get('status') == 'rejected', '③ 驳回 → rejected(打回)', b)
@@ -144,15 +144,15 @@ def main():
     ok(rej_row, '③ 打回行存在', rej_row)
     st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': '改后行', 'progress': 'P*'}], 'extras': 'e*', 'report_id': rej_row[0]['id']})
     ok(st == 200 and b.get('status') == 'rejected', '③ 打回行定向保存保持 rejected', b)
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': '', 'report_id': rej_row[0]['id']})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': '', 'report_id': rej_row[0]['id']})
     ok(st == 200 and b.get('status') == 'submitted', '③ 打回行再提交转正', b)
 
     # ④ 反审核：y 提交（m2 未提交 → 409 解锁门槛保持）；m2 提交后 y 提交；x(文书) 审核 → 反审核 → rejected
-    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 409, '④ 组长提交：组员未提交 409（解锁保持）', st)
-    st, b = req(tk['m2'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m2'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '④ m2 提交', b)
-    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '④ y 提交 200', b)
     st, b = req(tk['x'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'y', 'action': 'approve'})
     ok(st == 200 and b.get('status') == 'reviewed', '④ x(文书) 审核 y → reviewed', b)
@@ -160,11 +160,11 @@ def main():
     ok(st == 200 and b.get('status') == 'rejected', '④ 反审核 → rejected(打回)', b)
 
     # ⑤ 历史角色隔离：x 有 组长+文书 双角色（先造 x 的文书级正式件：y 重提→x 审→x 以文书身份提交）
-    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': '', 'report_id': db_read("SELECT id FROM weekly_reports WHERE week=? AND username=? AND status='rejected'", (WEEK, P + 'y'))[0]['id']})
+    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': '', 'report_id': db_read("SELECT id FROM weekly_reports WHERE week=? AND username=? AND status='rejected'", (WEEK, P + 'y'))[0]['id']})
     ok(st == 200, '⑤ y 打回件重提', b)
     st, b = req(tk['x'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'y', 'action': 'approve'})
     ok(st == 200, '⑤ x(文书) 审核 y 通过', b)
-    st, b = req(tk['x'], '/api/weekly/submit?role=dept_clerk', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['x'], '/api/weekly/submit?role=dept_clerk', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '⑤ x(文书) 提交（下级 y 已审核解锁）', b)
     st, h = req(tk['x'], '/api/weekly/history?role=dept_clerk')
     ok(st == 200 and h.get('ctx', {}).get('role_key') == 'dept_clerk', '⑤ history ctx=文书视角', h.get('ctx', {}).get('role_key'))
@@ -186,13 +186,13 @@ def main():
 
     # ⑥ 一键归档（WEEK2=无真实数据的过去周，严禁与真实周撞周——2026-11-30 误伤事故教训）：
     #    非文书 403；文书归档 → 正式件转 archived、草稿保持 draft（T-263b 语义）+ 全链路 409
-    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '⑥ WEEK2 造草稿', b)
     rid_w2 = b.get('report_id', 0)
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK2, 'content': [], 'extras': '', 'report_id': rid_w2})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK2, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': '', 'report_id': rid_w2})
     ok(st == 200, '⑥ WEEK2 草稿转正（供归档测试）', b)
     rid_off2 = b.get('report_id', 0)
-    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     rid_d2b = b.get('report_id', 0)
     ok(st == 200, '⑥ WEEK2 再存一份草稿（应保持 draft）', b)
     st, b = req(tk['m1'], '/api/weekly/archive', 'POST', {'week': WEEK2})
@@ -202,9 +202,9 @@ def main():
     rows = {r['id']: r['status'] for r in db_read("SELECT id,status FROM weekly_reports WHERE week=? AND username=?", (WEEK2, P + 'm1'))}
     ok(rows.get(rid_off2) == 'archived', '⑥ 归档周正式件 → archived', rows)
     ok(rows.get(rid_d2b) == 'draft', '⑥ 归档周草稿保持 draft（不虚假归档）', rows)
-    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [], 'extras': '', 'report_id': rid_w2})
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK2, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': '', 'report_id': rid_w2})
     ok(st == 409, '⑥ 归档周保存 409', st)
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK2, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK2, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 409, '⑥ 归档周提交 409', st)
     st, b = req(tk['cc'], '/api/weekly/archive', 'POST', {'week': WEEK2, 'role': 'center_clerk'})
     ok(st == 409, '⑥ 重复归档 409', st)
@@ -216,7 +216,7 @@ def main():
     ok(st == 409, '⑥ 归档周催促 409', st)
 
     # ⑦ 草稿删除（非归档周）：本人草稿 200；他人 403；正式件 409
-    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     rid_tmp = b.get('report_id', 0)
     ok(st == 200 and b.get('title') == WEEK + '-草稿2', '⑦ 再建草稿（草稿2 复用编号）', b)
     st, b = req(tk['x'], '/api/weekly/draft/delete', 'POST', {'report_id': rid_tmp})

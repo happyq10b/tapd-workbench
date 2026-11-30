@@ -114,9 +114,9 @@ def main():
     # ② 审核通过 → 下级被锁
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'approve'})
     ok(st == 200 and b.get('status') == 'reviewed', '② 审核通过', b)
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 409 and '反审核' in str(b), '② reviewed 态下级再提交 409（提示反审核）', b)
-    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     # T-263：普通保存恒生成新草稿（正式件 reviewed 不可被保存覆盖，历史里仍 reviewed）
     ok(st == 200 and b.get('status') == 'draft', '② reviewed 态普通保存=新建草稿（正式件不受影响）', b)
 
@@ -125,13 +125,13 @@ def main():
     ok(st == 200 and b.get('status') == 'rejected', '③ 反审核 → 打回 rejected（T-263）', b)
     unv = db_read("SELECT kind, card_id, content FROM messages WHERE receiver=? AND kind='weekly_unreview'", (P + 'm1',))
     ok(unv and unv[0]['card_id'] == WEEK and '反审核' in unv[0]['content'], '③ 反审核通知（带周数）', unv)
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': 'v3'})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': 'v3'})
     ok(st == 200 and b.get('status') == 'submitted', '③ 打回后下级可再次提交', b)
 
     # ④ 驳回路径回归
     st, b = req(tk['l1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'm1', 'action': 'reject', 'comment': '重填'})
     ok(st == 200 and b.get('status') == 'rejected', '④ 驳回 → rejected（T-263）', b)
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '④ 打回后重新提交', b)
 
     # ⑤ 越权拦截 + 反审核闭环（⑤ 起点：m1 已重新提交 → submitted）

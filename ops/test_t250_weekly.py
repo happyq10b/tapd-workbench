@@ -161,7 +161,7 @@ def main():
     ok(b['ctx']['level'] == 7 and not b['ctx']['reviewer'], '② 中心负责人：链末', b.get('ctx'))
 
     # ③ 解锁门槛：组长在组员未提交前上推 → 409
-    st, b = req(tk['l1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['l1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 409, '③ 下级未提交时上推 409', b)
 
     # ④ 组员拉取 = 快照
@@ -181,9 +181,9 @@ def main():
     # ⑤ 逐级上推 + 审核
     chain = ['l1', 'c1', 'dh', 'cc2', 'g1']
     for u in chain:
-        st, b = req(tk[u], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': u + ' 级附加说明'})
+        st, b = req(tk[u], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': u + ' 级附加说明'})
         ok(st == 200, '⑤ %s 提交 200' % u, b)
-    st, b = req(tk['ch'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['ch'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200 and b.get('status') == 'archived', '⑤ 中心负责人提交=归档', b)
     msgs = db_read("SELECT receiver, kind FROM messages WHERE kind='weekly_submit' AND receiver LIKE ? ESCAPE '~' ORDER BY id", (PAT,))
     ok(len(msgs) >= 6, '⑤ 每级提交都产生 weekly_submit 通知', len(msgs))

@@ -104,9 +104,9 @@ def main():
     st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': rows, 'extras': '备注X'})
     ok(st == 200, '夹具 m1 提交 200', b)
     rid_off = b.get('report_id', 0)
-    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200 and b.get('status') == 'draft', '夹具 m1 再存草稿', b)
-    st, b = req(tk['x'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [], 'extras': ''})
+    st, b = req(tk['x'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '夹具 x(组长) 提交 200', b)
 
     # ① 超管视角：role=group_leader → children=x 的非草稿件；own 仅本人
