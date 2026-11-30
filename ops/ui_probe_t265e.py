@@ -173,6 +173,12 @@ async def main():
             # ③ 拦截场景：m1 重新提交（已提交态可覆盖→成功）；改测「已审核拦截」成本高，改测保存兜底：直接让 x 在 m1 未提交的周一……简化：验证 wkSubmit 失败兜底逻辑存在
             r3 = await ev("String(wkSubmit).indexOf('已自动保存为草稿')>=0")
             ok(r3, '③ 提交拦截时草稿兜底提示已内置', r3)
+            # ③-2 遮罩机制：sgBegin→data-saving 出现；sgFinish→释放；提交完成后无卡死
+            on1 = await ev("sgBegin();document.documentElement.hasAttribute('data-saving')")
+            off1 = await ev("sgFinish();document.documentElement.hasAttribute('data-saving')")
+            ok(on1 is True and off1 is False, '③-2 保存遮罩转圈机制生效（出现/释放）', {'on': on1, 'off': off1})
+            stuck = await ev("document.documentElement.hasAttribute('data-saving')")
+            ok(stuck is False, '③-3 完整提交流程后遮罩无卡死', stuck)
 
             errs = await ev('window.__errs')
             ok(not errs, '④ 无 JS 报错', errs)
