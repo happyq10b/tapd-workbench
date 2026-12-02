@@ -1,0 +1,133 @@
+# -*- coding: utf-8 -*-
+"""T-267i41 角色严格隔离 实测：
+① 文书视角的下级列表包含**自己兼任的组长角色**（第三人呈现，status=其组长层行状态）
+② info.my 仅取当前编辑层级——文书视角 my=None（组长层提交状态不泄漏）；组长视角 my.level=2
+③ 文书视角可查看/审核自己组长层提交（level 定位）→ reviewed；反审核 → rejected
+④ 组长视角下级不含自己；跨视角数据互不串
+夹具 __t41_ 前缀 + try/finally 清理。运行约定：从项目根运行。
+"""
+import json
+import os
+import sqlite3
+import sys
+import urllib.error
+import urllib.request
+import urllib.parse
+from datetime import date
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
+os.environ.setdefault('APP_SECRET', 'local-dev-secret-not-for-production')
+from app.app import make_token  # noqa: E402
+
+BASE = 'http://127.0.0.1:8100'
+P = '__t41_'
+DB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src', 'app.db'))
+PAT = P.replace('_', '~_') + '%'
+WEEK = '%d年第%d周' % date.today().isocalendar()[:2]
+
+_results = []
+
+
+def ok(cond, label, detail=''):
+    _results.append(bool(cond))
+    print(('PASS ' if cond else 'FAIL ') + label + ((' | ' + str(detail)[:180]) if detail else ''))
+
+
+def req(tok, path, method='GET', body=None):
+    r = urllib.request.Request(BASE + path, method=method,
+                               headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'},
+                               data=json.dumps(body).encode() if body is not None else None)
+    try:
+        resp = urllib.request.urlopen(r, timeout=20)
+        return resp.status, json.loads(resp.read() or b'{}')
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {}
+
+
+def db_read(sql, args=()):
+    c = sqlite3.connect(DB, timeout=15)
+    c.execute('PRAGMA busy_timeout=15000')
+    c.row_factory = sqlite3.Row
+    rows = c.execute(sql, args).fetchall()
+    c.close()
+    return [dict(r) for r in rows]
+
+
+def cleanup():
+    c = sqlite3.connect(DB, timeout=15)
+    c.execute('PRAGMA busy_timeout=15000')
+    for q, a in [
+        ("DELETE FROM weekly_report_items WHERE report_id IN (SELECT id FROM weekly_reports WHERE username LIKE ? ESCAPE '~')", (PAT,)),
+        ("DELETE FROM weekly_report_flows WHERE report_id IN (SELECT id FROM weekly_reports WHERE username LIKE ? ESCAPE '~')", (PAT,)),
+        ("DELETE FROM weekly_reports WHERE username LIKE ? ESCAPE '~'", (PAT,)),
+        ("DELETE FROM messages WHERE receiver LIKE ? ESCAPE '~'", (PAT,)),
+        ("DELETE FROM audit_logs WHERE detail LIKE ? ESCAPE '~'", ('%~_t41_%',)),
+        ("DELETE FROM org_appointments WHERE node_id IN (SELECT id FROM org_nodes WHERE name LIKE ? ESCAPE '~')", (PAT,)),
+        ("DELETE FROM org_appointments WHERE member_id IN (SELECT id FROM team_members WHERE name LIKE ? ESCAPE '~')", (PAT,)),
+        ("DELETE FROM org_nodes WHERE name LIKE ? ESCAPE '~'", (PAT,)),
+        ("DELETE FROM team_members WHERE name LIKE ? ESCAPE '~'", (PAT,)),
+        ("DELETE FROM users WHERE username LIKE ? ESCAPE '~'", (PAT,)),
+    ]:
+        try:
+            c.execute(q, a)
+        except sqlite3.OperationalError as ex:
+            print('  清理跳过:', ex)
+    c.commit()
+    c.close()
+
+
+def main():
+    cleanup()
+    c = sqlite3.connect(DB, timeout=15)
+    c.execute('PRAGMA busy_timeout=15000')
+    for u in ('x', 'm1'):
+        c.execute("INSERT INTO users(username,password_hash,role,active_seq) VALUES(?,'x','editor',1)", (P + u,))
+        c.execute("INSERT INTO team_members(name,account,created_at,status) VALUES(?,?,datetime('now'),'active')", (P + u, P + u))
+    mid = {u: c.execute('SELECT id FROM team_members WHERE name=?', (P + u,)).fetchone()[0] for u in ('x', 'm1')}
+    did = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',0,997)", (P + 'D',)).lastrowid
+    g1 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,998)", (P + 'G1', did)).lastrowid
+    for rk, u, nid in [('dept_clerk', 'x', did), ('group_leader', 'x', g1), ('member', 'm1', g1)]:
+        c.execute("INSERT INTO org_appointments(node_id,member_id,role_key,is_primary,created_at) VALUES(?,?,?,1,datetime('now'))", (nid, mid[u], rk))
+    c.commit()
+    c.close()
+    tk = {u: make_token(P + u) for u in ('x', 'm1')}
+    ROW = [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}]
+    try:
+        # ① x 以组长身份提交 → lvl2 正式件 submitted
+        st, b = req(tk['x'], '/api/weekly/submit?role=group_leader', 'POST', {'week': WEEK, 'content': ROW, 'extras': ''})
+        ok(st == 200, '① x 以组长角色提交', b)
+        # ② 文书视角：children 含自己(组长角色)；my=None（组长层状态不泄漏）
+        st, info = req(tk['x'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=dept_clerk')
+        print('  [debug] 文书视角 children:', [(c['account'], c['role_key'], c['status'], c['level']) for c in (info.get('children') or [])])
+        selfs = [c for c in (info.get('children') or []) if c['account'] == P + 'x']
+        ok(st == 200 and len(selfs) == 1 and selfs[0]['role_key'] == 'group_leader' and selfs[0]['status'] == 'submitted',
+           '② 文书视角下级含自己-组长（第三人呈现，status=submitted）', selfs)
+        ok(info.get('my') is None, '② 文书视角 my=None（组长层状态不泄漏）', info.get('my'))
+        # ③ 组长视角：my.level=2；children 不含自己
+        st, info2 = req(tk['x'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=group_leader')
+        ok(st == 200 and info2.get('my') and info2['my']['level'] == 2, '③ 组长视角 my.level=2', info2.get('my'))
+        ok(all(c['account'] != P + 'x' for c in (info2.get('children') or [])), '③ 组长视角下级不含自己', info2.get('children'))
+        # ④ 文书视角查看/审核自己组长层提交（level 定位）→ reviewed
+        st, v = req(tk['x'], '/api/weekly/view?week=' + urllib.parse.quote(WEEK) + '&target=' + P + 'x&level=2')
+        ok(st == 200 and v['report']['status'] == 'submitted', '④ 文书视角查看自己组长件(level=2)', v.get('report', {}).get('status'))
+        st, b = req(tk['x'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'x', 'action': 'approve', 'role': 'dept_clerk', 'level': 2})
+        ok(st == 200, '④ 文书视角审核自己组长件 → 通过', b)
+        st, info3 = req(tk['x'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=dept_clerk')
+        selfs3 = [c for c in (info3.get('children') or []) if c['account'] == P + 'x']
+        ok(selfs3 and selfs3[0]['status'] == 'reviewed', '④ 下级卡状态同步为 reviewed', selfs3)
+        # ⑤ 反审核 → rejected（打回自己组长件）
+        st, b = req(tk['x'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'x', 'action': 'unreview', 'role': 'dept_clerk', 'level': 2})
+        ok(st == 200, '⑤ 文书视角反审核自己组长件', b)
+        rej = db_read("SELECT status FROM weekly_reports WHERE week=? AND username=? AND level=2", (WEEK, P + 'x'))
+        ok(rej and rej[0]['status'] == 'rejected', '⑤ 组长层行 rejected', rej)
+    finally:
+        cleanup()
+    print('结果: PASS=%d/%d' % (sum(_results), len(_results)))
+    sys.exit(0 if all(_results) else 1)
+
+
+if __name__ == '__main__':
+    main()
