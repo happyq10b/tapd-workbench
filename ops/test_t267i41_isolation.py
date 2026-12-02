@@ -83,18 +83,23 @@ def main():
     cleanup()
     c = sqlite3.connect(DB, timeout=15)
     c.execute('PRAGMA busy_timeout=15000')
-    for u in ('x', 'm1', 'cc'):
+    for u in ('x', 'm1', 'cc', 'dh', 'n1'):
         c.execute("INSERT INTO users(username,password_hash,role,active_seq) VALUES(?,'x','editor',1)", (P + u,))
         c.execute("INSERT INTO team_members(name,account,created_at,status) VALUES(?,?,datetime('now'),'active')", (P + u, P + u))
-    mid = {u: c.execute('SELECT id FROM team_members WHERE name=?', (P + u,)).fetchone()[0] for u in ('x', 'm1', 'cc')}
+    mid = {u: c.execute('SELECT id FROM team_members WHERE name=?', (P + u,)).fetchone()[0] for u in ('x', 'm1', 'cc', 'dh', 'n1')}
     cid = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'center',0,997)", (P + 'C',)).lastrowid
     did = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,998)", (P + 'D', cid)).lastrowid
     g1 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,999)", (P + 'G1', did)).lastrowid
-    for rk, u, nid in [('dept_clerk', 'x', did), ('group_leader', 'x', g1), ('member', 'm1', g1), ('center_clerk', 'cc', cid)]:
+    d2 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,1000)", (P + 'D2', cid)).lastrowid
+    d3 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,1001)", (P + 'D3', cid)).lastrowid
+    for rk, u, nid in [('dept_clerk', 'x', did), ('group_leader', 'x', g1), ('member', 'm1', g1),
+                       ('center_clerk', 'cc', cid), ('dept_head', 'dh', did),
+                       ('dept_clerk', 'dh', d2),
+                       ('member', 'n1', g1), ('dept_clerk', 'n1', d3)]:
         c.execute("INSERT INTO org_appointments(node_id,member_id,role_key,is_primary,created_at) VALUES(?,?,?,1,datetime('now'))", (nid, mid[u], rk))
     c.commit()
     c.close()
-    tk = {u: make_token(P + u) for u in ('x', 'm1', 'cc')}
+    tk = {u: make_token(P + u) for u in ('x', 'm1', 'cc', 'dh', 'n1')}
     ROW = [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}]
     try:
         # ① x 以组长身份提交 → lvl2 正式件 submitted
@@ -124,21 +129,47 @@ def main():
         ok(st == 200, '⑤ 文书视角反审核自己组长件', b)
         rej = db_read("SELECT status FROM weekly_reports WHERE week=? AND username=? AND level=2", (WEEK, P + 'x'))
         ok(rej and rej[0]['status'] == 'rejected', '⑤ 组长层行 rejected', rej)
-        # ⑥ 中心级隔离：x 以部门文书身份提交（该部门无部门长 → 审核边=中心文书 cc）
+        # ⑥ 部门有部门长：x 以部门文书身份提交 → 审核边=部门长 dh（不落中心文书）
         st, b = req(tk['x'], '/api/weekly/submit?role=dept_clerk', 'POST', {'week': WEEK, 'content': ROW, 'extras': ''})
         ok(st == 200, '⑥ x 以部门文书角色提交', b)
         st, info4 = req(tk['cc'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=center_clerk')
-        xs4 = [c for c in (info4.get('children') or []) if c['account'] == P + 'x' and c['role_key'] == 'dept_clerk']
-        ok(xs4 and xs4[0]['status'] == 'submitted', '⑥ 中心文书视角下级含 x-部门文书（第三人呈现）', info4.get('children'))
-        # ⑦ cc 审核该部门文书件 → reviewed；负向：cc 不可审 x 的组长层行（审核边不属于 cc）
+        x4 = [c for c in (info4.get('children') or []) if c['account'] == P + 'x' and c['role_key'] == 'dept_clerk']
+        ok(not x4, '⑥ 中心文书视角不含 x-文书（其审核边=部门长 dh）', info4.get('children'))
+        # ⑦ dh（部门长）审核 x 的文书件 → reviewed；负向：cc 不可审 x 文书件（边=dh）也不可审 x 组长件（边=x-文书）
+        st, b = req(tk['dh'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'x', 'action': 'approve', 'role': 'dept_head', 'level': 3})
+        ok(st == 200, '⑦ 部门长 dh 审核 x 文书件(level=3)', b)
         st, b = req(tk['cc'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'x', 'action': 'approve', 'role': 'center_clerk', 'level': 3})
-        ok(st == 200, '⑦ 中心文书审核 x 部门文书件(level=3)', b)
+        ok(st == 403, '⑦ 负向：中心文书不可审 x 文书件（边=部门长）', (st, b))
         st, b = req(tk['cc'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'x', 'action': 'approve', 'role': 'center_clerk', 'level': 2})
-        ok(st == 403, '⑦ 负向：中心文书不可审 x 的组长层行（403 隔离）', (st, b))
+        ok(st == 403, '⑦ 负向：中心文书不可审 x 组长件（边=x-文书）', (st, b))
         # ⑧ 负向：x 的部门文书行与组长层行互不泄漏——组长视角 my.level=2 仍为 rejected，不串文书层 submitted
         st, info5 = req(tk['x'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=group_leader')
         ok(info5.get('my') and info5['my']['level'] == 2 and info5['my']['status'] == 'rejected',
            '⑧ x 组长视角 my 仍为组长层 rejected（不串文书层 submitted）', info5.get('my'))
+        # ⑨ 部门长视角下级含 x-文书（第三人）；不含自己-部门长（my 不重复）
+        st, info6 = req(tk['dh'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=dept_head')
+        xs6 = [c for c in (info6.get('children') or []) if c['account'] == P + 'x' and c['role_key'] == 'dept_clerk']
+        ok(xs6 and xs6[0]['status'] == 'reviewed', '⑨ 部门长视角下级含 x-文书（第三人呈现，⑦已审核）', info6.get('children'))
+        selfs6 = [c for c in (info6.get('children') or []) if c['account'] == P + 'dh' and c['role_key'] == 'dept_head']
+        ok(not selfs6, '⑨ 部门长视角不含自己-部门长（my 不重复）', selfs6)
+        # ⑩/⑪ 兼任文书视角：自己×同岗位候选排除（那是 my 不是下级）
+        st, info7 = req(tk['dh'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=dept_clerk')
+        ok(info7.get('children') == [], '⑩ dh 文书视角（D2 兼任）children=[]（同岗位自我排除）', info7.get('children'))
+        st, info8 = req(tk['n1'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=dept_clerk')
+        ok(info8.get('children') == [], '⑪ n1 文书视角（D3 兼任）children=[]（同岗位自我排除）', info8.get('children'))
+        # ⑫ 无部门长部门（D2/D3）的文书件上推中心文书：n1/dh 以文书身份提交 → cc 视角含二者；dh 自审被拒（边=cc）
+        st, b = req(tk['n1'], '/api/weekly/submit?role=dept_clerk', 'POST', {'week': WEEK, 'content': ROW, 'extras': ''})
+        ok(st == 200, '⑫ n1 以 D3 文书身份提交（边=中心文书）', b)
+        st, b = req(tk['dh'], '/api/weekly/submit?role=dept_clerk', 'POST', {'week': WEEK, 'content': ROW, 'extras': ''})
+        ok(st == 200, '⑫ dh 以 D2 文书身份提交（边=中心文书）', b)
+        st, info9 = req(tk['cc'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=center_clerk')
+        accs9 = [(c['account'], c['role_key'], c['status']) for c in (info9.get('children') or [])]
+        ok((P + 'n1', 'dept_clerk', 'submitted') in accs9 and (P + 'dh', 'dept_clerk', 'submitted') in accs9,
+           '⑫ 中心文书视角含无部门长部门的兼职文书（第三人呈现）', accs9)
+        st, b = req(tk['dh'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'dh', 'action': 'approve', 'role': 'dept_head', 'level': 3})
+        ok(st == 403, '⑫ 负向：dh 不可自审 D2 文书件（边=中心文书）', (st, b))
+        st, b = req(tk['cc'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'n1', 'action': 'approve', 'role': 'center_clerk', 'level': 3})
+        ok(st == 200, '⑫ 中心文书审核 n1 文书件(level=3)', b)
     finally:
         cleanup()
     print('结果: PASS=%d/%d' % (sum(_results), len(_results)))
