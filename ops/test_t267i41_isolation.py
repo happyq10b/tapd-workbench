@@ -83,23 +83,26 @@ def main():
     cleanup()
     c = sqlite3.connect(DB, timeout=15)
     c.execute('PRAGMA busy_timeout=15000')
-    for u in ('x', 'm1', 'cc', 'dh', 'n1'):
+    for u in ('x', 'm1', 'cc', 'dh', 'n1', 'n2'):
         c.execute("INSERT INTO users(username,password_hash,role,active_seq) VALUES(?,'x','editor',1)", (P + u,))
         c.execute("INSERT INTO team_members(name,account,created_at,status) VALUES(?,?,datetime('now'),'active')", (P + u, P + u))
-    mid = {u: c.execute('SELECT id FROM team_members WHERE name=?', (P + u,)).fetchone()[0] for u in ('x', 'm1', 'cc', 'dh', 'n1')}
+    mid = {u: c.execute('SELECT id FROM team_members WHERE name=?', (P + u,)).fetchone()[0] for u in ('x', 'm1', 'cc', 'dh', 'n1', 'n2')}
     cid = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'center',0,997)", (P + 'C',)).lastrowid
     did = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,998)", (P + 'D', cid)).lastrowid
     g1 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,999)", (P + 'G1', did)).lastrowid
     d2 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,1000)", (P + 'D2', cid)).lastrowid
     d3 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,1001)", (P + 'D3', cid)).lastrowid
+    d4 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,1003)", (P + 'D4', cid)).lastrowid
+    c2 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'center',0,1002)", (P + 'C2',)).lastrowid
     for rk, u, nid in [('dept_clerk', 'x', did), ('group_leader', 'x', g1), ('member', 'm1', g1),
                        ('center_clerk', 'cc', cid), ('dept_head', 'dh', did),
                        ('dept_clerk', 'dh', d2),
-                       ('member', 'n1', g1), ('dept_clerk', 'n1', d3)]:
+                       ('member', 'n1', g1), ('dept_clerk', 'n1', d3),
+                       ('member', 'n2', g1), ('center_clerk', 'n2', c2)]:
         c.execute("INSERT INTO org_appointments(node_id,member_id,role_key,is_primary,created_at) VALUES(?,?,?,1,datetime('now'))", (nid, mid[u], rk))
     c.commit()
     c.close()
-    tk = {u: make_token(P + u) for u in ('x', 'm1', 'cc', 'dh', 'n1')}
+    tk = {u: make_token(P + u) for u in ('x', 'm1', 'cc', 'dh', 'n1', 'n2')}
     ROW = [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}]
     try:
         # ① x 以组长身份提交 → lvl2 正式件 submitted
@@ -170,6 +173,29 @@ def main():
         ok(st == 403, '⑫ 负向：dh 不可自审 D2 文书件（边=中心文书）', (st, b))
         st, b = req(tk['cc'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'n1', 'action': 'approve', 'role': 'center_clerk', 'level': 3})
         ok(st == 200, '⑫ 中心文书审核 n1 文书件(level=3)', b)
+        # ⑬ 中心文书兼任部门文书：cc 增加 dept_clerk@D4 任命（无部门长 → 审核边=自己-中心文书）
+        c = sqlite3.connect(DB, timeout=15)
+        c.execute('PRAGMA busy_timeout=15000')
+        cc_mid = c.execute('SELECT id FROM team_members WHERE name=?', (P + 'cc',)).fetchone()[0]
+        c.execute("INSERT INTO org_appointments(node_id,member_id,role_key,is_primary,created_at) VALUES(?,?,?,1,datetime('now'))", (d4, cc_mid, 'dept_clerk'))
+        c.commit()
+        c.close()
+        st, b = req(tk['cc'], '/api/weekly/submit?role=dept_clerk', 'POST', {'week': WEEK, 'content': ROW, 'extras': ''})
+        ok(st == 200, '⑬ cc 以 D4 文书身份提交（兼任）', b)
+        st, infoa = req(tk['cc'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=dept_clerk')
+        ok(infoa.get('my') and infoa['my']['level'] == 3 and infoa['my']['status'] == 'submitted',
+           '⑬ cc 文书视角 my=D4 文书件(submitted)', infoa.get('my'))
+        st, infob = req(tk['cc'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=center_clerk')
+        ccs = [c for c in (infob.get('children') or []) if c['account'] == P + 'cc' and c['role_key'] == 'dept_clerk']
+        ok(ccs and ccs[0]['status'] == 'submitted', '⑬ 中心文书视角含自己-D4文书（第三人呈现）', infob.get('children'))
+        st, b = req(tk['cc'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'cc', 'action': 'approve', 'role': 'center_clerk', 'level': 3})
+        ok(st == 200, '⑬ cc 中心文书视角审核自己 D4 文书件(level=3)', b)
+        # ⑭ 组员兼任另一中心文书：n2=组员@G1 + 中心文书@C2（独立中心）——两视角数据互不混
+        st, info10 = req(tk['n2'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=center_clerk')
+        ok(info10.get('children') == [], '⑭ n2 中心文书视角（C2 无部门）children=[]', info10.get('children'))
+        st, info11 = req(tk['n2'], '/api/weekly/info?week=' + urllib.parse.quote(WEEK) + '&role=member')
+        ok(info11.get('children') == [] and (info11.get('my') is None or info11['my']['level'] == 1),
+           '⑭ n2 组员视角无下级、my 为组员层', info11.get('my'))
     finally:
         cleanup()
     print('结果: PASS=%d/%d' % (sum(_results), len(_results)))
