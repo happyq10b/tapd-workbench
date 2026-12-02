@@ -147,9 +147,9 @@ def main():
     st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': '', 'report_id': rej_row[0]['id']})
     ok(st == 200 and b.get('status') == 'submitted', '③ 打回行再提交转正', b)
 
-    # ④ 反审核：y 提交（m2 未提交 → 409 解锁门槛保持）；m2 提交后 y 提交；x(文书) 审核 → 反审核 → rejected
+    # ④ 反审核：T-267i38 口径——下级未提交不拦截上级提交（组长可先提，m2 后续补交）；m2 提交后 y 重提；x(文书) 审核 → 反审核 → rejected
     st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
-    ok(st == 409, '④ 组长提交：组员未提交 409（解锁保持）', st)
+    ok(st == 200 and b.get('ok') and b.get('pend'), '④ 组长提交：组员未提交不拦截（响应附 pend 名单）', b)
     st, b = req(tk['m2'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '④ m2 提交', b)
     st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
