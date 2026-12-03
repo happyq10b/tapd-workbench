@@ -20,7 +20,7 @@ SETUP = r'''
     host.innerHTML=wkRowsHtml();
   }
   var rows=[
-    {category:'年度重点工作',board:'2026年第18-19周（4.27-5.8）',item:'向余总专题汇报18-19周的工作',progress:'本周围绕「向余总专题汇报18-19周的工作」开展核对与整理，结果已与相关同事确认，进入正常。',src_card:'c1',src_name:'庄文婷',_grp:'p1'},
+    {category:'年度重点工作',board:'2026年第18-19周（4.27-5.8）',item:'向余总专题汇报18-19周的工作',progress:'本周围绕核对与整理，结果已与相关同事确认，进入正常。',src_card:'c1',src_name:'庄文婷',_grp:'p1'},
     {category:'年度重点工作',board:'hym测试·数智化',item:'测试',progress:'测试测试测试测试测试测试',src_card:'c2',src_name:'吴春梅',_grp:'a1'},
     {category:'年度重点工作',board:'文化及团队建设',item:'组织季度团队建设活动',progress:'活动方案已定，待落实场地与时间',src_card:'',src_name:'',_grp:'m'},
     {category:'年度重点工作',board:'',item:'',progress:'',src_card:'',src_name:'',_grp:'m'}

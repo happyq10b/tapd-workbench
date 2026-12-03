@@ -65,10 +65,10 @@ JS = r'''
       WK.rows=[{category:'年度重点工作',board:'B',item:'原事项',progress:'原进展',src_card:'',src_name:'',_grp:'m'}];
       wkSetDone(0,'新完成情况全文');
       ok(WK.rows[0].progress==='新完成情况全文', '③ 编辑后 progress=整段文本', WK.rows[0].progress);
-      ok(WK.rows[0].item==='原事项', '③ item 保留原事项标题', WK.rows[0].item);
+      ok(WK.rows[0].item==='', '③ 编辑后 item 已清空（原标题含在整段正文里，不再重复拼接）', WK.rows[0].item);
       // 重新渲染 → 显示 = item + 句号 + 新 progress
       var h3=wkRowsHtml();
-      ok(h3.indexOf('原事项。新完成情况全文')>=0, '③ 重渲染显示拼接结果');
+      ok(h3.indexOf('新完成情况全文')>=0 && h3.indexOf('原事项。新完成情况全文')<0, '③ 重渲染显示用户输入原文（标题不重复）');
     }catch(e){ok(false,'③ 异常',String(e&&e.stack||e));}
 
     // ④ 字数统计与超限校验（按拼接后口径）
@@ -119,8 +119,9 @@ JS = r'''
       WK.pickSel=new Set([WK.rows[0],WK.rows[1]]);
       wkMergeRows();
       var m=WK.rows[0];
-      ok(m.item==='事项A\n事项B', '⑥ 合并后事项标题换行拼接', JSON.stringify(m.item));
-      ok(m.progress==='进展A\n进展B', '⑥ 合并后完成情况正文换行拼接', JSON.stringify(m.progress));
+      /* T-267i90：合并行 progress 存各行**完整正文**换行拼接、item 清空 */
+      ok(m.item==='', '⑥ 合并后事项字段已清空（原标题含在正文里）', JSON.stringify(m.item));
+      ok(m.progress==='事项A。进展A\n事项B。进展B', '⑥ 合并后完成情况按行存完整正文', JSON.stringify(m.progress));
       ok(WK.rows.length===1, '⑥ 合并为 1 行', WK.rows.length);
     }catch(e){ok(false,'⑥ 异常',String(e&&e.stack||e));}
 
