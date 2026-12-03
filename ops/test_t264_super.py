@@ -120,8 +120,9 @@ def main():
     ok(all(r['username'].startswith(P) is False or r['username'] == P + 'admin' for r in h.get('own', [])),
        '① own 仅超管本人（通常为空）', h.get('own'))
     roles = [r['role_key'] for r in (h.get('ctx') or {}).get('my_roles', [])]
-    ok(roles == ['member', 'group_leader', 'dept_clerk', 'dept_head', 'center_clerk', 'gm', 'center_head'],
-       '① 角色下拉=全部链角色', roles)
+    # T-267i92：审核链 5 级（组员→组长→部门文书→部门长→中心文书；中心文书=链末）
+    ok(roles == ['member', 'group_leader', 'dept_clerk', 'dept_head', 'center_clerk'],
+       '① 角色下拉=全部链角色（5 级链）', roles)
 
     # ② 超管切 member 视角 → children 含 m1 的正式件（备注X），不含其草稿
     st, h2 = req(tk_super, '/api/weekly/history?role=member')
