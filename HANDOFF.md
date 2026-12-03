@@ -429,6 +429,10 @@ docs/handoff/records/R00NN-<标题>.md ← 单条完整正文（一次只读一�
 
 **提交后复核**：`git log -1 --stat`（只含预期文件？）+ `git show --numstat HEAD -- HANDOFF.md`（行数合理？）
 
+**同步到 GitHub（推送）**：双仓库、顺序与踩坑见 `docs/调试指南.md` §五点五「同步到 GitHub（推送）」。
+要点速记：**先 src 后顶层**（反了会让顶层指针指向远端不存在的 commit）；**代理必须是 `http://` 形式**
+（`socks5h://` 会让 GCM 认证失败，报成"凭据无效"）；**凭据需用户浏览器登录**（Agent 引导，用户登完再收尾）。
+
 **事故处置**：发现内容丢失 / 被覆盖 → 立即 `cp HANDOFF.md.bak HANDOFF.md` 还原 →
 **不要在残缺文件上继续叠加** → 在 memory 当天段记「谁 / 何时 / 丢了什么 / 怎么还原的」，
 交接时再汇总进正文。
