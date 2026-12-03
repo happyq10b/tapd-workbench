@@ -20,8 +20,8 @@ SETUP = r'''
     host.innerHTML=wkRowsHtml();
   }
   var rows=[
-    {category:'年度重点工作',board:'业财融合',item:'推进业财融合数据治理',progress:'已完成数据口径梳理，正在推进系统对接',src_card:'c1',src_name:'庄文婷',_grp:'p1'},
-    {category:'年度重点工作',board:'财务数智化',item:'上线财务共享平台二期',progress:'需求评审通过，开发排期已确认',src_card:'c2',src_name:'吴春梅',_grp:'a1'},
+    {category:'年度重点工作',board:'业财融合组（第27周）',item:'推进业财融合数据治理',progress:'已完成数据口径梳理，正在推进系统对接',src_card:'c1',src_name:'庄文婷',_grp:'p1'},
+    {category:'年度重点工作',board:'数智化组（第28周）',item:'上线财务共享平台二期',progress:'需求评审通过，开发排期已确认',src_card:'c2',src_name:'吴春梅',_grp:'a1'},
     {category:'年度重点工作',board:'文化及团队建设',item:'组织季度团队建设活动',progress:'活动方案已定，待落实场地与时间',src_card:'',src_name:'',_grp:'m'},
     {category:'年度重点工作',board:'',item:'',progress:'',src_card:'',src_name:'',_grp:'m'}
   ];
@@ -81,7 +81,15 @@ async def main():
         await send('Page.navigate', {'url': 'file:///' + os.path.abspath(tmp).replace('\\', '/')})
         await asyncio.sleep(2.5)
         await send('Runtime.evaluate', {'expression': SETUP, 'returnByValue': True})
-        await asyncio.sleep(0.6)
+        # 模拟用户拖拽过的宽列记忆 + 固定容器宽（复现溢出场景）
+        await send('Runtime.evaluate', {
+            'expression': "(function(){try{localStorage.setItem('wkColWGlobal',JSON.stringify({board:300,item:340,link:240,src:180,del:120}));"
+                          "localStorage.setItem('wkColWManual',JSON.stringify({board:1,item:1,link:1,src:1,del:1}));}catch(e){}"
+                          "var h=document.getElementById('shotHost');if(h){h.style.width='1000px';h.style.display='block';}"
+                          "var c=h;while(c&&c!==document.body){c.style.display='';c=c.parentElement;}"
+                          "return 1})()", 'returnByValue': True})
+        await send('Runtime.evaluate', {'expression': SETUP, 'returnByValue': True})
+        await asyncio.sleep(0.8)
         # 移除「后端未启动」浮层（首页在 file:// 下会弹此提示，遮挡视觉验证）
         await send('Runtime.evaluate', {
             'expression': "(function(){var n=0;document.querySelectorAll('div').forEach(function(d){"
