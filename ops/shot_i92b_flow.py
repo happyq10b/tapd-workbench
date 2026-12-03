@@ -34,9 +34,16 @@ SETUP = r'''
     host.style.display='flex';
     host.style.cssText='display:flex;align-items:center;';
     box.appendChild(host);
-    // 状态A：普通成员视角（三环节待办、不可点）
-    window.WK={flow:mk(['pending','pending','pending'],false)};
+    // 真实时序模拟：①流程条先渲染（WK.flow 为空 → 三环节缺失）
+    window.WK={flow:{steps:[],can_edit:false}};
+    window.WK.info=info;
     host.innerHTML=window.wkFlowBar(info);
+    window.__before=host.querySelectorAll('.wkfstep').length;
+    // ②flow 异步到位 → 触发重绘（wkLoadFlow 的行为）
+    window.WK={flow:mk(['pending','pending','pending'],false)};
+    window.WK.info=info;
+    window.wkRefreshFlowBar();
+    window.__after=host.querySelectorAll('.wkfstep').length;
     // 状态B：中心文书视角（发布已完成、其余待办且可点）
     window.__mB=null;
     var flowB=mk(['done','pending','pending'],true);
@@ -54,7 +61,8 @@ SETUP = r'''
       steps:st1.length,
       stepCls:st1.length?st1[0].className:null,
       sepCount:host.querySelectorAll('.wx-step-sep').length,
-      arrowCount:host.querySelectorAll('.wkfarrow').length
+      arrowCount:host.querySelectorAll('.wkfarrow').length,
+      beforeRedraw:window.__before, afterRedraw:window.__after
     };
   }
   return 1;
