@@ -57,6 +57,14 @@ window.__probe = function(){
                 remarkRight:Math.round(rr.right),actsRight:Math.round(ar.right),rowRight:Math.round(rowr.right),
                 remarkBeforeActs:rr.right<=ar.left+1,
                 actsAtRight:Math.abs(ar.right-rowr.right)<30});
+      /* 展开态：宽度=用户标注尺寸(375px)，且不压到操作按钮 */
+      var rm=remark.querySelector('.wk-remark-inline')||remark;
+      rm.classList.add('open');
+      var orr=rm.getBoundingClientRect();
+      out.push({stage:'备注展开态',openW:Math.round(orr.width),
+                openRight:Math.round(orr.right),actsLeft:Math.round(ar.left),
+                noOverlap:orr.right<=ar.left+1,
+                hitMark:Math.abs(orr.width-375)<=3});
     }
   }catch(e){ out.push({stage:'历史行限宽',err:String(e)}); }
   return out;
@@ -119,9 +127,11 @@ async def main():
                 print(json.dumps(row, ensure_ascii=False))
             ed = res[0]
             hist = res[1] if len(res) > 1 else {}
+            opened = res[2] if len(res) > 2 else {}
             ok = (ed.get('scrollbarRows') == 0 and ed.get('minH', 0) >= 48
-                  and hist.get('remarkW', 999) <= 321 and hist.get('remarkBeforeActs')
-                  and hist.get('actsAtRight'))
+                  and hist.get('remarkW', 999) <= 376 and hist.get('remarkBeforeActs')
+                  and hist.get('actsAtRight')
+                  and opened.get('hitMark') and opened.get('noOverlap'))
             print('RESULT:', 'PASS 编辑行无滚动条 + 备注列限宽且按钮右对齐' if ok else 'FAIL')
             shot = await send('Page.captureScreenshot', {'format': 'png'})
             out = os.path.join(OPS, '.shots', 'layout79.png')
