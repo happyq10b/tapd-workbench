@@ -56,8 +56,8 @@ JS = r'''
 
     // 模拟真实场景：用户拖拽过列宽（全局记忆 = 固定像素，跨表联动）
     try{
-      localStorage.setItem('wkColWGlobal', JSON.stringify({board:300,item:340,link:240,src:180,del:120}));
-      localStorage.setItem('wkColWManual', JSON.stringify({board:1,item:1,link:1,src:1,del:1}));
+      localStorage.setItem('wkColWGlobal', JSON.stringify({board:300,done:340,link:240,src:180,del:120}));
+      localStorage.setItem('wkColWManual', JSON.stringify({board:1,done:1,link:1,src:1,del:1}));
     }catch(e){}
 
     // ① 非勾选态（拖拽记忆下本来就会溢出）
@@ -67,8 +67,8 @@ JS = r'''
     var m1=measure('非勾选态');
     out.push({ok:true,msg:'① 非勾选态测量',detail:m1});
     ok(m1.overflow<=1, '① 非勾选态不溢出', {tbl:m1.tblW,avail:m1.avail,over:m1.overflow});
-    var prog1=m1.cols.filter(function(c){return c.fld==='progress';})[0];
-    ok(prog1&&prog1.offset>60, '① 每周进展列有余量', prog1);
+    var prog1=m1.cols.filter(function(c){return c.fld==='done';})[0];
+    ok(prog1&&prog1.offset>60, '① 完成情况列有余量', prog1);
 
     // ② 勾选态（多一列 28px）
     WK.pickCat='年度重点工作';
@@ -79,8 +79,8 @@ JS = r'''
     ok(m2.overflow<=1, '② 勾选态不溢出（总宽=容器宽）', {tbl:m2.tblW,avail:m2.avail,over:m2.overflow});
     var pk=m2.cols.filter(function(c){return (c.cls||'').indexOf('wk-pick-th')>=0;})[0];
     ok(!!pk, '② 勾选列存在且固定 28px', m2.cols);
-    var prog2=m2.cols.filter(function(c){return c.fld==='progress';})[0];
-    ok(prog2&&prog2.offset>60, '② 每周进展列仍有余量', prog2);
+    var prog2=m2.cols.filter(function(c){return c.fld==='done';})[0];
+    ok(prog2&&prog2.offset>60, '② 完成情况列仍有余量', prog2);
     // 压缩生效：固定列之和 ≤ 容器宽
     ok(m2.fixedSum<=m2.avail, '② 固定列宽之和 ≤ 容器宽', {sum:m2.fixedSum,avail:m2.avail});
 
@@ -98,30 +98,40 @@ JS = r'''
     wkApplyColW();
     var m4=measure('无记忆+勾选态');
     ok(m4.overflow<=1, '④ 无拖拽记忆时勾选态不溢出', {tbl:m4.tblW,avail:m4.avail,over:m4.overflow});
-    var prog4=m4.cols.filter(function(c){return c.fld==='progress';})[0];
-    ok(prog4&&prog4.offset>60, '④ 每周进展列有余量', prog4);
+    var prog4=m4.cols.filter(function(c){return c.fld==='done';})[0];
+    ok(prog4&&prog4.offset>60, '④ 完成情况列有余量', prog4);
 
     // ⑤ 手动拖拽宽度不被自适应覆盖（组件其他逻辑不动）：
     //    单独一列超宽时，其余列不应被无谓收窄（自适应只收窄到内容所需，不放大）
     try{
-      try{localStorage.setItem('wkColWGlobal', JSON.stringify({board:300,item:340,link:240,src:180,del:120}));
-          localStorage.setItem('wkColWManual', JSON.stringify({board:1,item:1,link:1,src:1,del:1}));}catch(e){}
+      try{localStorage.setItem('wkColWGlobal', JSON.stringify({board:300,done:340,link:240,src:180,del:120}));
+          localStorage.setItem('wkColWManual', JSON.stringify({board:1,done:1,link:1,src:1,del:1}));}catch(e){}
       WK.pickCat='年度重点工作';
       host.innerHTML=wkRowsHtml();
       wkApplyColW();
       var t5=host.querySelector('table[data-wkcat]');
       var th5=[].slice.call(t5.querySelectorAll('tr:first-child th'));
-      var itemTh=th5.filter(function(x){return x.getAttribute('data-fld')==='item';})[0];
-      var itW=parseFloat(itemTh.style.width)||0;
-      ok(itW>0 && itW<=340+1, '⑤ 手动宽度列未被放大（≤记忆值）', {itemW:itW,memory:340});
+      var doneTh=th5.filter(function(x){return x.getAttribute('data-fld')==='done';})[0];
+      var itW=doneTh?(parseFloat(doneTh.style.width)||0):0;
+      ok(itW>0 && itW<=340+1, '⑤ 手动宽度列未被放大（≤记忆值）', {doneW:itW,memory:340});
       // 表格仍不溢出
       var r5=t5.getBoundingClientRect();
       ok(Math.round(r5.width)<=Math.round(t5.parentNode.clientWidth)+1, '⑤ 手动宽度下仍不溢出',
          {tblW:Math.round(r5.width),avail:t5.parentNode.clientWidth});
       // 每周进展列仍有余量
-      var pg5=th5.filter(function(x){return x.getAttribute('data-fld')==='progress';})[0];
-      ok(pg5.getBoundingClientRect().width>60, '⑤ 每周进展列仍有余量', Math.round(pg5.getBoundingClientRect().width));
+      var pg5=th5.filter(function(x){return x.getAttribute('data-fld')==='done';})[0];
+      ok(pg5.getBoundingClientRect().width>60, '⑤ 完成情况列仍有余量', Math.round(pg5.getBoundingClientRect().width));
     }catch(e){ok(false,'⑤ 异常',String(e&&e.stack||e));}
+
+    // ⑥ 列宽记忆迁移：旧 item/progress → 新 done（保留拖拽偏好）
+    try{
+      try{localStorage.setItem('wkColWGlobal', JSON.stringify({board:300,item:340,progress:210,link:240}));
+          localStorage.setItem('wkColWManual', JSON.stringify({board:1,item:1,link:1}));}catch(e){}
+      var g6=_wkColWRead(), m6=_wkColWManual();
+      ok(g6.done!=null && g6.done===340, '⑥ 全局记忆迁移 item/progress → done（取大）', g6);
+      ok(g6.item==null && g6.progress==null, '⑥ 旧键已清理', g6);
+      ok(m6.done!=null && m6.item==null, '⑥ 手动标记同步迁移', m6);
+    }catch(e){ok(false,'⑥ 异常',String(e&&e.stack||e));}
 
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}

@@ -132,10 +132,11 @@ JS = r'''
     WK.pickCat='';WK.pickSel=new Set();
     var h5=wkRowsHtml();
     ok(h5.indexOf('wk-pgcnt')>=0, '⑤ 进展单元格有字数统计');
-    ok(h5.indexOf('5/8000')>=0, '⑤ 显示 n/N（5/8000）', h5.match(/\d+\/8000/));
-    ok(h5.indexOf('wk-pg-td')>=0, '⑤ 统计挂在进展单元格');
+    var expect=_wkDoneText(WK.rows[0]).length+'/9000';
+    ok(h5.indexOf(expect)>=0, '⑤ 显示 n/N（拼接后长度/9000）', {expect:expect,got:h5.match(/\d+\/9000/)});
+    ok(h5.indexOf('wk-pg-td')>=0, '⑤ 统计挂在完成情况单元格');
     // 其他列不显示计数
-    ok((h5.match(/wk-pgcnt/g)||[]).length===1, '⑤ 仅进展列一处计数', (h5.match(/wk-pgcnt/g)||[]).length);
+    ok((h5.match(/wk-pgcnt/g)||[]).length===1, '⑤ 仅完成情况列一处计数', (h5.match(/wk-pgcnt/g)||[]).length);
   }catch(e){ok(false,'⑤ 异常',String(e&&e.stack||e));}
 
   // ⑥ 保存前超长校验（含未失焦单元格同步）
@@ -151,14 +152,16 @@ JS = r'''
     ta.value='z'.repeat(9000);                     // 模拟「已输入但未失焦」
     ok(_wkCheckLen().length===0, '⑥a 未失焦时初检不报错（数据未同步）', _wkCheckLen());
     _wkSyncEditing();
-    ok(_wkCheckLen().length===1 && _wkCheckLen()[0].indexOf('9000/8000')>=0,
+    var expN2=_wkDoneText(WK.rows[0]).length;
+    ok(_wkCheckLen().length===1 && _wkCheckLen()[0].indexOf(expN2+'/9000')>=0,
        '⑥b 同步未失焦值后正确识别超限', _wkCheckLen());
     ok(WK.rows[0].progress.length===9000, '⑥c 编辑值已同步进数据', WK.rows[0].progress.length);
   }catch(e){ok(false,'⑥ 异常',String(e&&e.stack||e));}
   try{
     WK.rows=[{category:'年度重点工作',board:'B',item:'I',progress:'x'.repeat(9000),src_card:'',src_name:'',_grp:'m'}];
     var bad=_wkCheckLen();
-    ok(bad.length===1 && bad[0].indexOf('每周进展')>=0 && bad[0].indexOf('9000/8000')>=0, '⑥ 超限行被识别', bad);
+    var expN=_wkDoneText(WK.rows[0]).length;
+    ok(bad.length===1 && bad[0].indexOf('完成情况')>=0 && bad[0].indexOf(expN+'/9000')>=0, '⑥ 超限行被识别', bad);
     WK.rows=[{category:'年度重点工作',board:'B',item:'I',progress:'正常',src_card:'',src_name:'',_grp:'m'}];
     ok(_wkCheckLen().length===0, '⑥ 正常内容不拦截');
   }catch(e){ok(false,'⑥ 异常',String(e&&e.stack||e));}
