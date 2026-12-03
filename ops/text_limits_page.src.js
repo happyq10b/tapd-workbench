@@ -55,7 +55,12 @@ window.tlMin = function(key){ var l=window.tlLimit(key); return l?l.min:0; };
 
 /* ---------- 打开页面 ---------- */
 window.openTextLimitsPage = function(){
-  if(!(window.ME && ME.is_super)){ toast('仅超级管理员可配置字数限制'); return; }
+  /* T-267i97：权限判定**必须用裸 ME**——主脚本是 `let ME=null` 顶层声明，
+     顶层 let **不会挂到 window**（window.ME 恒为 undefined），
+     原写法 `window.ME && ME.is_super` 必然失败 → 按钮可见却点不动。
+     这里兼容两种形态：ME 为词法绑定时直接用；否则回退 window.ME。 */
+  var _me=(typeof ME!=='undefined'&&ME)?ME:(window.ME||null);
+  if(!(_me&&_me.is_super)){ toast('仅超级管理员可配置字数限制'); return; }
   var host=document.getElementById('tlPage');
   if(!host) return;
   host.style.display='block';
