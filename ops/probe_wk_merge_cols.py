@@ -121,7 +121,7 @@ JS = r'''
       var m=WK.rows[0];
       /* T-267i90：合并行 progress 存各行**完整正文**换行拼接、item 清空 */
       ok(m.item==='', '⑥ 合并后事项字段已清空（原标题含在正文里）', JSON.stringify(m.item));
-      ok(m.progress==='事项A。进展A\n事项B。进展B', '⑥ 合并后完成情况按行存完整正文', JSON.stringify(m.progress));
+      ok(m.progress==='1. 事项A。进展A\n2. 事项B。进展B', '⑥ 合并后完成情况按行存完整正文（带序号）', JSON.stringify(m.progress));
       ok(WK.rows.length===1, '⑥ 合并为 1 行', WK.rows.length);
     }catch(e){ok(false,'⑥ 异常',String(e&&e.stack||e));}
 

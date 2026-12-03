@@ -77,7 +77,7 @@ JS = r'''
     /* T-267i90：合并行 progress 存各行**完整正文**（标题+句号+进展）换行拼接、item 清空
        → 显示不再出现「所有标题在前、所有进展在后」 */
     ok(m.item==='', '④ 事项字段已清空（原标题含在正文里）', JSON.stringify(m.item));
-    ok(m.progress==='事项A。进展A\n事项B。进展B', '④ 完成情况按行存完整正文（换行拼接）', JSON.stringify(m.progress));
+    ok(m.progress==='1. 事项A。进展A\n2. 事项B。进展B', '④ 完成情况按行存完整正文（带序号）', JSON.stringify(m.progress));
     ok(m.src_card==='c1;c2;c3', '④ 链接追加合并（去重）', m.src_card);
     ok(m.src_name==='甲;乙;丙', '④ 来源追加合并（去重）', m.src_name);
     ok(WK.pickCat==='', '④ 合并后退出勾选态');
