@@ -15,6 +15,7 @@ OPS = os.path.dirname(os.path.abspath(__file__))
 
 PROBE_JS = r'''
 window.__probe = function(){
+  try{localStorage.clear();}catch(e){}
   if(!window.ME)window.ME={_cardIdx:{},user:'probe',username:'probe'};   // wkCardName 依赖 WK._cardIdx
   try{ if(typeof ME==='undefined'||!ME) ME={user:'probe',username:'probe',is_super:false}; }catch(e){}
   try{ WK = WK || {}; WK._cardIdx = WK._cardIdx || {}; if(!WK.cat)WK.cat='probe'; }catch(e){}
@@ -57,8 +58,24 @@ window.__probe = function(){
   // 旧路径等价模拟：按内容单行测宽写死像素（长列 460px 上限）
   [].slice.call(tbl.querySelectorAll('th')).forEach(function(t){t.style.width='460px';});
   out.push(measure('旧路径等价：像素列宽 460px'));
-  hkViewColSetup(tbl);                            // 新路径：百分比列宽 + 固定布局
+  var err='';
+  try{ hkViewColSetup(tbl); }catch(e){ err=String(e&&e.stack||e).slice(0,300); }
   out.push(measure('新路径 hkViewColSetup(百分比)'));
+  // 拖拽调整列宽：第1列右边界 +60px → 第1列变宽、第2列等量变窄，总宽不变
+  var handles=tbl.querySelectorAll('tr:first-child th .col-rs');
+  var before=[].slice.call(tbl.querySelectorAll('tr:first-child th')).map(function(t){return t.style.width;});
+  if(handles.length){
+    var h0=handles[0];
+    h0.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,clientX:300,clientY:10}));
+    document.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:360,clientY:10}));
+    document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,clientX:360,clientY:10}));
+  }
+  var after=[].slice.call(tbl.querySelectorAll('tr:first-child th')).map(function(t){return t.style.width;});
+  var pctSum=after.reduce(function(s,w){return s+(parseFloat(w)||0);},0);
+  out.push({stage:'拖拽后校验',handles:handles.length,before:before.join(','),after:after.join(','),
+            pctSum:Math.round(pctSum*100)/100,dragged:before[0]!==after[0]});
+  var drg=out[out.length-1];
+  out.push(measure('拖拽后：仍零溢出零滚动'));
   return out;
 };
 '''
@@ -120,9 +137,13 @@ async def main():
             res = json.loads(txt)
             for row in res:
                 print(json.dumps(row, ensure_ascii=False))
-            pre_chk, old, new = res[0], res[1], res[2]
+            pre_chk, old, new, drg, after_drg = res[0], res[1], res[2], res[3], res[4]
             ok = (pre_chk.get('noDataFld') and not old.get('tableFits')
-                  and new.get('noHScroll') and new.get('tableFits') and new.get('fullVisible'))
+                  and new.get('noHScroll') and new.get('tableFits') and new.get('fullVisible')
+                  and drg.get('handles', 0) >= 1 and drg.get('dragged')
+                  and abs(drg.get('pctSum', 0) - 100) < 0.5
+                  and after_drg.get('noHScroll') and after_drg.get('tableFits') and after_drg.get('fullVisible'))
+            print('拖拽校验:', json.dumps(drg, ensure_ascii=False))
             print('RESULT:', 'PASS 旧路径复现溢出 + 新路径零溢出零滚动完整展示' if ok else 'FAIL')
             shot = await send('Page.captureScreenshot', {'format': 'png'})
             out = os.path.join(OPS, '.shots', 'wkview_pipeline.png')
