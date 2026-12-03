@@ -16,13 +16,14 @@ OPS = os.path.dirname(os.path.abspath(__file__))
 JS = r'''
 (()=>{
   try{ WK = {rows:[{category:'综合工作事项',board:'B',item:'I',progress:'P',src_name:''}],
-             fold:{},foldSeg:{},srcFilter:[],week:'2026年第48周',asmSel:{},editRid:0,editStatus:''}; }catch(e){}
+             fold:{},srcFilter:[],week:'2026年第48周',asmSel:{},editRid:0,editStatus:'',
+             pickCat:'',pickSel:new Set()}   /* T-267i84：勾选态字段 */; }catch(e){}
   try{ if(typeof ME==='undefined'||!ME) ME={user:'probe',username:'probe',is_super:false}; }catch(e){}
   try{ if(typeof WK_CATS==='undefined'||!WK_CATS||!WK_CATS.length) WK_CATS=['综合工作事项','费用工作事项']; }catch(e){}
   function probe(ctx){
     var info={ctx:ctx,my:{status:'draft',level:2},children:[],week:'2026年第48周',week_archived:false};
     var h='';
-    try{ h=wkFillHtml(info); }catch(e){ return {err:String(e)}; }
+    try{ h=wkFillHtml(info); }catch(e){ return {err:String(e&&e.stack||e)}; }
     return {hasRows:/id="wkRows"/.test(h), hasExtras:/id="wkExtrasWrap"/.test(h),
             hasTbl:/<table class="wk-tbl"/.test(h),
             hasAsmSec:/id="wkAsmSec"/.test(h), hasFillSec:/id="wkFillSec"/.test(h),
@@ -41,8 +42,13 @@ async def main():
     html = urllib.request.urlopen(BASE + '/', timeout=15).read().decode('utf-8')
     styles = '\n'.join(re.findall(r'<style>([\s\S]*?)</style>', html))
     scripts = '\n'.join(re.findall(r'<script>([\s\S]*?)</script>', html))
+    # T-267i84：主脚本初始化会绑定 DOM 容器，缺失即抛错中断整个脚本（WK_MAX 等 var 赋值未执行）。
+    # 注入 getElementById 自动补齐器，保证主脚本完整跑通——否则探针测的是「半初始化」环境。
+    patch = ("<script>(function(){var o=document.getElementById.bind(document);"
+             "document.getElementById=function(id){var e=o(id);"
+             "if(!e){e=document.createElement('div');e.id=id;document.body.appendChild(e);}return e;};})();</script>")
     page = ('<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + styles +
-            '</style></head><body><div id="probeHost"></div><script>' + scripts + '</script>'
+            '</style></head><body><div id="probeHost"></div>' + patch + '<script>' + scripts + '</script>'
             '<script>' + JS + '</script></body></html>')
     tmp = os.path.join(OPS, '.shots', 'probe_fill.html')
     os.makedirs(os.path.dirname(tmp), exist_ok=True)
