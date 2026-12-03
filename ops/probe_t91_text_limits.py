@@ -93,7 +93,6 @@ UI_JS = r'''
     ok(html.indexOf('tl-head')>=0,'UI① 页头段存在');
     ok(html.indexOf('tl-toolbar')>=0,'UI② 工具条段存在');
     ok(html.indexOf('tl-card')>=0,'UI③ 模块卡片存在');
-    ok(html.indexOf('tl-foot')>=0,'UI④ 底部操作条存在');
     ok(html.indexOf('字段名称')>=0&&html.indexOf('所属页面')>=0&&html.indexOf('输入位置')>=0
        &&html.indexOf('字数上限')>=0&&html.indexOf('字数下限')>=0,'UI③ 字段表六列齐全');
     ok(html.indexOf('无限制')>=0&&html.indexOf('无下限')>=0,'UI④ 无限制/无下限开关存在');

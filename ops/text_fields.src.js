@@ -32,7 +32,7 @@ window.TEXT_FIELDS = [
   {key:'column_year',      name:'归属年份',      module:'板块编辑/新增', page:'事项工作台', loc:'编辑板块弹窗 · 归属年份',      max:4,    min:4, storage:1, hint:'固定 4 位年份'},
 
   /* ── 看板管理 ── */
-  {key:'board_name',       name:'看板名称',      module:'看板管理',      page:'事项工作台', loc:'新建/编辑看板弹窗 · 名称',      max:0,    min:1, storage:1, hint:''},
+  {key:'board_name',       name:'看板名称',      module:'看板管理',      page:'事项工作台', loc:'新建/编辑看板弹窗 · 名称',      max:100   ,    min:1, storage:1, hint:''},
   {key:'board_remark',     name:'看板备注',      module:'看板管理',      page:'事项工作台', loc:'新建看板弹窗 · 备注',            max:0,    min:0, storage:1, hint:'多行文本'},
   {key:'board_col_name',   name:'看板名称（表内）', module:'看板管理',    page:'事项工作台', loc:'看板表格 · 行内编辑',            max:100,  min:0, storage:1, hint:''},
 
@@ -49,8 +49,8 @@ window.TEXT_FIELDS = [
   /* ── 部门管理 ── */
   {key:'dept_slogan',      name:'部门口号',      module:'部门管理',      page:'人员管理',   loc:'部门编辑弹窗 · 口号',            max:200,  min:0, storage:1, hint:''},
   {key:'dept_intro',       name:'部门介绍',      module:'部门管理',      page:'人员管理',   loc:'部门编辑弹窗 · 介绍',            max:4000, min:0, storage:1, hint:'多行文本'},
-  {key:'dept_honor_name',  name:'荣誉名称',      module:'部门管理',      page:'人员管理',   loc:'部门荣誉列表 · 名称',            max:0,    min:0, storage:1, hint:''},
-  {key:'dept_honor_remark',name:'荣誉备注',      module:'部门管理',      page:'人员管理',   loc:'部门荣誉列表 · 备注',            max:0,    min:0, storage:1, hint:''},
+  {key:'dept_honor_name',  name:'荣誉名称',      module:'部门管理',      page:'人员管理',   loc:'部门荣誉列表 · 名称',            max:60    ,    min:0, storage:1, hint:''},
+  {key:'dept_honor_remark',name:'荣誉备注',      module:'部门管理',      page:'人员管理',   loc:'部门荣誉列表 · 备注',            max:200   ,    min:0, storage:1, hint:''},
 
   /* ── 人员管理 ── */
   {key:'staff_empno',      name:'工号',          module:'人员管理',      page:'人员管理',   loc:'人员信息表 · 行内编辑',          max:0,    min:0, storage:1, hint:''},
@@ -82,7 +82,7 @@ window.TEXT_FIELDS = [
   {key:'column_comment',   name:'板块评论',      module:'评论',          page:'事项工作台', loc:'板块详情 · 评论框',              max:2000, min:1, storage:1, hint:'后端原限 2000'},
 
   /* ── 导入导出模板 ── */
-  {key:'export_tpl_name',  name:'导入模板名',    module:'导入导出模板',  page:'导入导出',   loc:'导出模板弹窗 · 名称',            max:0,    min:1, storage:1, hint:''},
+  {key:'export_tpl_name',  name:'导入模板名',    module:'导入导出模板',  page:'导入导出',   loc:'导出模板弹窗 · 名称',            max:50    ,    min:1, storage:1, hint:''},
 
   /* ── 查询/筛选类（不落库，仅前端提示） ── */
   {key:'q_search',         name:'全局搜索',      module:'查询筛选',      page:'事项工作台', loc:'顶部工具栏 · 搜索框',            max:0, min:0, storage:0, hint:'查询用，不落库'},
