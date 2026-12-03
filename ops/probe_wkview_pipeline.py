@@ -1,14 +1,15 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""T-267i75 管线级实测：复现「查看内容」溢出并验证修复。
+"""T-267i77 组件级实测：WkTable（零溢出 + 可拖拽列宽）。
 
-做法：从服务端取真实首页（/，含全部 CSS+JS），抽出 <style>/<script> 组装成离线复现页，
-在页内用**真实函数** _hkItemsTable() 生成查看表 → ①先走旧路径 hkColSetup() 复现溢出
-→②再走新路径 hkViewColSetup() 验证：零横向滚动 + 表格不超面板 + 每格完整可见。
+从服务端取真实首页（/，含全部 CSS+JS）抽出 <style>/<script> 组装离线复现页，
+页内用**真实组件** WkTable（经真实 _hkItemsTable 渲染）测量：
+  ①表格恒等于面板宽（不溢出、无横向滚动条）②长文本格内换行完整可见
+  ③拖拽把手存在且可拖（相邻列联动、总和恒100%）④拖完仍零溢出
 """
 import asyncio, base64, json, os, re, shutil, subprocess, sys, time, urllib.request
 
-PORT = 9398
+PORT = 9399
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BASE = 'http://127.0.0.1:8100'
 OPS = os.path.dirname(os.path.abspath(__file__))
@@ -16,10 +17,9 @@ OPS = os.path.dirname(os.path.abspath(__file__))
 PROBE_JS = r'''
 window.__probe = function(){
   try{localStorage.clear();}catch(e){}
-  if(!window.ME)window.ME={_cardIdx:{},user:'probe',username:'probe'};   // wkCardName 依赖 WK._cardIdx
   try{ if(typeof ME==='undefined'||!ME) ME={user:'probe',username:'probe',is_super:false}; }catch(e){}
   try{ WK = WK || {}; WK._cardIdx = WK._cardIdx || {}; if(!WK.cat)WK.cat='probe'; }catch(e){}
-  var host=document.getElementById('probeHost');
+  var out=[];
   var items=[
     {category:'综合工作事项',board:'综合工作事项',item:'向总会专项汇报18-19周的工作以及后续安排统筹协调专项工作开展计划',
      progress:'「向总会专项汇报18-19周的工作」本周进展：开展核对与整理，结果已与相关同事确认，进展正常。下周计划：完成剩余核对项并输出汇总报告，同步与业务部门确认口径与时间安排，确保按期交付，风险可控，无需额外协调资源。',
@@ -28,59 +28,56 @@ window.__probe = function(){
      progress:'「2027年度费用预算编制启动」本周计划：下发预算编制模板与填报口径，明确各部门提交时限，完成历史数据口径校准。',
      src_card:'CARD-NOT-EXIST-2',src_name:'黄玉梅;柳琴琴'}
   ];
-  host.innerHTML='<div class="wk-view" id="pv">'+_hkItemsTable(items,{},[])+'</div>';
-  var pv=document.getElementById('pv'),tbl=pv.querySelector('table');
-  function measure(tag){
-    var pr=pv.getBoundingClientRect(),tr=tbl.getBoundingClientRect();
-    var pcs=getComputedStyle(pv),tcs=getComputedStyle(tbl);
+  function measure(host,tbl,tag){
+    var pr=host.getBoundingClientRect(),tr=tbl.getBoundingClientRect();
     var over=0,clip=[];
-    pv.querySelectorAll('td,th').forEach(function(c){
+    host.querySelectorAll('td,th').forEach(function(c){
       var r=c.getBoundingClientRect();
       var o=Math.round(r.right-(pr.right-12));
       if(o>over)over=o;
       if(r.left<pr.left-1)clip.push(c.textContent.slice(0,6)+'@left');
       if(c.scrollHeight>c.clientHeight+2&&getComputedStyle(c).overflow!=='visible')clip.push(c.textContent.slice(0,6)+'@clip');
     });
-    pv.querySelectorAll('.wk-chip .wk-lname').forEach(function(s){
+    host.querySelectorAll('.wk-chip .wk-lname').forEach(function(s){
       if(s.getBoundingClientRect().right>pr.right-13)clip.push('chip:'+s.textContent.slice(0,8));
     });
     return {stage:tag,tableW:Math.round(tr.width),panelInnerW:Math.round(pr.width-24),
-            pvPad:pcs.padding,pvBorder:pcs.borderWidth,pvClient:pv.clientWidth,
-            tblComputedW:tcs.width,tblLayout:tcs.tableLayout,tblBox:tcs.boxSizing,
-            hostW:Math.round(host.getBoundingClientRect().width),
-            noHScroll:pv.scrollWidth<=pv.clientWidth+1,
+            noHScroll:host.scrollWidth<=host.clientWidth+1,
             tableFits:tr.width<=pr.width-24+1,worstOver:over,clipped:clip,
             fullVisible:over<=0&&clip.length===0};
   }
-  var out=[];
-  out.push({stage:'前置检查：无 data-fld（免疫全局像素列宽）',noDataFld:!pv.querySelector('th[data-fld]'),
-            pctWidths:[].slice.call(tbl.querySelectorAll('th')).map(function(t){return t.style.width;}).join(',')});
-  // 旧路径等价模拟：按内容单行测宽写死像素（长列 460px 上限）
-  [].slice.call(tbl.querySelectorAll('th')).forEach(function(t){t.style.width='460px';});
-  out.push(measure('旧路径等价：像素列宽 460px'));
-  var err='';
-  try{ hkViewColSetup(tbl); }catch(e){ err=String(e&&e.stack||e).slice(0,300); }
-  out.push(measure('新路径 hkViewColSetup(百分比)'));
-  // 拖拽调整列宽：第1列右边界 +60px → 第1列变宽、第2列等量变窄，总宽不变
-  var handles=tbl.querySelectorAll('tr:first-child th .col-rs');
-  var before=[].slice.call(tbl.querySelectorAll('tr:first-child th')).map(function(t){return t.style.width;});
-  if(handles.length){
-    var h0=handles[0];
-    h0.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,clientX:300,clientY:10}));
+  var host=document.getElementById('probeHost');
+  host.innerHTML='<div class="wk-view" id="pv">'+_hkItemsTable(items,{},[])+'</div>';
+  var pv=document.getElementById('pv'),tbl=pv.querySelector('table');
+  out.push({stage:'前置检查',hasComponent:(typeof WkTable==='object'),
+            isWkt:/wkt-tbl/.test(tbl.className),noDataFld:!pv.querySelector('th[data-fld]'),
+            key:tbl.getAttribute('data-wkt-key')});
+  out.push(measure(pv,tbl,'组件渲染：零溢出零滚动完整展示'));
+  var ths=[].slice.call(tbl.querySelectorAll('tr:first-child th'));
+  var before=ths.map(function(t){return t.style.width;});
+  var h=tbl.querySelector('tr:first-child th .col-rs');
+  if(h){
+    h.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,clientX:300,clientY:10}));
     document.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:360,clientY:10}));
     document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,clientX:360,clientY:10}));
   }
-  var after=[].slice.call(tbl.querySelectorAll('tr:first-child th')).map(function(t){return t.style.width;});
-  var pctSum=after.reduce(function(s,w){return s+(parseFloat(w)||0);},0);
-  out.push({stage:'拖拽后校验',handles:handles.length,before:before.join(','),after:after.join(','),
-            pctSum:Math.round(pctSum*100)/100,dragged:before[0]!==after[0]});
-  var drg=out[out.length-1];
-  out.push(measure('拖拽后：仍零溢出零滚动'));
+  var after=ths.map(function(t){return t.style.width;});
+  var sum=after.reduce(function(s,w){return s+(parseFloat(w)||0);},0);
+  out.push({stage:'拖拽校验',handles:tbl.querySelectorAll('.col-rs').length,
+            before:before.join(','),after:after.join(','),
+            pctSum:Math.round(sum*100)/100,dragged:before[0]!==after[0]});
+  out.push(measure(pv,tbl,'拖拽后：仍零溢出零滚动'));
+  // 组件独立可用性：与周报无关的裸组件调用
+  var host2=document.getElementById('probeHost2');
+  host2.innerHTML='<div class="wk-view">'+WkTable.html({key:'probe-standalone',
+      cols:[{label:'甲',w:30},{label:'乙',w:70,render:function(r){return r.b;}}],
+      rows:[{a:1,b:'任意内容'},{a:2,b:'第二行'}],emptyText:'空'})+'</div>';
+  var pv2=host2.querySelector('.wk-view'),tbl2=pv2.querySelector('table');
+  out.push(measure(pv2,tbl2,'组件独立调用：零溢出'));
+  out.push({stage:'组件独立调用',hasKey:!!tbl2.getAttribute('data-wkt-key'),cols:tbl2.querySelectorAll('tr:first-child th').length});
   return out;
 };
 '''
-
-ITEMS_JS = PROBE_JS
 
 
 async def main():
@@ -88,16 +85,16 @@ async def main():
     styles = '\n'.join(re.findall(r'<style>([\s\S]*?)</style>', html))
     scripts = '\n'.join(re.findall(r'<script>([\s\S]*?)</script>', html))
     page = ('<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + styles +
-            '</style></head><body><div id="probeHost" style="width:1000px;padding:0 24px"></div>'
+            '</style></head><body><div id="probeHost" style="width:1000px;padding:0 24px"></div><div id="probeHost2" style="width:700px;padding:0 24px"></div>'
             '<script>' + scripts + '</script>'
             '<script>' + PROBE_JS + '</script></body></html>')
     tmp = os.path.join(OPS, '.shots', 'probe_page.html')
     os.makedirs(os.path.dirname(tmp), exist_ok=True)
     with open(tmp, 'w', encoding='utf-8') as f:
         f.write(page)
-    print('复现页已生成（CSS %d 字符 / JS %d 字符）' % (len(styles), len(scripts)))
+    print('复现页已生成（CSS %d / JS %d）' % (len(styles), len(scripts)))
 
-    profile = os.path.join(os.environ.get('TEMP', '.'), 'cdp_pipe%d' % PORT)
+    profile = os.path.join(os.environ.get('TEMP', '.'), 'cdp_comp%d' % PORT)
     shutil.rmtree(profile, ignore_errors=True)
     subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
                       '--remote-debugging-port=%d' % PORT, '--user-data-dir=' + profile,
@@ -137,16 +134,17 @@ async def main():
             res = json.loads(txt)
             for row in res:
                 print(json.dumps(row, ensure_ascii=False))
-            pre_chk, old, new, drg, after_drg = res[0], res[1], res[2], res[3], res[4]
-            ok = (pre_chk.get('noDataFld') and not old.get('tableFits')
-                  and new.get('noHScroll') and new.get('tableFits') and new.get('fullVisible')
-                  and drg.get('handles', 0) >= 1 and drg.get('dragged')
-                  and abs(drg.get('pctSum', 0) - 100) < 0.5
-                  and after_drg.get('noHScroll') and after_drg.get('tableFits') and after_drg.get('fullVisible'))
-            print('拖拽校验:', json.dumps(drg, ensure_ascii=False))
-            print('RESULT:', 'PASS 旧路径复现溢出 + 新路径零溢出零滚动完整展示' if ok else 'FAIL')
+            pre, m1, drag, m2, m3, m4 = res[0], res[1], res[2], res[3], res[4], res[5]
+            ok = (pre.get('hasComponent') and pre.get('isWkt') and pre.get('noDataFld')
+                  and m1.get('noHScroll') and m1.get('tableFits') and m1.get('fullVisible')
+                  and drag.get('handles', 0) >= 1 and drag.get('dragged')
+                  and abs(drag.get('pctSum', 0) - 100) < 0.5
+                  and m2.get('noHScroll') and m2.get('tableFits') and m2.get('fullVisible')
+                  and m3.get('noHScroll') and m3.get('tableFits') and m3.get('fullVisible')
+                  and m4.get('hasKey') and m4.get('cols')==2)
+            print('RESULT:', 'PASS 组件零溢出+可拖拽列宽（拖后仍不溢出）' if ok else 'FAIL')
             shot = await send('Page.captureScreenshot', {'format': 'png'})
-            out = os.path.join(OPS, '.shots', 'wkview_pipeline.png')
+            out = os.path.join(OPS, '.shots', 'wktable_component.png')
             with open(out, 'wb') as f:
                 f.write(base64.b64decode(shot['data']))
             print('shot:', out)
