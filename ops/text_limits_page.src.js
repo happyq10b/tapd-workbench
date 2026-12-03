@@ -187,16 +187,6 @@ function tlRender(){
   }
   h+='</div>';
 
-  /* ④ 底部操作条 */
-  h+='<div class="tl-foot">'
-    +'<div class="tl-foot-l">'+(TL.dirty
-        ? '<span class="tl-dot"></span>已修改 <b>'+changed+'</b> 项（未保存）'
-        : '暂无未保存改动')+'</div>'
-    +'<div class="tl-foot-r">'
-      +'<button class="btn-default" onclick="tlDiscard()"'+(TL.dirty?'':' disabled')+'>放弃改动</button>'
-      +'<button class="btn-primary" onclick="tlSave()"'+(TL.dirty?'':' disabled')+'>保存配置</button>'
-    +'</div>'
-    +'</div>';
 
   host.innerHTML=h;
   /* T-267i99：渲染后还原滚动位置；若刚才在输入框改值，把焦点放回同一输入框
