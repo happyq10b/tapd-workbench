@@ -108,6 +108,21 @@ async def main():
             out = os.path.join(OPS, '.shots', 'i92d_real.png')
             open(out, 'wb').write(base64.b64decode(sh['data']))
             print('shot:', out)
+            # 整条顶栏截图（看流程条与卡片右边缘的余量）
+            top = await send('Runtime.evaluate', {
+                'expression': "(function(){var t=document.querySelector('#pageWeekly .wk-top');if(!t)return null;"
+                              "var b=t.getBoundingClientRect();"
+                              "return JSON.stringify({x:Math.max(0,b.left-6),y:Math.max(0,b.top-8),"
+                              "w:Math.min(1910,b.width+12),h:b.height+16});})()", 'returnByValue': True})
+            tc = json.loads(top.get('result', {}).get('value') or '{}')
+            if tc:
+                sh2 = await send('Page.captureScreenshot', {'format': 'png', 'captureBeyondViewport': True,
+                                                            'clip': {'x': tc['x'], 'y': tc['y'],
+                                                                     'width': tc['w'], 'height': tc['h'],
+                                                                     'scale': 1}})
+                out2 = os.path.join(OPS, '.shots', 'i92e_top.png')
+                open(out2, 'wb').write(base64.b64decode(sh2['data']))
+                print('shot2:', out2)
         else:
             print('（流程条区域高度异常，跳过截图）', clip)
 
