@@ -114,6 +114,22 @@ async def main():
                               "var b=t.getBoundingClientRect();"
                               "return JSON.stringify({x:Math.max(0,b.left-6),y:Math.max(0,b.top-8),"
                               "w:Math.min(1910,b.width+12),h:b.height+16});})()", 'returnByValue': True})
+            # 编辑头（退出编辑 + 勾选按钮）
+            ed = await send('Runtime.evaluate', {
+                'expression': "(function(){var e=document.getElementById('wkFillSec');if(!e)return null;"
+                              "var h=e.querySelector('h4');if(!h)return null;"
+                              "var b=h.getBoundingClientRect();"
+                              "return JSON.stringify({x:Math.max(0,b.left-14),y:Math.max(0,b.top-12),"
+                              "w:Math.min(1400,b.width+560),h:b.height+24});})()", 'returnByValue': True})
+            ec = json.loads(ed.get('result', {}).get('value') or '{}')
+            if ec and ec.get('h', 0) > 10:
+                she = await send('Page.captureScreenshot', {'format': 'png', 'captureBeyondViewport': True,
+                                                            'clip': {'x': ec['x'], 'y': ec['y'],
+                                                                     'width': ec['w'], 'height': ec['h'],
+                                                                     'scale': 1}})
+                out3 = os.path.join(OPS, '.shots', 'i94_edit.png')
+                open(out3, 'wb').write(base64.b64decode(she['data']))
+                print('shot3:', out3)
             tc = json.loads(top.get('result', {}).get('value') or '{}')
             if tc:
                 sh2 = await send('Page.captureScreenshot', {'format': 'png', 'captureBeyondViewport': True,

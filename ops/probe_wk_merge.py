@@ -41,16 +41,12 @@ JS = r'''
     ok((h2.match(/wk-catbtn/g)||[]).length>=2, '② 每类别一个勾选按钮', (h2.match(/wk-catbtn/g)||[]).length);
   }catch(e){ok(false,'② 异常',String(e));}
 
-  // ③ 进入勾选态 → 出现复选框列，勾选按钮变【取消】【合并】
+  // ③ 进入勾选态（T-267i94：全局勾选态——所有类别同时可勾选）→ 出现复选框列
   try{
-    WK.pickCat='年度重点工作';
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[];
     var h3=wkRowsHtml();
-    ok(h3.indexOf('wk-pick-th')>=0, '③ 勾选态出现勾选列表头');
-    ok(h3.indexOf('>取消<')>=0 && h3.indexOf('>合并<')>=0, '③ 出现【取消】【合并】');
-    // 该类别标题段落内不再有【勾选】（其他类别仍有，属正常）
-    var seg3=h3.split('data-wkcat="')[0];
-    ok(seg3.indexOf('>勾选<')<0, '③ 该类别勾选按钮已消失', seg3.slice(-160));
-    ok((h3.match(/type="checkbox"/g)||[]).length===3, '③ 该类别 3 行均可勾选', (h3.match(/type="checkbox"/g)||[]).length);
+    ok((h3.match(/wk-pick-th/g)||[]).length>=1, '③ 勾选态出现勾选列表头', (h3.match(/wk-pick-th/g)||[]).length);
+    ok((h3.match(/type="checkbox"/g)||[]).length===3, '③ 3 行均可勾选', (h3.match(/type="checkbox"/g)||[]).length);
     // 空行不可勾选
     WK.rows.push({category:'年度重点工作',board:'',item:'',progress:'',src_card:'',src_name:'',_grp:'m'});
     var h3b=wkRowsHtml();
@@ -92,26 +88,23 @@ JS = r'''
       {category:'年度重点工作',board:'板块B',item:'事项B',progress:'进展B',src_card:'c2',src_name:'乙',_grp:'a1'},
       {category:'年度重点工作',board:'板块C',item:'事项C',progress:'进展C',src_card:'',src_name:'',_grp:'m'}
     ];
-    WK.pickCat='年度重点工作';
+    /* T-267i94：【取消】【删除】在编辑头，类别标题只保留【合并】 */
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[];
     var hk=wkRowsHtml();
-    ok(hk.indexOf('>取消<')>=0 && hk.indexOf('>合并<')>=0 && hk.indexOf('>删除<')>=0,
-       '④b 勾选态三键齐备（取消/合并/删除）');
-    // 未勾选时只有【勾选】
-    WK.pickCat='';WK.pickSel=new Set();
-    var hn=wkRowsHtml();
-    var segN=hn.split('data-wkcat="')[0];
-    ok(segN.indexOf('>勾选<')>=0 && segN.indexOf('>删除<')<0 && segN.indexOf('>合并<')<0,
-       '④b 未勾选态仅显示【勾选】', segN.slice(-160));
-    // 删除仅针对勾选项
-    WK.pickCat='年度重点工作';
-    WK.pickSel=new Set([WK.rows[0],WK.rows[2]]);
+    ok(hk.indexOf('>合并<')>=0, '④b 类别标题保留【合并】');
+    /* 取消/删除在编辑头（wkPickBarHtml），类别标题（wk-catbtns 区域）不应有 */
+    var mK=hk.match(/wk-catbtns[\s\S]*?<\/span>/);
+    var segK=mK?mK[0]:'';
+    ok(segK.indexOf('>取消<')<0 && segK.indexOf('>删除<')<0, '④b 类别标题不再有取消/删除', segK.slice(0,120));
+    // 删除仅针对勾选项（全局勾选态：跨类别也能删）
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[WK.rows[0],WK.rows[2]];
     wkDelPicked();
     ok(WK.rows.length===1 && WK.rows[0].item==='事项B', '④b 删除仅移除勾选项（未勾选的保留）',
        WK.rows.map(function(r){return r.item;}));
-    ok(WK.pickCat==='', '④b 删除后退出勾选态');
+    ok(WK.pickAll===0, '④b 删除后退出勾选态', WK.pickAll);
     // 无勾选时删除 → 提示不删
     WK.rows=[{category:'年度重点工作',board:'B',item:'I',progress:'P',src_card:'',src_name:'',_grp:'m'}];
-    WK.pickCat='年度重点工作';WK.pickSel=new Set();
+    WK.pickAll=0;WK.pickCat='';WK.pickSel=[];
     wkDelPicked();
     ok(WK.rows.length===1, '④b 未勾选时删除不删任何行', WK.rows.length);
   }catch(e){ok(false,'④b 异常',String(e&&e.stack||e));}

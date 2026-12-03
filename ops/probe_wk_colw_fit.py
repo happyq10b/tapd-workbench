@@ -30,7 +30,7 @@ JS = r'''
       {category:'年度重点工作',board:'业财融合组（第27周）',item:'推进业财融合数据治理与口径统一工作',progress:'已完成数据口径梳理，正在推进系统对接与历史数据补齐工作',src_card:'c1',src_name:'庄文婷',_grp:'p1'},
       {category:'年度重点工作',board:'数智化组（第28周）',item:'上线财务共享平台二期并完成全流程压测',progress:'需求评审通过，开发排期已确认',src_card:'c2',src_name:'吴春梅',_grp:'a1'}
     ];
-    WK.rows=rows;WK.srcFilter=[];WK.fold={};WK.pickCat='';WK.pickSel=new Set();
+    WK.rows=rows;WK.srcFilter=[];WK.fold={};WK.pickCat='';WK.pickSel=[];WK.pickAll=0;
     host.innerHTML=wkRowsHtml();
 
     function tblOf(){return host.querySelector('table[data-wkcat]');}
@@ -61,7 +61,7 @@ JS = r'''
     }catch(e){}
 
     // ① 非勾选态（拖拽记忆下本来就会溢出）
-    WK.pickCat='';WK.pickSel=new Set();
+    WK.pickCat='';WK.pickSel=[];WK.pickAll=0;
     host.innerHTML=wkRowsHtml();
     wkApplyColW();
     var m1=measure('非勾选态');
@@ -71,7 +71,7 @@ JS = r'''
     ok(prog1&&prog1.offset>60, '① 完成情况列有余量', prog1);
 
     // ② 勾选态（多一列 28px）
-    WK.pickCat='年度重点工作';
+    WK.pickAll=1;WK.pickCat='年度重点工作';
     host.innerHTML=wkRowsHtml();
     wkApplyColW();
     var m2=measure('勾选态');
@@ -85,7 +85,7 @@ JS = r'''
     ok(m2.fixedSum<=m2.avail, '② 固定列宽之和 ≤ 容器宽', {sum:m2.fixedSum,avail:m2.avail});
 
     // ③ 退出勾选态 → 恢复（非勾选态也不溢出）
-    WK.pickCat='';WK.pickSel=new Set();
+    WK.pickCat='';WK.pickSel=[];WK.pickAll=0;
     host.innerHTML=wkRowsHtml();
     wkApplyColW();
     var m3=measure('退出勾选态');
@@ -93,7 +93,7 @@ JS = r'''
 
     // ④ 无拖拽记忆（全新用户）→ 正常自适应，不溢出
     try{localStorage.removeItem('wkColWGlobal');localStorage.removeItem('wkColWManual');}catch(e){}
-    WK.pickCat='年度重点工作';
+    WK.pickAll=1;WK.pickCat='年度重点工作';
     host.innerHTML=wkRowsHtml();
     wkApplyColW();
     var m4=measure('无记忆+勾选态');
@@ -106,7 +106,7 @@ JS = r'''
     try{
       try{localStorage.setItem('wkColWGlobal', JSON.stringify({board:300,done:340,link:240,src:180,del:120}));
           localStorage.setItem('wkColWManual', JSON.stringify({board:1,done:1,link:1,src:1,del:1}));}catch(e){}
-      WK.pickCat='年度重点工作';
+      WK.pickAll=1;WK.pickCat='年度重点工作';
       host.innerHTML=wkRowsHtml();
       wkApplyColW();
       var t5=host.querySelector('table[data-wkcat]');

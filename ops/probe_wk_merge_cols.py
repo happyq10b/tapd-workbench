@@ -44,7 +44,7 @@ JS = r'''
     // ② 列名与列结构
     try{
       WK.rows=[{category:'年度重点工作',board:'年度重点工作板块',item:'测试事项',progress:'测试进展内容',src_card:'',src_name:'',_grp:'m'}];
-      WK.srcFilter=[];WK.fold={};WK.pickCat='';WK.pickSel=new Set();
+      WK.srcFilter=[];WK.fold={};WK.pickCat='';WK.pickSel=[];WK.pickAll=0;   /* T-267i94：复位全局勾选态 */
       var h=wkRowsHtml();
       host.innerHTML=h;                // 写回 DOM 才能量到真实渲染的列
       ok(h.indexOf('主要事项（板块）')>=0, '② 列名【主要事项（板块）】');
@@ -102,7 +102,7 @@ JS = r'''
         {category:'年度重点工作',board:'板块A',item:'事项A',progress:'进展A',src_card:'c1',src_name:'甲',_grp:'p1'},
         {category:'年度重点工作',board:'板块B',item:'事项B',progress:'进展B',src_card:'c2',src_name:'乙',_grp:'a1'}
       ];
-      WK.pickCat='年度重点工作';
+      WK.pickAll=1;WK.pickCat='';WK.pickSel=[];   /* T-267i94：全局勾选态 */
       var h6=wkRowsHtml();
       host.innerHTML=h6;              // 写回 DOM 才能量到真实渲染的列
       // 勾选态的表是【年度重点工作】那张（data-wkcat=类别名）
@@ -116,9 +116,9 @@ JS = r'''
         rowCat:WK.rows[0].category, n:ths6.length}});
       ok(ths6.length===6, '⑥ 勾选态 6 列（多勾选列）', {n:ths6.length,flds:[].slice.call(ths6).map(function(x){return x.getAttribute('data-fld')||'pick';})});
       // 合并 → 完成情况逐行换行拼接
-      WK.pickSel=new Set([WK.rows[0],WK.rows[1]]);
-      wkMergeRows();
-      var m=WK.rows[0];
+      WK.pickSel=[WK.rows[0],WK.rows[1]];   /* T-267i93：数组保序 */
+      wkMergeRows('年度重点工作');   /* T-267i94：合并按类别 */
+      var m=WK.rows.filter(function(r){return r._grp==='mg';})[0]||WK.rows[0];
       /* T-267i90：合并行 progress 存各行**完整正文**换行拼接、item 清空 */
       ok(m.item==='', '⑥ 合并后事项字段已清空（原标题含在正文里）', JSON.stringify(m.item));
       ok(m.progress==='1. 事项A。进展A\n2. 事项B。进展B', '⑥ 合并后完成情况按行存完整正文（带序号）', JSON.stringify(m.progress));
