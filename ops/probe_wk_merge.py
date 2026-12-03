@@ -34,11 +34,20 @@ JS = r'''
     ok(h.indexOf('wkToggleSeg')<0, '① 不再输出分段折叠调用');
   }catch(e){ok(false,'① 渲染异常',String(e&&e.stack||e));}
 
-  // ② 类别标题后有【勾选】按钮
+  // ② 类别标题的按钮区
+  //   T-267i94：勾选按钮已收束到编辑头（唯一入口），类别标题只留【合并】；
+  //   T-267i96：【合并】**默认不显示**，仅进入勾选态后出现，且样式与【勾选】一致。
   try{
-    var h2=wkRowsHtml();
-    ok(h2.indexOf('wkPickBtns')>=0 || h2.indexOf('wk-catbtns')>=0, '② 类别后有勾选按钮区', h2.slice(0,0));
-    ok((h2.match(/wk-catbtn/g)||[]).length>=2, '② 每类别一个勾选按钮', (h2.match(/wk-catbtn/g)||[]).length);
+    var h2=wkRowsHtml();                                  // 非勾选态
+    ok((h2.match(/wk-catbtns/g)||[]).length===0, '② 非勾选态类别标题无按钮区', (h2.match(/wk-catbtns/g)||[]).length);
+    ok(h2.indexOf('wkMergeRows')<0, '②b 非勾选态无【合并】按钮', h2.indexOf('wkMergeRows'));
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[];
+    var h2b=wkRowsHtml();                                 // 勾选态
+    ok((h2b.match(/wk-catbtns/g)||[]).length>=(window.WK_CATS||[]).length, '②c 勾选态每类别一个按钮区', (h2b.match(/wk-catbtns/g)||[]).length);
+    ok((h2b.match(/wkMergeRows/g)||[]).length>=(window.WK_CATS||[]).length, '②d 勾选态每类别一个【合并】按钮', (h2b.match(/wkMergeRows/g)||[]).length);
+    ok(h2b.indexOf('class="wk-btn" onclick="event.stopPropagation();wkMergeRows')>=0,
+       '②e 【合并】按钮样式与【勾选】一致（.wk-btn）', '');
+    WK.pickAll=0;WK.pickCat='';WK.pickSel=[];
   }catch(e){ok(false,'② 异常',String(e));}
 
   // ③ 进入勾选态（T-267i94：全局勾选态——所有类别同时可勾选）→ 出现复选框列

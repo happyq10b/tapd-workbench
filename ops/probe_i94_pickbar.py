@@ -41,13 +41,24 @@ JS = r'''
              {category:'费用工作事项',board:'B3',item:'I3',progress:'P3',src_card:'',src_name:'丙',_grp:'m'}];
     WK.fold={'费用工作事项':true};       // 预置：第二个类别折叠
     WK.pickAll=0;WK.pickCat='';WK.pickSel=[];
-    var h=wkRowsHtml();
-    var catBtns=(h.match(/class="wk-btn wk-catbtn/g)||[]).length;    // 类别标题按钮总数
-    var mergeBtns=(h.match(/class="wk-btn wk-catbtn p"/g)||[]).length;// 其中【合并】
     var nCat=(window.WK_CATS||[]).length;
-    ok(mergeBtns===nCat,'③ 每类别各一个【合并】按钮（%d 类别 → %d 个）',{cats:nCat,btns:mergeBtns});
-    ok(catBtns===nCat,'③ 类别标题只有合并按钮（无勾选/取消/删除）',{cats:nCat,btns:catBtns});
-    ok(h.indexOf('>勾选<')<0 || h.indexOf('wk-catbtn')===h.lastIndexOf('wk-catbtn'),
+    /* T-267i96：【合并】默认不显示，仅勾选态出现 → 非勾选态类别标题无按钮 */
+    var h0=wkRowsHtml();
+    ok((h0.match(/wk-catbtns/g)||[]).length===0,'③ 非勾选态类别标题无按钮区（T-267i96）',
+       (h0.match(/wk-catbtns/g)||[]).length);
+    /* 进入勾选态 → 每类别一个【合并】（样式与【勾选】一致） */
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[];
+    var h=wkRowsHtml();
+    var catBtns=(h.match(/class="wk-btn wk-catbtn/g)||[]).length;    // 旧类名（应已废弃）
+    var mergeBtns=(h.match(/class="wk-btn" onclick="event.stopPropagation\(\);wkMergeRows/g)||[]).length;
+    ok(mergeBtns===nCat,'③ 勾选态每类别各一个【合并】按钮',{cats:nCat,btns:mergeBtns});
+    ok(catBtns===0,'③ 类别标题按钮统一用 .wk-btn（无旧 .wk-catbtn 样式）',{cats:nCat,btns:catBtns});
+    /* 取消/删除在编辑头，类别标题区域不应有（只取第一个类别标题段） */
+    var mSeg=h.match(/wk-catbtns[\s\S]*?<\/span>/);
+    var seg=mSeg?mSeg[0]:'';
+    ok(seg.indexOf('>取消<')<0 && seg.indexOf('>删除<')<0 && seg.indexOf('>勾选<')<0,
+       '③ 类别标题只有合并按钮（无勾选/取消/删除）', seg.slice(0,160));
+    ok(h.indexOf('>勾选<')<0,
        '③ 类别标题内无【勾选】按钮');
 
     // ③ 进入勾选态 → 所有类别展开 + 全部可勾选
