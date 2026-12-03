@@ -86,6 +86,37 @@ JS = r'''
     var badges=(h2.match(/wk-src-list[\s\S]*?<\/span><\/span>/)||[''])[0];
     ok((badges.match(/wk-badge/g)||[]).length===2,'⑥b 两个来源名都在竖排容器内',
        (badges.match(/wk-badge/g)||[]).length);
+
+    /* ⑦ T-267i104：合并必须**保留全部事项 ID**（作为「已合并标识」）——
+       后续【追加拉取】据此去重，避免已合并事项被重复拉取。
+       覆盖：单个 ID 合并 / 多个 ID 累积 / 重复 ID 去重。 */
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[];
+    WK.rows=[
+      {category:'年度重点工作',board:'B1',item:'',progress:'进展甲',src_card:'CA1',src_name:'甲',_grp:'m'},
+      {category:'年度重点工作',board:'B2',item:'',progress:'进展乙',src_card:'CA2',src_name:'乙',_grp:'m'}
+    ];
+    WK.pickSel=[WK.rows[0],WK.rows[1]];
+    wkMergeRows('年度重点工作');
+    var _m1=WK.rows.filter(function(r){return r._grp==='mg';})[0];
+    ok(_m1 && _m1.src_card==='CA1;CA2','⑦ 合并保留全部ID（单ID+单ID → CA1;CA2）',_m1?_m1.src_card:null);
+    ok(_m1 && _m1._grp==='mg','⑦b 合并行带已合并标识 _grp=mg（落库为 src_grp）',_m1?_m1._grp:null);
+
+    WK.pickAll=1;WK.pickCat='';WK.rows.push(
+      {category:'年度重点工作',board:'B3',item:'',progress:'进展丙',src_card:'CA3',src_name:'丙',_grp:'m'});
+    WK.pickSel=[WK.rows[0],WK.rows[1]];   /* 勾选：先合并行(CA1;CA2)、后新行(CA3) */
+    wkMergeRows('年度重点工作');
+    var _m2=WK.rows.filter(function(r){return r._grp==='mg';})[0];
+    ok(_m2 && _m2.src_card==='CA1;CA2;CA3','⑦c 再合并新行 → ID 累积不丢（CA1;CA2;CA3）',_m2?_m2.src_card:null);
+
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[];
+    WK.rows=[
+      {category:'年度重点工作',board:'B1',item:'',progress:'甲',src_card:'CB1',src_name:'甲',_grp:'m'},
+      {category:'年度重点工作',board:'B2',item:'',progress:'乙',src_card:'CB1',src_name:'乙',_grp:'m'}
+    ];
+    WK.pickSel=[WK.rows[0],WK.rows[1]];
+    wkMergeRows('年度重点工作');
+    var _m3=WK.rows.filter(function(r){return r._grp==='mg';})[0];
+    ok(_m3 && _m3.src_card==='CB1','⑦d 重复ID去重（两行同卡 → CB1）',_m3?_m3.src_card:null);
   }catch(e){ok(false,'异常',String(e&&e.stack||e));}
   return out;
 })()
