@@ -65,6 +65,20 @@ window.__probe = function(){
                 openRight:Math.round(orr.right),actsLeft:Math.round(ar.left),
                 noOverlap:orr.right<=ar.left+1,
                 hitMark:Math.abs(orr.width-375)<=3});
+      /* 按钮变多 → 备注列应自动压缩（默认375，最多压到下限220），行不溢出 */
+      var acts=ch[7];
+      for(var i=0;i<4;i++)acts.insertAdjacentHTML('afterbegin','<button class="wx-ghost" style="flex:none">附加'+i+'</button>');
+      document.body.style.width='1000px';       // 制造空间压力：容器变窄 + 按钮增多
+      row=hb.querySelector('.wk-child.wk-hrow');ch=row.children;remark=ch[5];acts=ch[7];
+      rm=remark.querySelector('.wk-remark-inline')||remark;
+      var rr2=remark.getBoundingClientRect(),ar2=acts.getBoundingClientRect(),rowr2=row.getBoundingClientRect();
+      var orr2=rm.getBoundingClientRect();
+      out.push({stage:'按钮增多后',remarkW:Math.round(rr2.width),
+                openW:Math.round(orr2.width),
+                shrunk:rr2.width<375-1, notBelowFloor:rr2.width>=219,
+                openFollows:Math.abs(orr2.width-rr2.width)<=2,
+                noOverlap:orr2.right<=ar2.left+1,
+                rowNotOverflow:rowr2.right<=ar2.right+30});
     }
   }catch(e){ out.push({stage:'历史行限宽',err:String(e)}); }
   return out;
@@ -128,10 +142,14 @@ async def main():
             ed = res[0]
             hist = res[1] if len(res) > 1 else {}
             opened = res[2] if len(res) > 2 else {}
+            squeezed = res[3] if len(res) > 3 else {}
             ok = (ed.get('scrollbarRows') == 0 and ed.get('minH', 0) >= 48
                   and hist.get('remarkW', 999) <= 376 and hist.get('remarkBeforeActs')
                   and hist.get('actsAtRight')
-                  and opened.get('hitMark') and opened.get('noOverlap'))
+                  and opened.get('hitMark') and opened.get('noOverlap')
+                  and squeezed.get('shrunk') and squeezed.get('notBelowFloor')
+                  and squeezed.get('openFollows') and squeezed.get('noOverlap')
+                  and squeezed.get('rowNotOverflow'))
             print('RESULT:', 'PASS 编辑行无滚动条 + 备注列限宽且按钮右对齐' if ok else 'FAIL')
             shot = await send('Page.captureScreenshot', {'format': 'png'})
             out = os.path.join(OPS, '.shots', 'layout79.png')
