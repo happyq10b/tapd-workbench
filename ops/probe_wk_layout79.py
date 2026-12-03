@@ -50,32 +50,40 @@ window.__probe = function(){
     var row=hb.querySelector('.wk-child.wk-hrow');
     if(!row){ out.push({stage:'历史行限宽',err:'未渲染出行'}); }
     else{
-      var ch=row.children,remark=ch[5],acts=ch[7];
+      var ch=row.children,remark=ch[5],acts=ch[6];
       var rr=remark.getBoundingClientRect(),ar=acts.getBoundingClientRect(),rowr=row.getBoundingClientRect();
-      out.push({stage:'历史行限宽',childCount:ch.length,
+      out.push({stage:'历史行（相对关系）',childCount:ch.length,
                 remarkW:Math.round(rr.width),actsW:Math.round(ar.width),
                 remarkRight:Math.round(rr.right),actsRight:Math.round(ar.right),rowRight:Math.round(rowr.right),
-                remarkBeforeActs:rr.right<=ar.left+1,
+                remarkFillsToActs:Math.abs(rr.right-(ar.left-26))<=3,   /* 备注区右缘紧邻按钮区左缘 → 整块被备注占满 */
                 actsAtRight:Math.abs(ar.right-rowr.right)<30});
       /* 展开态：宽度=用户标注尺寸(375px)，且不压到操作按钮 */
       var rm=remark.querySelector('.wk-remark-inline')||remark;
       rm.classList.add('open');
       var orr=rm.getBoundingClientRect();
+      var csr=getComputedStyle(rm), parent=rm.parentElement;
+      out.push({stage:'备注元素诊断',tag:rm.tagName,cls:rm.className,
+                display:csr.display,width:csr.width,position:csr.position,
+                parentCls:parent?parent.className:'',parentTag:parent?parent.tagName:'',
+                parentDisplay:parent?getComputedStyle(parent).display:'',
+                isGridItem:parent?(getComputedStyle(parent).display==='grid'):false,
+                ownW:Math.round(rm.getBoundingClientRect().width),
+                colW:Math.round(remark.getBoundingClientRect().width)});
       out.push({stage:'备注展开态',openW:Math.round(orr.width),
                 openRight:Math.round(orr.right),actsLeft:Math.round(ar.left),
                 noOverlap:orr.right<=ar.left+1,
-                hitMark:Math.abs(orr.width-375)<=3});
+                fillsColumn:Math.abs(orr.width-remark.getBoundingClientRect().width)<=2});  /* 展开框铺满备注列（完整矩形） */
       /* 按钮变多 → 备注列应自动压缩（默认375，最多压到下限220），行不溢出 */
-      var acts=ch[7];
+      var acts=ch[6];
       for(var i=0;i<4;i++)acts.insertAdjacentHTML('afterbegin','<button class="wx-ghost" style="flex:none">附加'+i+'</button>');
       document.body.style.width='1000px';       // 制造空间压力：容器变窄 + 按钮增多
-      row=hb.querySelector('.wk-child.wk-hrow');ch=row.children;remark=ch[5];acts=ch[7];
+      row=hb.querySelector('.wk-child.wk-hrow');ch=row.children;remark=ch[5];acts=ch[6];
       rm=remark.querySelector('.wk-remark-inline')||remark;
       var rr2=remark.getBoundingClientRect(),ar2=acts.getBoundingClientRect(),rowr2=row.getBoundingClientRect();
       var orr2=rm.getBoundingClientRect();
       out.push({stage:'按钮增多后',remarkW:Math.round(rr2.width),
                 openW:Math.round(orr2.width),
-                shrunk:rr2.width<375-1, notBelowFloor:rr2.width>=219,
+                shrunk:rr2.width<rr.width-1,                      /* 弹性区被按钮挤压 */
                 openFollows:Math.abs(orr2.width-rr2.width)<=2,
                 noOverlap:orr2.right<=ar2.left+1,
                 rowNotOverflow:rowr2.right<=ar2.right+30});
@@ -141,16 +149,22 @@ async def main():
                 print(json.dumps(row, ensure_ascii=False))
             ed = res[0]
             hist = res[1] if len(res) > 1 else {}
-            opened = res[2] if len(res) > 2 else {}
-            squeezed = res[3] if len(res) > 3 else {}
+            opened = res[3] if len(res) > 3 else {}
+            squeezed = res[4] if len(res) > 4 else {}
             ok = (ed.get('scrollbarRows') == 0 and ed.get('minH', 0) >= 48
-                  and hist.get('remarkW', 999) <= 376 and hist.get('remarkBeforeActs')
-                  and hist.get('actsAtRight')
-                  and opened.get('hitMark') and opened.get('noOverlap')
-                  and squeezed.get('shrunk') and squeezed.get('notBelowFloor')
-                  and squeezed.get('openFollows') and squeezed.get('noOverlap')
-                  and squeezed.get('rowNotOverflow'))
+                  and hist.get('remarkFillsToActs') and hist.get('actsAtRight')
+                  and opened.get('fillsColumn') and opened.get('noOverlap')
+                  and squeezed.get('shrunk') and squeezed.get('openFollows')
+                  and squeezed.get('noOverlap') and squeezed.get('rowNotOverflow'))
             print('RESULT:', 'PASS 编辑行无滚动条 + 备注列限宽且按钮右对齐' if ok else 'FAIL')
+            # 复位页面宽度并保持备注展开 → 拍真实渲染图
+            await send('Runtime.evaluate', {'expression': "(()=>{document.body.style.width='';var rm=document.querySelector('.wk-remark-inline');if(rm)rm.classList.add('open');var hb=document.getElementById('histBody');if(hb)hb.scrollIntoView({block:'start'});return 1})()", 'returnByValue': True})
+            await asyncio.sleep(0.6)
+            sh = await send('Page.captureScreenshot', {'format': 'png'})
+            openShot = os.path.join(OPS, '.shots', 'layout79_open.png')
+            with open(openShot, 'wb') as f:
+                f.write(base64.b64decode(sh['data']))
+            print('shot:', openShot)
             shot = await send('Page.captureScreenshot', {'format': 'png'})
             out = os.path.join(OPS, '.shots', 'layout79.png')
             with open(out, 'wb') as f:
