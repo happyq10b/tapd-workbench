@@ -1,0 +1,993 @@
+{
+ "fields": [
+  {
+   "id": "searchInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "搜索事项 / 板块…",
+   "label": "搜索事项（名称/描述）与板块名；未选看板时在全部可见看板范围内搜索。输入后点击「搜索」或按回车",
+   "module": "事项工作台",
+   "line": 2340,
+   "loc": "顶部工具栏-全局搜索"
+  },
+  {
+   "id": "colStatusInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "事项工作台",
+   "line": 2350,
+   "loc": "顶部筛选栏"
+  },
+  {
+   "id": "attrFilterInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "事项工作台",
+   "line": 2366,
+   "loc": "顶部筛选栏"
+  },
+  {
+   "id": "catFilterInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "事项工作台",
+   "line": 2380,
+   "loc": "顶部筛选栏"
+  },
+  {
+   "id": "personFilterInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "打开组织架构树：筛选板块负责人，勾选「无负责人」（#205x 板块维度）",
+   "module": "事项工作台",
+   "line": 2394,
+   "loc": "顶部筛选栏"
+  },
+  {
+   "id": "ccFilterInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "打开组织架构树：筛选**板块参与人**（#205x 板块维度）",
+   "module": "事项工作台",
+   "line": 2410,
+   "loc": "顶部筛选栏"
+  },
+  {
+   "id": "yearFilterInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "事项工作台",
+   "line": 2428,
+   "loc": "顶部筛选栏"
+  },
+  {
+   "id": "weekFilterInput",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "事项工作台",
+   "line": 2446,
+   "loc": "顶部筛选栏"
+  },
+  {
+   "id": "de_slogan",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "200",
+   "placeholder": "例如：精益核算，专业致远",
+   "label": "例如：精益核算，专业致远",
+   "module": "部门管理",
+   "line": 2503,
+   "loc": "—"
+  },
+  {
+   "id": "de_honor_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "名称",
+   "label": "名称",
+   "module": "部门管理",
+   "line": 2518,
+   "loc": "—"
+  },
+  {
+   "id": "de_honor_remark",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "备注（选填）",
+   "label": "备注（选填）",
+   "module": "部门管理",
+   "line": 2519,
+   "loc": "—"
+  },
+  {
+   "id": "e_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "事项编辑/新增",
+   "line": 2560,
+   "loc": "—"
+  },
+  {
+   "id": "e_week",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "周数维度（自然周：周一~周日）；默认按开始日期计算，可下拉多选或直接输入多个（、分隔）",
+   "module": "事项工作台",
+   "line": 2580,
+   "loc": "编辑事项弹窗"
+  },
+  {
+   "id": "e_subtask_new",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "添加待办任务，回车确认…",
+   "label": "添加待办任务，回车确认…",
+   "module": "事项工作台",
+   "line": 2600,
+   "loc": "编辑事项弹窗-子任务"
+  },
+  {
+   "id": "n_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "请输入工作标题",
+   "label": "请输入工作标题",
+   "module": "事项编辑/新增",
+   "line": 2633,
+   "loc": "—"
+  },
+  {
+   "id": "n_week",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "周数维度（自然周：周一~周日）；默认按开始日期计算，可下拉多选或直接输入多个（、分隔）",
+   "module": "事项工作台",
+   "line": 2647,
+   "loc": "新增事项弹窗"
+  },
+  {
+   "id": "n_col",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "事项工作台",
+   "line": 2653,
+   "loc": "新增事项弹窗"
+  },
+  {
+   "id": "c_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "例如：成本组（第34周）",
+   "label": "例如：成本组（第34周）",
+   "module": "板块编辑/新增",
+   "line": 2689,
+   "loc": "—"
+  },
+  {
+   "id": "c_year",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "4",
+   "placeholder": "例如：2026",
+   "label": "归属年份（4 位数字，必填；默认取板块创建年份）",
+   "module": "看板管理",
+   "line": 2691,
+   "loc": "编辑板块弹窗"
+  },
+  {
+   "id": "cd_new_comment",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "写评论…（输入 @ 可提及成员）",
+   "label": "写评论…（输入 @ 可提及成员）",
+   "module": "评论",
+   "line": 2756,
+   "loc": "—"
+  },
+  {
+   "id": "cp_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "板块编辑/新增",
+   "line": 2782,
+   "loc": "—"
+  },
+  {
+   "id": "cp_week",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "例如：2026年第41周",
+   "label": "默认按创建日期所处的自然周（周一~周日）计算，可手动调整",
+   "module": "事项工作台",
+   "line": 2783,
+   "loc": "新增子事项弹窗"
+  },
+  {
+   "id": "cp_col_year",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "4",
+   "placeholder": "留空 = 沿用原板块",
+   "label": "留空 = 沿用原板块",
+   "module": "看板管理",
+   "line": 2813,
+   "loc": "复制板块弹窗"
+  },
+  {
+   "id": "syn_board_search",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "🔍 搜索板块 / 看板",
+   "label": "🔍 搜索板块 / 看板",
+   "module": "同步/导入",
+   "line": 2885,
+   "loc": "—"
+  },
+  {
+   "id": "syn_member_search",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "🔍 搜索姓名 / 账号",
+   "label": "🔍 搜索姓名 / 账号",
+   "module": "同步/导入",
+   "line": 2900,
+   "loc": "—"
+  },
+  {
+   "id": "col_seal_search",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "🔍 搜索板块",
+   "label": "🔍 搜索板块",
+   "module": "同步/导入",
+   "line": 2927,
+   "loc": "—"
+  },
+  {
+   "id": "b_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "例如：2026 预算执行看板",
+   "label": "例如：2026 预算执行看板",
+   "module": "看板管理",
+   "line": 2946,
+   "loc": "新建/编辑看板弹窗"
+  },
+  {
+   "id": "exp_tpl_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "把当前勾选保存为模板…",
+   "label": "把当前勾选保存为模板…",
+   "module": "导入导出模板",
+   "line": 2988,
+   "loc": "—"
+  },
+  {
+   "id": "d_new_comment",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "写评论…（输入 @ 可提及成员）",
+   "label": "写评论…（输入 @ 可提及成员）",
+   "module": "评论",
+   "line": 3068,
+   "loc": "—"
+  },
+  {
+   "id": "pf_native_province",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "20",
+   "placeholder": "如：浙江",
+   "label": "如：浙江",
+   "module": "人员管理",
+   "line": 3122,
+   "loc": "—"
+  },
+  {
+   "id": "pf_native_city",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "20",
+   "placeholder": "如：杭州",
+   "label": "如：杭州",
+   "module": "人员管理",
+   "line": 3123,
+   "loc": "—"
+  },
+  {
+   "id": "pf_political",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "20",
+   "placeholder": "选择或输入",
+   "label": "选择或输入",
+   "module": "人员管理",
+   "line": 3125,
+   "loc": "—"
+  },
+  {
+   "id": "profileStatus",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "120",
+   "placeholder": "例如：本周聚焦成本复盘",
+   "label": "例如：本周聚焦成本复盘",
+   "module": "人员管理",
+   "line": 3153,
+   "loc": "—"
+  },
+  {
+   "id": "pf_version",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "20",
+   "placeholder": "v2026.11.18",
+   "label": "v2026.11.18",
+   "module": "人员管理",
+   "line": 3161,
+   "loc": "—"
+  },
+  {
+   "id": "staffSearch",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "搜索姓名 / 账号 / 工号",
+   "label": "搜索姓名 / 账号 / 工号",
+   "module": "人员管理",
+   "line": 3209,
+   "loc": "—"
+  },
+  {
+   "id": "staffMediaSearch",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "搜索姓名 / 账号 / 工号",
+   "label": "搜索姓名 / 账号 / 工号",
+   "module": "人员管理",
+   "line": 3218,
+   "loc": "人员信息-媒体库"
+  },
+  {
+   "id": "t_new_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "成员姓名",
+   "label": "成员姓名",
+   "module": "账号管理",
+   "line": 3353,
+   "loc": "—"
+  },
+  {
+   "id": "t_new_account",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "留空则不开通",
+   "label": "留空则不开通",
+   "module": "账号管理",
+   "line": 3354,
+   "loc": "—"
+  },
+  {
+   "id": "g_new_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "如：核算部 / 收入组 / 成本优化专项组",
+   "label": "如：核算部 / 收入组 / 成本优化专项组",
+   "module": "架构管理",
+   "line": 3390,
+   "loc": "—"
+  },
+  {
+   "id": "g_boards_search",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "搜索板块（名称/ID）",
+   "label": "搜索板块（名称/ID）",
+   "module": "架构管理",
+   "line": 3400,
+   "loc": "—"
+  },
+  {
+   "id": "audit_username",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "模糊匹配",
+   "label": "模糊匹配",
+   "module": "操作日志",
+   "line": 3766,
+   "loc": "—"
+  },
+  {
+   "id": "audit_ip",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "模糊匹配",
+   "label": "模糊匹配",
+   "module": "操作日志",
+   "line": 3767,
+   "loc": "—"
+  },
+  {
+   "id": "au_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "登录账号",
+   "label": "登录账号",
+   "module": "架构管理",
+   "line": 3791,
+   "loc": "新增架构账号弹窗"
+  },
+  {
+   "id": "au_pwd",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "设置密码",
+   "label": "设置密码",
+   "module": "架构管理",
+   "line": 3792,
+   "loc": "新增架构账号弹窗"
+  },
+  {
+   "id": "au_boards",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "* 或 1162069797001000245,1162069797001000242",
+   "label": "* 或 1162069797001000245,1162069797001000242",
+   "module": "架构管理",
+   "line": 3796,
+   "loc": "新增架构账号弹窗"
+  },
+  {
+   "id": "dp_title",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "100",
+   "placeholder": "文章标题",
+   "label": "文章标题",
+   "module": "文章/公告",
+   "line": 6790,
+   "loc": "—"
+  },
+  {
+   "id": "nt_title",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "公告标题",
+   "label": "公告标题",
+   "module": "文章/公告",
+   "line": 7048,
+   "loc": "—"
+  },
+  {
+   "id": "tp_search",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "搜索人员姓名…",
+   "label": "搜索人员姓名…",
+   "module": "排序/设定",
+   "line": 11252,
+   "loc": "—"
+  },
+  {
+   "id": "tm_empno_${m.id}",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "ID（工号），全局唯一，仅超级管理员可修改",
+   "module": "人员管理",
+   "line": 13065,
+   "loc": "人员信息-表格内编辑"
+  },
+  {
+   "id": "tm_edit_name_${m.id}",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "人员管理",
+   "line": 13069,
+   "loc": "人员信息-表格内编辑"
+  },
+  {
+   "id": "tm_account_${m.id}",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "登录账号名",
+   "label": "登录账号名",
+   "module": "人员管理",
+   "line": 13080,
+   "loc": "人员信息-表格内编辑"
+  },
+  {
+   "id": "tm_filter_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "姓名搜索",
+   "label": "姓名搜索",
+   "module": "人员管理",
+   "line": 13238,
+   "loc": "人员信息-表格内编辑"
+  },
+  {
+   "id": "tm_filter_dept",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "",
+   "label": "",
+   "module": "人员管理",
+   "line": 13239,
+   "loc": "人员信息-筛选栏"
+  },
+  {
+   "id": "g_appt_inp_${esc(r.role_key)}",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "${cands.length?'输入姓名（可模糊联想）':'无可任命的部门成员'}",
+   "label": "${cands.length?'输入姓名（可模糊联想）':'无可任命的部门成员'}",
+   "module": "架构管理",
+   "line": 14213,
+   "loc": "架构节点-任命成员输入"
+  },
+  {
+   "id": "bc_board_name",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "100",
+   "placeholder": "",
+   "label": "看板名称（目录树、看板卡片、事项导出中显示的名字）",
+   "module": "看板管理",
+   "line": 16310,
+   "loc": "—"
+  },
+  {
+   "id": "wkc_'+acc+'",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "驳回意见（驳回必填）",
+   "label": "驳回意见（驳回必填）",
+   "module": "周报撰写",
+   "line": 18108,
+   "loc": "下级状态-驳回意见输入"
+  },
+  {
+   "id": "hkc_'+rid+'",
+   "kind": "input",
+   "type": "text",
+   "maxlength": "",
+   "placeholder": "打回意见（打回必填）",
+   "label": "打回意见（打回必填）",
+   "module": "周报历史",
+   "line": 18552,
+   "loc": "审核行-打回意见输入"
+  },
+  {
+   "id": "de_intro",
+   "kind": "textarea",
+   "maxlength": "4000",
+   "placeholder": "介绍本部门的职责范围、日常工作内容与协作方式…",
+   "label": "介绍本部门的职责范围、日常工作内容与协作方式…",
+   "module": "部门管理",
+   "line": 2506,
+   "loc": "—"
+  },
+  {
+   "id": "e_desc",
+   "kind": "textarea",
+   "maxlength": "",
+   "placeholder": "请输入工作内容简述…",
+   "label": "请输入工作内容简述…",
+   "module": "事项编辑/新增",
+   "line": 2585,
+   "loc": "—"
+  },
+  {
+   "id": "n_desc",
+   "kind": "textarea",
+   "maxlength": "",
+   "placeholder": "请输入工作内容简述…",
+   "label": "请输入工作内容简述…",
+   "module": "事项编辑/新增",
+   "line": 2658,
+   "loc": "—"
+  },
+  {
+   "id": "c_desc",
+   "kind": "textarea",
+   "maxlength": "",
+   "placeholder": "板块说明（选填），鼠标悬停板块标题即可查看",
+   "label": "板块说明（选填），鼠标悬停板块标题即可查看",
+   "module": "板块编辑/新增",
+   "line": 2712,
+   "loc": "—"
+  },
+  {
+   "id": "dp_content",
+   "kind": "textarea",
+   "maxlength": "4000",
+   "placeholder": "正文内容…",
+   "label": "正文内容…",
+   "module": "文章/公告",
+   "line": 6791,
+   "loc": "—"
+  },
+  {
+   "id": "nt_content",
+   "kind": "textarea",
+   "maxlength": "",
+   "placeholder": "公告内容…",
+   "label": "公告内容…",
+   "module": "文章/公告",
+   "line": 7050,
+   "loc": "—"
+  },
+  {
+   "id": "bc_remark",
+   "kind": "textarea",
+   "maxlength": "",
+   "placeholder": "如：年度预算看板",
+   "label": "如：年度预算看板",
+   "module": "看板管理",
+   "line": 16329,
+   "loc": "新建看板弹窗"
+  },
+  {
+   "id": "wkExtras",
+   "kind": "textarea",
+   "maxlength": "",
+   "placeholder": "可填写补充说明 / 风险协调等（随周报上推，展示在上级的周报集成卡）",
+   "label": "可填写补充说明 / 风险协调等（随周报上推，展示在上级的周报集成卡）",
+   "module": "周报撰写",
+   "line": 17159,
+   "loc": "—"
+  },
+  {
+   "id": "wkExtras",
+   "kind": "textarea",
+   "maxlength": "",
+   "placeholder": "可填写补充说明 / 风险协调等（随周报上推，展示在上级的周报集成卡）",
+   "label": "可填写补充说明 / 风险协调等（随周报上推，展示在上级的周报集成卡）",
+   "module": "周报撰写",
+   "line": 17159,
+   "loc": "—"
+  }
+ ],
+ "back_limits": [
+  {
+   "limit": 200,
+   "line": 1684,
+   "ctx": "(username or '', ip or '', action, (target or '')[:200], (detail or '"
+  },
+  {
+   "limit": 1000,
+   "line": 1684,
+   "ctx": ""
+  },
+  {
+   "limit": 10,
+   "line": 1722,
+   "ctx": ""
+  },
+  {
+   "limit": 10,
+   "line": 1725,
+   "ctx": "r = (ref or '')[:10] or _date.today"
+  },
+  {
+   "limit": 19,
+   "line": 1745,
+   "ctx": "return time.mktime(time.strptime(s[:19] if fmt != '%Y-"
+  },
+  {
+   "limit": 10,
+   "line": 1745,
+   "ctx": ""
+  },
+  {
+   "limit": 4,
+   "line": 1774,
+   "ctx": "(key, cid, board_id, column_name, ca, creator or '', '日常', (ca or '')[:4], 'progressing')"
+  },
+  {
+   "limit": 50,
+   "line": 2532,
+   "ctx": "data = _ch"
+  },
+  {
+   "limit": 20,
+   "line": 3001,
+   "ctx": "def _status_"
+  },
+  {
+   "limit": 10,
+   "line": 3214,
+   "ctx": ""
+  },
+  {
+   "limit": 10,
+   "line": 3354,
+   "ctx": "if d and n"
+  },
+  {
+   "limit": 4,
+   "line": 3404,
+   "ctx": "year = _norm_year(req.year) or created[:4]   # 归属年份：单值必填，未"
+  },
+  {
+   "limit": 4,
+   "line": 3537,
+   "ctx": "year = year or created[:4]   # 归属年份默认取创建年份"
+  },
+  {
+   "limit": 2000,
+   "line": 3715,
+   "ctx": "if not c"
+  },
+  {
+   "limit": 200,
+   "line": 3733,
+   "ctx": "audit_lo"
+  },
+  {
+   "limit": 160,
+   "line": 3747,
+   "ctx": "await"
+  },
+  {
+   "limit": 500,
+   "line": 4052,
+   "ctx": "audit_lo"
+  },
+  {
+   "limit": 5,
+   "line": 4343,
+   "ctx": "on = off"
+  },
+  {
+   "limit": 4,
+   "line": 4735,
+   "ctx": "new_cid = '"
+  },
+  {
+   "limit": 200,
+   "line": 5476,
+   "ctx": "audit_lo"
+  },
+  {
+   "limit": 200,
+   "line": 5490,
+   "ctx": "(req.content.strip()[:200] if req.conten"
+  },
+  {
+   "limit": 20,
+   "line": 5534,
+   "ctx": "items"
+  },
+  {
+   "limit": 2000,
+   "line": 5535,
+   "ctx": "for wk,"
+  },
+  {
+   "limit": 20,
+   "line": 6048,
+   "ctx": "old_em"
+  },
+  {
+   "limit": 1,
+   "line": 7529,
+   "ctx": "want = set("
+  },
+  {
+   "limit": 20,
+   "line": 7558,
+   "ctx": "if not ni"
+  },
+  {
+   "limit": 60,
+   "line": 7908,
+   "ctx": "if not"
+  },
+  {
+   "limit": 3,
+   "line": 8795,
+   "ctx": "rest = [b"
+  },
+  {
+   "limit": 600,
+   "line": 9379,
+   "ctx": "i"
+  },
+  {
+   "limit": 10,
+   "line": 9468,
+   "ctx": ""
+  },
+  {
+   "limit": 120,
+   "line": 9486,
+   "ctx": "# #152 基本"
+  },
+  {
+   "limit": 20,
+   "line": 9491,
+   "ctx": "native_cit"
+  },
+  {
+   "limit": 20,
+   "line": 9492,
+   "ctx": "phone = (r"
+  },
+  {
+   "limit": 11,
+   "line": 9493,
+   "ctx": "if phone a"
+  },
+  {
+   "limit": 20,
+   "line": 9496,
+   "ctx": "# #165 部门："
+  },
+  {
+   "limit": 100,
+   "line": 9958,
+   "ctx": ""
+  },
+  {
+   "limit": 200,
+   "line": 10085,
+   "ctx": "intro = ("
+  },
+  {
+   "limit": 4000,
+   "line": 10086,
+   "ctx": "dbe('''I"
+  },
+  {
+   "limit": 60,
+   "line": 10106,
+   "ctx": "if not nam"
+  },
+  {
+   "limit": 200,
+   "line": 10112,
+   "ctx": ""
+  },
+  {
+   "limit": 60,
+   "line": 10129,
+   "ctx": ""
+  },
+  {
+   "limit": 200,
+   "line": 10130,
+   "ctx": "(req.remark or '').strip()[:200], req.sort, hi"
+  },
+  {
+   "limit": 100,
+   "line": 10171,
+   "ctx": "content ="
+  },
+  {
+   "limit": 4000,
+   "line": 10172,
+   "ctx": "if not t"
+  },
+  {
+   "limit": 9,
+   "line": 10176,
+   "ctx": "imgs.a"
+  },
+  {
+   "limit": 100,
+   "line": 10220,
+   "ctx": "content ="
+  },
+  {
+   "limit": 2000,
+   "line": 10221,
+   "ctx": "if not t"
+  },
+  {
+   "limit": 60,
+   "line": 10226,
+   "ctx": ""
+  },
+  {
+   "limit": 100,
+   "line": 10241,
+   "ctx": "(scope, (req.title or '').strip()[:100], (req.content"
+  },
+  {
+   "limit": 2000,
+   "line": 10241,
+   "ctx": "1"
+  },
+  {
+   "limit": 10,
+   "line": 10585,
+   "ctx": ""
+  },
+  {
+   "limit": 2,
+   "line": 11302,
+   "ctx": ""
+  },
+  {
+   "limit": 40,
+   "line": 11993,
+   "ctx": "(rid, i, (it.get('category') or '')[:40], (it.get('boar"
+  },
+  {
+   "limit": 8,
+   "line": 11997,
+   "ctx": "(it.get('src_grp') or it.get('_grp') or '')[:8]))        # T-25"
+  }
+ ]
+}
