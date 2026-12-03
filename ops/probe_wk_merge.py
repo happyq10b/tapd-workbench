@@ -83,6 +83,49 @@ JS = r'''
     ok((hm.match(/wk-rowdel/g)||[]).length===2, '④ 删除按钮每行一个（合并行只有一个）', (hm.match(/wk-rowdel/g)||[]).length);
   }catch(e){ok(false,'④ 异常',String(e&&e.stack||e));}
 
+  // ④b T-267i85：勾选态三键齐备（取消/合并/删除）+ 删除仅针对勾选项
+  try{
+    WK.rows=[
+      {category:'年度重点工作',board:'板块A',item:'事项A',progress:'进展A',src_card:'c1',src_name:'甲',_grp:'p1'},
+      {category:'年度重点工作',board:'板块B',item:'事项B',progress:'进展B',src_card:'c2',src_name:'乙',_grp:'a1'},
+      {category:'年度重点工作',board:'板块C',item:'事项C',progress:'进展C',src_card:'',src_name:'',_grp:'m'}
+    ];
+    WK.pickCat='年度重点工作';
+    var hk=wkRowsHtml();
+    ok(hk.indexOf('>取消<')>=0 && hk.indexOf('>合并<')>=0 && hk.indexOf('>删除<')>=0,
+       '④b 勾选态三键齐备（取消/合并/删除）');
+    // 未勾选时只有【勾选】
+    WK.pickCat='';WK.pickSel=new Set();
+    var hn=wkRowsHtml();
+    var segN=hn.split('data-wkcat="')[0];
+    ok(segN.indexOf('>勾选<')>=0 && segN.indexOf('>删除<')<0 && segN.indexOf('>合并<')<0,
+       '④b 未勾选态仅显示【勾选】', segN.slice(-160));
+    // 删除仅针对勾选项
+    WK.pickCat='年度重点工作';
+    WK.pickSel=new Set([WK.rows[0],WK.rows[2]]);
+    wkDelPicked();
+    ok(WK.rows.length===1 && WK.rows[0].item==='事项B', '④b 删除仅移除勾选项（未勾选的保留）',
+       WK.rows.map(function(r){return r.item;}));
+    ok(WK.pickCat==='', '④b 删除后退出勾选态');
+    // 无勾选时删除 → 提示不删
+    WK.rows=[{category:'年度重点工作',board:'B',item:'I',progress:'P',src_card:'',src_name:'',_grp:'m'}];
+    WK.pickCat='年度重点工作';WK.pickSel=new Set();
+    wkDelPicked();
+    ok(WK.rows.length===1, '④b 未勾选时删除不删任何行', WK.rows.length);
+  }catch(e){ok(false,'④b 异常',String(e&&e.stack||e));}
+
+  // ④c T-267i85：删除列居中 + 图标按钮
+  try{
+    WK.rows=[{category:'年度重点工作',board:'B',item:'I',progress:'P',src_card:'',src_name:'',_grp:'m'}];
+    WK.pickCat='';WK.pickSel=new Set();
+    var hd=wkRowsHtml();
+    ok(hd.indexOf('wk-delcol')>=0, '④c 删除列有居中类名');
+    ok(hd.indexOf('<svg viewBox="0 0 16 16"')>=0, '④c 删除按钮换成 SVG 垃圾桶图标');
+    ok(hd.indexOf('>✕</span>')<0, '④c 不再使用 ✕ 字符');
+    var delTd=hd.match(/<td class="wk-delcol">.*?<\/td>/s);
+    ok(!!delTd && delTd[0].indexOf('wk-rowdel')>=0, '④c 删除列内含按钮');
+  }catch(e){ok(false,'④c 异常',String(e&&e.stack||e));}
+
   // ⑤ 字数统计（每周进展列 n/N）
   try{
     WK.rows=[{category:'年度重点工作',board:'B',item:'I',progress:'12345',src_card:'',src_name:'',_grp:'m'}];
