@@ -297,7 +297,18 @@ window.tlSave=function(){
   api('/api/settings/text_limits',{method:'POST', body:JSON.stringify({items:items})})
     .then(function(){
       toast('已保存 '+items.length+' 个字段的字数限制');
-      tlLoadConfig(function(){ tlRender(); });
+      /* T-267i101：保存成功后必须把新限制**重新下发到各模块内存**——
+         否则 WKLEN / WK_MAX 仍是页面初始化时读的旧值：
+         用户把「板块说明」改成 2000，板块弹窗提示仍显示 4000（用户 2026-12-03 报障）。 */
+      tlLoadConfig(function(){
+        tlRender();
+        if(typeof window.tlLoadPublicLimits==='function'){
+          window.tlLoadPublicLimits(function(){
+            if(typeof window._wkApplyLimits==='function')window._wkApplyLimits();
+            if(typeof window._wkApplyWorkbenchLimits==='function')window._wkApplyWorkbenchLimits();
+          });
+        }
+      });
     })
     .catch(function(e){ toast('保存失败：'+(e.message||e)); });
 };
