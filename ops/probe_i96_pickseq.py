@@ -193,6 +193,21 @@ JS = r'''
     WK.pickAll=0;WK.pickCat='';WK.pickSel=[];
     host.innerHTML=wkRowsHtml();
     ok(countMergeBtns(wkRowsHtml())===0,'③j 退出勾选态后【合并】按钮消失',{n:countMergeBtns(wkRowsHtml())});
+    /* ③k T-267i103：真实勾选调用（checkbox onchange → wkPickToggle）后，
+       序号徽标必须出现在 **DOM** 里 —— 原实现只改数据不重绘，
+       故勾选后徽标永远不出现（用户 2026-12-03 报障）。 */
+    WK.pickAll=1;WK.pickCat='';WK.pickSel=[];
+    host.innerHTML=wkRowsHtml();
+    var _n0=host.querySelectorAll('.wk-pick-no').length;
+    wkPickToggle(1,true);
+    var _n1=host.querySelectorAll('.wk-pick-no').length;
+    ok(_n0===0 && _n1===1,'③k 勾选后 DOM 中出现序号徽标（重绘生效）',{before:_n0,after:_n1});
+    wkPickToggle(0,true);
+    var _n2=host.querySelectorAll('.wk-pick-no').length;
+    ok(_n2===2,'③k2 连续勾选第二个 → DOM 徽标数=2',{n:_n2});
+    wkPickToggle(1,false);
+    var _txt=[].slice.call(host.querySelectorAll('.wk-pick-no')).map(function(x){return x.textContent;}).join(',');
+    ok(_txt==='1','③k3 取消第一个后剩余徽标重排为 1',{badges:_txt});
 
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}
