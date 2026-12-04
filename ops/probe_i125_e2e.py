@@ -45,6 +45,16 @@ JS = r'''
     ok(eb&&!eb.getAttribute('onmousedown'),
        '②c 已移除长按逻辑（单击即编辑，不再需要 onmousedown）',{mousedown:eb?eb.getAttribute('onmousedown'):null});
 
+    /* ②d 区块高度（T-267i127）：岗位与任职不加内部滚动；看板绑定高度翻倍 */
+    var rb=document.getElementById('g_roles_box'), nb=document.getElementById('g_new_boards');
+    var csRb=rb?getComputedStyle(rb):null, csNb=nb?getComputedStyle(nb):null;
+    ok(csRb&&csRb.maxHeight==='none','②d 岗位与任职**无**内部最大高度（不出现内部滚动条）',
+       {maxHeight:csRb?csRb.maxHeight:null});
+    ok(csRb&&(csRb.overflowY==='visible'),'②e 岗位与任职 overflow 为 visible（随外层滚动）',
+       {overflowY:csRb?csRb.overflowY:null});
+    ok(csNb&&csNb.maxHeight==='240px','②f 看板绑定高度 240px（原 120 翻倍）',
+       {maxHeight:csNb?csNb.maxHeight:null});
+
     /* ③ 点【编辑】→ 进入编辑（单击即生效） */
     var nid=parseInt(eb.closest('.org-node-row').getAttribute('data-org-id'),10);
     ok(!isNaN(nid),'③ 取到节点 id',{nid:nid});
