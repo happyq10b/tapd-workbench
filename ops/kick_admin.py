@@ -63,6 +63,35 @@ print('  seq: %d -> %d（token 全部作废）' % (old, row2[0]))
 '''
 
 
+HEALTH = {
+    'local': 'http://127.0.0.1:8100/login',
+    'prod': 'https://123.207.252.195/login',
+    'dev': 'https://123.207.252.195:8443/login',
+}
+
+
+def health_check(env):
+    """T-267i129：踢下线后**自证服务仍在**（用户明确要求：踢 admin 时服务器不能被关闭）。
+
+    本脚本只做 sqlite 的 active_seq +1，从不调用 systemctl/stop/restart/kill；
+    这里再加一道执行后的健康探测，任何人跑完都能立刻看到服务是否在线。
+    """
+    url = HEALTH.get(env)
+    if not url:
+        return True
+    try:
+        import ssl
+        import urllib.request
+        ctx = ssl._create_unverified_context() if url.startswith('https') else None
+        code = urllib.request.urlopen(urllib.request.Request(url, method='GET'),
+                                      timeout=12, context=ctx).status
+        print('  服务健康：%s → HTTP %s（服务未停）' % (url, code))
+        return code == 200
+    except Exception as ex:
+        print('  [WARN] 健康检查异常：%s（%s）—— 请人工确认服务状态' % (url, ex))
+        return False
+
+
 def kick_local():
     print('==> 本地环境（%s）' % LOCAL_DB)
     if not os.path.exists(LOCAL_DB):
@@ -86,6 +115,7 @@ def kick_local():
         return 1
     print('  seq: %d -> %d（token 全部作废）' % (old, row2[0]))
     print('  完成：本地页面下次请求即回登录页；WS 心跳 ≤25s 内被服务端断开。')
+    health_check('local')
     return 0
 
 
@@ -104,6 +134,7 @@ def kick_remote(env):
         print('  [ERROR] 远端执行失败 (exit=%d)%s' % (r.returncode, ('：' + err[-300:]) if err else ''))
         return 1
     print('  完成：%s 页面下次请求即回登录页；WS 心跳 ≤25s 内被服务端断开。' % label)
+    health_check(env)
     return 0
 
 
