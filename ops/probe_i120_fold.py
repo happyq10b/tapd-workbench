@@ -101,6 +101,26 @@ JS = r'''
        '⑦c 无权限的其余 4 个部门 → 折叠',{collapsed:col});
     ok(col.join(',')==='2,3,5,6','⑦d 折叠集合恰为 2,3,5,6',col);
 
+    /* ⑧ 真实场景（lsy：组长，仅「成本组」有权限，其部门「核算部」无权限）——
+       期望：核算部**因下级有权限而展开**、成本组展开、其他部门折叠 */
+    window.ORG_FLAT=[
+      {id:1,parent_id:0,node_type:'center',name:'财务中心',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:2,parent_id:1,node_type:'dept',name:'管理部',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:4,parent_id:1,node_type:'dept',name:'核算部',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:7,parent_id:4,node_type:'group',name:'收入组',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:8,parent_id:4,node_type:'group',name:'成本组',in_my_scope:true,can_manage_node:false,can_add_child:true,can_config_bind:true},
+      {id:5,parent_id:1,node_type:'dept',name:'资金部',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false}
+    ];
+    window.WG_COLLAPSED=new Set();
+    applyOrgDefaultFold();
+    var col8=Array.from(WG_COLLAPSED).sort(function(a,b){return a-b;});
+    ok(!WG_COLLAPSED.has(4),'⑧ 组长只有小组权限 → 其**上级部门「核算部」自动展开**',{collapsed:col8});
+    ok(!WG_COLLAPSED.has(8),'⑧b 自己负责的「成本组」展开',{collapsed:col8});
+    ok(!WG_COLLAPSED.has(1),'⑧c 顶层「财务中心」仍展开',{collapsed:col8});
+    ok(WG_COLLAPSED.has(2)&&WG_COLLAPSED.has(5)&&WG_COLLAPSED.has(7),
+       '⑧d 无权限的部门与兄弟小组折叠',{collapsed:col8});
+    ok(col8.join(',')==='2,5,7','⑧e 折叠集合恰为 2,5,7',col8);
+
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}
 })()
