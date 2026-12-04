@@ -84,6 +84,59 @@ JS = r'''
     ok(p8.length===1&&p8[0].indexOf('李')>=0,'⑧ 搜索态下「展开全部」不会把未命中的人放回来',
        {n:p8.length,sample:p8});
 
+    /* ⑨ 逐字搜索：把池里每个姓氏都搜一遍，必须都能命中自己 */
+    inp.value='';
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+    await sleep(300);
+    var all=persons().map(function(t){
+      var mm=(t||'').match(/[一-龥]{2,}/);
+      return mm?mm[0]:'';
+    }).filter(Boolean);
+    var surnames=Array.from(new Set(all.map(function(n){return n.charAt(0);})));
+    var bad=[];
+    for(var i=0;i<surnames.length;i++){
+      var ch=surnames[i];
+      inp.value=ch;
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      await sleep(120);
+      var got=persons();
+      var hitNames=got.map(function(t){var mm=(t||'').match(/[一-龥]{2,}/);return mm?mm[0]:'';});
+      if(!hitNames.some(function(nm){return nm.indexOf(ch)>=0;}))bad.push({ch:ch,got:hitNames.slice(0,3)});
+    }
+    /* 单独把「朱」拉出来看 */
+    inp.value='朱';
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+    await sleep(150);
+    var zhu=persons().map(function(t){var mm=(t||'').match(/[一-龥]{2,}/);return mm?mm[0]:'';});
+    ok(zhu.some(function(n){return n.indexOf('朱')>=0;}),'⑨ 搜「朱」→ 命中「朱志娟」等',{got:zhu});
+    ok(bad.length===0,'⑨b 所有姓氏逐个搜索均有命中',{surnames:surnames.length,bad:bad});
+
+    /* ⑩ 回归：TP_COMPOSING 卡死（compositionend 丢失）后，输入仍必须生效 */
+    TP_COMPOSING=true;
+    inp.value='朱';
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+    await sleep(250);
+    var zhu2=persons().map(function(t){var mm=(t||'').match(/[一-龥]{2,}/);return mm?mm[0]:'';});
+    ok(zhu2.some(function(n){return n.indexOf('朱')>=0;}),
+       '⑩ 组合标志卡死后输入仍然生效（兜底复位）',{got:zhu2,flag:TP_COMPOSING});
+    ok(!TP_COMPOSING,'⑩b 标志已被复位',{flag:TP_COMPOSING});
+
+    /* ⑪ 真实 IME 序列：compositionstart → input(组合中) → compositionend → input */
+    inp.value='';
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+    await sleep(200);
+    inp.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+    inp.value='zhu';
+    inp.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true,data:'zhu'}));
+    await sleep(120);
+    var during=persons().length;
+    inp.value='朱';
+    inp.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:'朱'}));
+    await sleep(250);
+    var afterIme=persons().map(function(t){var mm=(t||'').match(/[一-龥]{2,}/);return mm?mm[0]:'';});
+    ok(during===before.length,'⑪ 组合中（拼音串）不触发过滤',{during:during,total:before.length});
+    ok(afterIme.some(function(n){return n.indexOf('朱')>=0;}),'⑪b 上屏后按汉字过滤',{got:afterIme});
+
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}
 })()
