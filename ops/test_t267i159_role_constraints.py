@@ -29,7 +29,7 @@ BASE = 'http://127.0.0.1:8100'
 P = '__t159_'
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src', 'app.db'))
 WEEK = '%d年第%d周' % date.today().isocalendar()[:2]
-MSG = '部门长不能担任板块负责人'
+MSG = '部门长不能担任自己管辖架构下看板下的板块负责人'
 
 PASS = FAIL = 0
 
@@ -137,6 +137,19 @@ def main():
     c.execute('INSERT INTO cards(card_id,board_id,board_name,column_id,column_name,card_name,owner,cc,'
               "creator,status,week_no,deleted,created,description) VALUES(?,?,'x',?,'col2','卡2',?,'','admin',"
               "'open',?,0,datetime('now'),'')", (P + 'k2', bid, bid + '::COL2', P + 'dh', WEEK))
+    # T-267i159b：B1 归属 D（dh 管辖 → 禁）；B2 归属 D2（dh 不管辖 → 允许跨部门担任）
+    c.execute("INSERT INTO board_config(board_id,dept,dept_node_id,attr,status,remark,created_at)"
+              " VALUES(?,'D',?,'日常','启用','',datetime('now'))", (bid, did))
+    bid2 = P + 'B2'
+    c.execute('INSERT INTO boards(board_id,board_name,owner,participants,creator,archived,created_at,sort)'
+              " VALUES(?,'x2',?,?,'admin',0,datetime('now'),0)", (bid2, P + 'gl', P + 'dh'))
+    c.execute("INSERT INTO board_config(board_id,dept,dept_node_id,attr,status,remark,created_at)"
+              " VALUES(?,'D2',?,'日常','启用','',datetime('now'))", (bid2, did2))
+    c.execute("INSERT INTO board_columns(col_key,column_id,board_id,column_name,created_at,creator,"
+              "category,year,completion,nature,owner,participants,begin_date,due_date,week_no)"
+              " VALUES(?,?,?,'colB2',datetime('now'),'admin','年度重点工作','2026','open','日常',?,?,"
+              "datetime('now'),datetime('now'),?)",
+              (bid2 + '::colB2', bid2 + '::COLB2', bid2, P + 'gl', '', WEEK))
     c.commit()
     c.close()
 
@@ -186,13 +199,21 @@ def main():
     ok(st == 200 and b.get('is_column_owner') is False and '卡2' not in items,
        '⑥ 部门长不参与板块拉取', b)
 
-    # ⑦ /api/team 下发 is_dept_head
+    # ⑧ 跨部门：部门长 dh 可担任**其他部门**（D2）看板下的板块负责人
+    st, b = req(tk_adm, '/api/columns', 'POST', dict(base, board_id=bid2,
+                                                     column_name=P + 'NEW-B2', owner=P + 'dh'))
+    ok(st == 200 and b.get('owner') == P + 'dh',
+       '⑧ 跨部门看板：部门长可担任板块负责人（仅禁止自己架构下）', b)
+
+    # ⑦ /api/team 下发 is_dept_head + dept_head_scope（管辖节点含自身与后代）
     st, b = req(tk_adm, '/api/team')
     mm = {m['account']: m for m in (b.get('members') or [])}
+    _sc = mm.get(P + 'dh', {}).get('dept_head_scope') or []
     ok(st == 200 and mm.get(P + 'dh', {}).get('is_dept_head') is True
-       and mm.get(P + 'm1', {}).get('is_dept_head') is False,
-       '⑦ /api/team 下发 is_dept_head（部门长 true / 组员 false）',
-       {P + 'dh': mm.get(P + 'dh', {}).get('is_dept_head'), P + 'm1': mm.get(P + 'm1', {}).get('is_dept_head')})
+       and mm.get(P + 'm1', {}).get('is_dept_head') is False
+       and did in _sc and did2 not in _sc,
+       '⑦ /api/team 下发 is_dept_head / dept_head_scope（含管辖节点、不含其他部门）',
+       {P + 'dh': mm.get(P + 'dh', {}).get('is_dept_head'), 'scope': _sc})
 
     print('\n汇总：PASS %d / FAIL %d' % (PASS, FAIL))
     return FAIL == 0

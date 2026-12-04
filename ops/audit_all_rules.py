@@ -66,6 +66,7 @@ def split_list(s):
 
 
 def load():
+    from app.app import _member_group_ids, _dept_node_of_board
     c = sqlite3.connect(DB, timeout=30)
     c.execute('PRAGMA busy_timeout=30000')
     c.row_factory = sqlite3.Row
@@ -101,11 +102,14 @@ def load():
     ctx['name_acc'] = {v: k for k, v in ctx['acc_name'].items()}
     ctx['member_by_acc'] = {m['account']: m for m in ctx['members'] if m['account']}
     ctx['cfg_dept_nodes'] = {bid: (r.get('dept_node_id') or 0) for bid, r in ctx['cfgs'].items()}
+    # T-267i159b：看板归属节点（失效 id 按归属部门名回退，与后端同口径）
+    ctx['board_dept_node'] = {bid: (_dept_node_of_board((r.get('dept') or ''),
+                                                        r.get('dept_node_id') or 0) or 0)
+                               for bid, r in ctx['cfgs'].items()}
     ctx['collab'] = {bid: split_list(r.get('collab_depts') or '') for bid, r in ctx['cfgs'].items()}
     c.close()
 
     # 组归属（复用后端同源实现）
-    from app.app import _member_group_ids
     ctx['group_of'] = {}
     for m in ctx['members']:
         acc = m['account']
@@ -277,6 +281,25 @@ def main():
     def lv(bid):
         return 'WARN' if sealed(bid) else 'ERROR'
 
+    # 部门长管辖节点（含后代）——用于「只管自己架构下看板」判定
+    _kids = defaultdict(list)
+    for _n in ctx['nodes'].values():
+        _kids[_n.get('parent_id') or 0].append(_n['id'])
+    def _desc(nid):
+        out = set()
+        st = [nid]
+        while st:
+            cur = st.pop()
+            if cur in out:
+                continue
+            out.add(cur)
+            st += _kids.get(cur, [])
+        return out
+    _dh_scope = {}
+    for _a in ctx['appts']:
+        if _a['role_key'] == 'dept_head' and _a['account']:
+            _dh_scope.setdefault(_a['account'], set()).update(_desc(_a['node_id']))
+
     b01, b02, b03, b04, b05, b06 = [], [], [], [], [], []
     for x in cols:
         bid, ow = x['board_id'], (x.get('owner') or '').strip()
@@ -290,8 +313,8 @@ def main():
         if ow not in users:
             b02.append([label, '负责人 %s 无登录账号' % ow])
             continue
-        if ow in dh:
-            b03.append([label, '负责人 %s 是部门长' % n_of(ow)])
+        if ow in _dh_scope and (_bdn := ctx['board_dept_node'].get(bid) or 0) and _bdn in _dh_scope[ow]:
+            b03.append([label, '负责人 %s 是部门长（管辖该看板归属部门）' % n_of(ow)])
         # 同组（无法判定放行）
         bo = (b.get('owner') or '').strip()
         if bo and ctx['group_of'].get(ow) and ctx['group_of'].get(bo):
@@ -305,7 +328,7 @@ def main():
             b06.append([label, '参与人不在看板池：%s' % '、'.join(n_of(a) for a in sorted(out))])
     R.add('B01', 'ERROR', '板块负责人必填', b01)
     R.add('B02', 'ERROR', '板块负责人是有效账号', b02)
-    R.add('B03', 'ERROR', '板块负责人不是部门长', b03)
+    R.add('B03', 'ERROR', '部门长不担任自己管辖架构下看板的板块负责人', b03)
     R.add('B04', 'ERROR', '板块负责人与看板负责人同组', b04)
     R.add('B05', 'ERROR', '板块负责人 ∈ 看板选人池', b05)
     R.add('B06', 'ERROR', '板块参与人 ⊆ 看板选人池', b06)
