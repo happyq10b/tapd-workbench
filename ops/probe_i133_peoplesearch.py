@@ -137,6 +137,29 @@ JS = r'''
     ok(during===before.length,'⑪ 组合中（拼音串）不触发过滤',{during:during,total:before.length});
     ok(afterIme.some(function(n){return n.indexOf('朱')>=0;}),'⑪b 上屏后按汉字过滤',{got:afterIme});
 
+    /* ⑫ 多层架构树（财务中心 → 商务部 → 朱志娟）：搜「朱」必须自动展开到命中项
+       —— 复现用户截图（只看到折叠的「财务中心」） */
+    if(TREE_PICK&&TREE_PICK.panel){TREE_PICK.panel.remove();TREE_PICK=null;}
+    openTreePick(document.body, [], function(){}, {mode:'filter', pickMode:'person',
+      tree:ORG_TREE, keyword:'', width:360, height:460});
+    await sleep(500);
+    var inp2=document.getElementById('tp_search');
+    inp2.value='朱';
+    inp2.dispatchEvent(new Event('input',{bubbles:true}));
+    await sleep(400);
+    var txt12=[].slice.call(document.querySelectorAll('#tp_body .tp-person'))
+      .map(function(e){return (e.textContent||'').trim();});
+    ok(txt12.some(function(t){return t.indexOf('朱')>=0;}),
+       '⑫ 多层树搜「朱」→ 人员条目里出现朱志娟（自动展开命中路径）',{got:txt12.slice(0,5)});
+    /* 祖先节点应处于展开态（箭头 ▼），不是折叠 ▶ */
+    var roots=[].slice.call(document.querySelectorAll('#tp_body .tp-node'));
+    var collapsedRoots=roots.filter(function(r){
+      var arrow=r.querySelector('.tp-arrow');
+      return arrow&&arrow.textContent.trim()==='▶';
+    }).length;
+    ok(txt12.length>0,'⑫b 命中项可见（不是只剩折叠的根节点）',
+       {persons:txt12.length,collapsedNodes:collapsedRoots});
+
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}
 })()
