@@ -80,6 +80,17 @@ def db_exec(sql, args=()):
 
 
 CLEAN = [
+    # 复制看板产生的副本（board_id 前缀是 BCP，靠 copy_from 溯源）
+    ("DELETE FROM card_week_progress WHERE card_id IN "
+     "(SELECT card_id FROM cards WHERE board_id IN "
+     "(SELECT board_id FROM boards WHERE copy_from LIKE ?))", ('__t154_%',)),
+    ("DELETE FROM cards WHERE board_id IN (SELECT board_id FROM boards WHERE copy_from LIKE ?)",
+     ('__t154_%',)),
+    ("DELETE FROM board_columns WHERE board_id IN (SELECT board_id FROM boards WHERE copy_from LIKE ?)",
+     ('__t154_%',)),
+    ("DELETE FROM board_config WHERE board_id IN (SELECT board_id FROM boards WHERE copy_from LIKE ?)",
+     ('__t154_%',)),
+    ("DELETE FROM boards WHERE copy_from LIKE ?", ('__t154_%',)),
     ("DELETE FROM weekly_report_items WHERE report_id IN "
      "(SELECT id FROM weekly_reports WHERE username LIKE ?)", ('__t154_%',)),
     ("DELETE FROM weekly_reports WHERE username LIKE ?", ('__t154_%',)),
@@ -291,6 +302,39 @@ def main():
     items3 = {r['item'] for r in (b.get('rows') or [])}
     ok(st == 200 and 'A-本人事项' not in items3 and {'B-他人事项', 'D-无主看板板块事项'} <= items3,
        '⑦ 追加拉取（scope=board）按已保存事项去重', items3)
+
+    # ---------- ⑦b 复制板块：跨组负责人不复制（规则一致） ----------
+    st, b = req(tk_adm, '/api/columns/copy', 'POST', {
+        'col_key': P + 'B1::C1-同组板块', 'board_id': P + 'B3',
+        'column_name': P + 'COPY-X', 'created_at': date.today().isoformat(),
+        'nature': '日常', 'year': '2026'})
+    row = db_read('SELECT owner FROM board_columns WHERE col_key=?', (P + 'B3::' + P + 'COPY-X',))
+    ok(st == 200 and b.get('group_removed') and row and row[0]['owner'] == '',
+       '⑦b 复制到跨组看板：负责人不复制（group_removed 提示）', (st, b, row))
+    st, b = req(tk_adm, '/api/columns/copy', 'POST', {
+        'col_key': P + 'B1::C1-同组板块', 'board_id': P + 'B1',
+        'column_name': P + 'COPY-Y', 'created_at': date.today().isoformat(),
+        'nature': '日常', 'year': '2026'})
+    row = db_read('SELECT owner FROM board_columns WHERE col_key=?', (P + 'B1::' + P + 'COPY-Y',))
+    ok(st == 200 and not b.get('group_removed') and row and row[0]['owner'] == uid('m1'),
+       '⑦b 复制到同组看板：负责人照常复制', (st, b, row))
+
+    # ---------- ⑦c 复制看板（deep）：跨组负责人不复制 ----------
+    db_exec('INSERT INTO board_columns(col_key,column_id,board_id,column_name,created_at,creator,'
+            "category,year,completion,nature,owner,participants) VALUES(?,?,?,?,datetime('now'),"
+            "'admin','年度重点工作','2026','open','日常',?,?)",
+            (P + 'B1::C7-跨组板块', P + 'B1::COL7', P + 'B1', 'C7-跨组板块', uid('m2'), uid('m2')))
+    st, b = req(tk['gl'], '/api/boards/' + P + 'B1' + '/copy', 'POST',
+                {'board_name': P + 'B1-副本', 'dept': P + 'D1', 'dept_node_id': d1,
+                 'attr': '日常', 'status': '启用', 'deep': True})
+    new_bid = b.get('board_id') or ''
+    c7 = db_read('SELECT owner FROM board_columns WHERE board_id=? AND column_name=?',
+                 (new_bid, 'C7-跨组板块')) if new_bid else []
+    c1 = db_read('SELECT owner FROM board_columns WHERE board_id=? AND column_name=?',
+                 (new_bid, 'C1-同组板块')) if new_bid else []
+    ok(st == 200 and b.get('group_removed') and c7 and c7[0]['owner'] == ''
+       and c1 and c1[0]['owner'] == uid('m1'),
+       '⑦c 深复制看板：跨组负责人不复制、同组负责人保留', (st, b.get('group_removed'), c7, c1))
 
     # ---------- ⑧ 组归属函数口径 ----------
     from app.app import _member_group_ids, _column_owner_group_error  # noqa: E402
