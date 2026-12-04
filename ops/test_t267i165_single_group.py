@@ -97,12 +97,12 @@ def main():
     cleanup()
     c = sqlite3.connect(DB, timeout=20)
     c.execute('PRAGMA busy_timeout=20000')
-    for u in ('m1', 'm2', 'bk', 'ck'):
+    for u in ('m1', 'm2', 'm3', 'bk', 'ck'):
         c.execute("INSERT INTO users(username,password_hash,role,active_seq) VALUES(?,'x','editor',1)", (P + u,))
         c.execute("INSERT INTO team_members(name,account,created_at,status) VALUES(?,?,datetime('now'),'active')",
                   (P + u, P + u))
     mid = {u: c.execute('SELECT id FROM team_members WHERE account=?', (P + u,)).fetchone()[0]
-           for u in ('m1', 'm2', 'bk', 'ck')}
+           for u in ('m1', 'm2', 'm3', 'bk', 'ck')}
     ctr = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'center',0,950)", (P + 'C',)).lastrowid
     d1 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,951)", (P + 'D1', ctr)).lastrowid
     g1 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,952)", (P + 'G1', d1)).lastrowid
@@ -162,6 +162,22 @@ def main():
         ok(st == 200, '⑥ 调整任命 G1 → G2（换常规组，排除自身）→ 200', b)
     else:
         ok(False, '⑥ 调整任命（未找到 m1@G1 任命）')
+
+    # ⑦ 同组组长/组员互斥（T-267i166）：当选组长自动从组员除名；再设组员静默忽略
+    st, b = appoint(g2, 'm3')
+    ok(st == 200, '⑦ m3 加入 G2 组员 → 200', b)
+    st, b = appoint(g2, 'm3', 'group_leader')
+    row = db("SELECT a.role_key AS rk FROM org_appointments a JOIN org_nodes n ON n.id=a.node_id "
+             "WHERE a.member_id=? AND n.id=? AND a.role_key IN ('member','group_leader')",
+             (mid['m3'], g2))
+    ok(st == 200 and len(row) == 1 and row[0]['rk'] == 'group_leader',
+       '⑦ m3 任组长 → 同组组员任命自动删除', row)
+    st, b = appoint(g2, 'm3')
+    row2 = db("SELECT a.role_key AS rk FROM org_appointments a JOIN org_nodes n ON n.id=a.node_id "
+              "WHERE a.member_id=? AND n.id=? AND a.role_key IN ('member','group_leader')",
+              (mid['m3'], g2))
+    ok(st == 200 and len(row2) == 1 and row2[0]['rk'] == 'group_leader',
+       '⑦ 已是组长再加组员 → 静默忽略（不新增）', (st, b, row2))
 
     print('\n汇总：PASS %d / FAIL %d' % (PASS, FAIL))
     return FAIL == 0

@@ -387,16 +387,17 @@ def main():
     R.add('B07', 'ERROR', '看板负责人是有效账号（或空）', b11)
     R.add('B08', 'ERROR', '看板参与人都是有效账号', b12)
 
-    # 组长必须兼组员（本次规则）
-    miss_member = []
-    leader_nodes = defaultdict(list)
+    # T-267i166：同一小组「组长 ⇄ 组员」互斥（当选组长自动除名；取代原 B09「组长必兼组员」）
+    b09 = []
+    _gm = {}
     for a in ctx['appts']:
-        if a['role_key'] == 'group_leader':
-            leader_nodes[a['account']].append(a['node_id'])
-    for acc, nids in leader_nodes.items():
-        if acc not in ctx['member_accs']:
-            miss_member.append([n_of(acc), '组长没有 member 任命'])
-    R.add('B09', 'ERROR', '组长必须具备组员(member)身份', miss_member)
+        if a['role_key'] in ('group_leader', 'member') and a['node_type'] in ('group', 'special'):
+            _gm.setdefault((a['node_id'], a['account']), set()).add(a['role_key'])
+    for (nid, acc), rs in _gm.items():
+        if 'group_leader' in rs and 'member' in rs:
+            b09.append([(ctx['nodes'].get(nid) or {}).get('name', str(nid)),
+                        '%s 同时是本组组长与组员' % n_of(acc)])
+    R.add('B09', 'ERROR', '同一小组组长与组员不可并存（组长优先，自动除名）', b09)
 
     # 任命岗位-节点类型匹配 / 重复任命
     role_node_bad, dup_appt = [], []
