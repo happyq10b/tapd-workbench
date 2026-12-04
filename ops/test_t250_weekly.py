@@ -4,7 +4,8 @@
   ① 文书岗位任命分级（部门长可指定部门文书 / 组员 403；总经理可指定中心文书）
   ② 七级上推链：组员→组长→部门文书→部门长→中心文书→总经理→中心负责人（末级提交=archived）
   ③ 解锁门槛：下级未提交时上级提交 409
-  ④ 组员按周拉取 = 快照副本（改周报内容不回写 card_week_progress）
+  ④ 组员按周拉取 = 快照副本（改周报内容不回写 card_week_progress）；
+     T-267i154 起拉取按**板块负责人**口径（m1 兼任本板块负责人）
   ⑤ 审核：驳回回草稿+消息 / 通过；越级查看 403
   ⑥ 催促：发消息 + 24h 防轰炸
 夹具 __t250_ 前缀 + try/finally 清理。
@@ -118,8 +119,9 @@ def main():
     c.execute("INSERT INTO boards(board_id,board_name,owner,participants,creator,archived,created_at,sort) VALUES(?,'x','','','admin',0,datetime('now'),0)", (bid,))
     c.execute("INSERT INTO board_config(board_id,dept_node_id,attr) VALUES(?,?, '日常')", (bid, did))
     col_key = bid + '::col1'
-    c.execute("INSERT INTO board_columns(col_key,column_id,board_id,column_name,created_at,creator,category,year,completion,nature)"
-              " VALUES(?,?,?,?,datetime('now'),'admin','年度重点工作','2026','open','日常')", (col_key, bid + '::COL1', bid, 'col1'))
+    # T-267i154（2026-12-04 口径）：拉取按**板块负责人**（m1 兼任本板块负责人）
+    c.execute("INSERT INTO board_columns(col_key,column_id,board_id,column_name,created_at,creator,category,year,completion,nature,owner)"
+              " VALUES(?,?,?,?,datetime('now'),'admin','年度重点工作','2026','open','日常',?)", (col_key, bid + '::COL1', bid, 'col1', P + 'm1'))
     card_id = P + 'card1'
     m1_name = P + 'm1'
     c.execute("INSERT INTO cards(card_id,board_id,board_name,column_id,column_name,card_name,owner,cc,creator,status,week_no,deleted,created,description)"
@@ -154,15 +156,12 @@ def main():
     st, b = req(tk['dh'], '/api/weekly/info')
     ok(b['ctx']['level'] == 4 and b['ctx']['reviewer']['account'] == P + 'cc2', '② 部门长链：审核人=中心文书', b.get('ctx'))
     st, b = req(tk['cc2'], '/api/weekly/info')
-    ok(b['ctx']['level'] == 5 and b['ctx']['reviewer']['account'] == P + 'g1', '② 中心文书链：审核人=总经理', b.get('ctx'))
-    st, b = req(tk['g1'], '/api/weekly/info')
-    ok(b['ctx']['level'] == 6 and b['ctx']['reviewer']['account'] == P + 'ch', '② 总经理链：审核人=中心负责人', b.get('ctx'))
-    st, b = req(tk['ch'], '/api/weekly/info')
-    ok(b['ctx']['level'] == 7 and not b['ctx']['reviewer'], '② 中心负责人：链末', b.get('ctx'))
+    ok(b['ctx']['level'] == 5 and not b['ctx']['reviewer'],
+       '② 中心文书：链末（T-267i92 五级链，无上级审核人）', b.get('ctx'))
 
-    # ③ 解锁门槛：组长在组员未提交前上推 → 409
-    st, b = req(tk['l1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
-    ok(st == 409, '③ 下级未提交时上推 409', b)
+    # ③ 下级未提交不再拦截上推（T-267i38 用户口径：仅提示不阻断）
+    st, b = req(tk['l1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P', 'src_card': card_id}], 'extras': ''})
+    ok(st == 200, '③ 下级未提交时上推不再 409（T-267i38 仅提示）', b)
 
     # ④ 组员拉取 = 快照
     st, b = req(tk['m1'], '/api/weekly/pull?week=' + urllib.request.quote(WEEK))
@@ -178,15 +177,16 @@ def main():
     card = db_read('SELECT card_name FROM cards WHERE card_id=?', (card_id,))
     ok(card and card[0]['card_name'] == '周报拉取测试事项', '④ 快照零回写：事项名原值保留', card)
 
-    # ⑤ 逐级上推 + 审核
-    chain = ['l1', 'c1', 'dh', 'cc2', 'g1']
+    # ⑤ 逐级上推（T-267i92 五级链，中心文书=链末；归档为独立环节）
+    chain = ['l1', 'c1', 'dh', 'cc2']
     for u in chain:
-        st, b = req(tk[u], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': u + ' 级附加说明'})
+        st, b = req(tk[u], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P', 'src_card': card_id}], 'extras': u + ' 级附加说明'})
         ok(st == 200, '⑤ %s 提交 200' % u, b)
-    st, b = req(tk['ch'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
-    ok(st == 200 and b.get('status') == 'archived', '⑤ 中心负责人提交=归档', b)
+    st, b = req(tk['cc2'], '/api/weekly/info')
+    ok(st == 200 and b['my'] and b['my']['status'] == 'submitted',
+       '⑤ 链末（中心文书）提交后 = submitted（不再自动归档）', b.get('my'))
     msgs = db_read("SELECT receiver, kind FROM messages WHERE kind='weekly_submit' AND receiver LIKE ? ESCAPE '~' ORDER BY id", (PAT,))
-    ok(len(msgs) >= 6, '⑤ 每级提交都产生 weekly_submit 通知', len(msgs))
+    ok(len(msgs) >= 3, '⑤ 每级提交都产生 weekly_submit 通知（链末无上级，不发）', len(msgs))
 
     # ⑥ 驳回：dh 驳回 c1（c1 需先重新提交——刚被归档链覆盖？c1 的报告是 submitted 态被 dh 审核了吗？
     # 上面 submit 链未做 review，直接再测驳回：把 c1 重置为 submitted 再驳回
