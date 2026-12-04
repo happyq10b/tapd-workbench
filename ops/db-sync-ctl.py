@@ -120,6 +120,7 @@ def cmd_pull(env="prod"):
             print(out[-500:])
             sys.exit(1)
     _pull_one(env, ts, dest, remote_snap, tmp if env == "dev" else None)
+    prune_snapshots(quiet=True)   # T-267i142：只保留最近 20 份
     return ts
 
 
@@ -170,6 +171,7 @@ def cmd_snaplocal():
     print("==> [2/2] 完成")
     print("  快照: data/db-snapshots/local_%s/app.db（%d bytes）" % (ts, size))
     print("  后续: 菜单 [3] 应用回本地开发；菜单 [4]/[6] 回滚到服务器")
+    prune_snapshots()             # T-267i142：只保留最近 20 份（打印删了什么）
     return ts
 
 
@@ -186,10 +188,35 @@ def snapshots():
     # #135 用户需求：按「拍摄时间」倒序，而不是目录名字母序 ——
     # 字母序会把 bak-local_ 排最前，来源混杂看不清时间线
     def ts_key(n):
-        m = re.search(r'(\d{8})_(\d{6})$', n)
+        # T-267i142：兼容 `_` 与 `-` 两种分隔（bak-local_20261113-000034 / domain_20261204-091821）
+        m = re.search(r'(\d{8})[-_](\d{6})$', n)
         return (m.group(1) + m.group(2)) if m else '000000000000000'
     out.sort(key=ts_key, reverse=True)
     return out
+
+
+# T-267i142（用户要求 2026-12-04）：本地快照**只保留最近 20 份**，多出来的自动删除。
+SNAP_KEEP = 20
+
+
+def prune_snapshots(keep=SNAP_KEEP, quiet=False):
+    """按拍摄时间保留最近 keep 份，删除更旧的。返回被删除的快照名列表。
+
+    只动 data/db-snapshots 下的本地目录，不涉及服务器。
+    """
+    names = snapshots()          # 已按拍摄时间 新→旧
+    if len(names) <= keep:
+        if not quiet:
+            print('==> 本地快照 %d 份（上限 %d），无需清理' % (len(names), keep))
+        return []
+    removed = names[keep:]
+    for nm in removed:
+        shutil.rmtree(os.path.join(SNAP_ROOT, nm), ignore_errors=True)
+    if not quiet:
+        print('==> 本地快照清理：保留最近 %d 份，删除 %d 份' % (keep, len(removed)))
+        for nm in removed:
+            print('    - %s' % nm)
+    return removed
 
 
 def snap_label(name):
@@ -199,7 +226,8 @@ def snap_label(name):
       prod_      服务器生产拉取    dev_        服务器开发拉取
       local_     本地拍摄          bak-local_  回滚前自动留底
     """
-    m = re.match(r'^(.+?)_(\d{8})_(\d{6})$', name)
+    # T-267i142：兼容 `-` 分隔命名（bak-local_20261113-000034 / domain_20261204-091821）
+    m = re.match(r'^(.+?)[_](\d{8})[-_](\d{6})$', name)
     if not m:
         return '其他', ''
     prefix, d, t = m.group(1), m.group(2), m.group(3)
@@ -267,6 +295,7 @@ def cmd_apply():
         src.backup(dst)
         dst.close(); src.close()
         print("==> [2/3] 当前本地库已留底: data/db-snapshots/bak-local_%s/" % ts)
+        prune_snapshots(quiet=True)   # T-267i142：只保留最近 20 份
 
     # ③ 替换
     shutil.copyfile(snap_db, LOCAL_DB)
@@ -537,6 +566,11 @@ def main():
         cmd_delete()
     elif cmd == "orgpush":
         cmd_orgpush()
+    elif cmd == "prune":
+        _keep = SNAP_KEEP
+        if len(sys.argv) > 2 and str(sys.argv[2]).isdigit():
+            _keep = int(sys.argv[2])
+        prune_snapshots(_keep)
     elif cmd == "snaplocal":
         cmd_snaplocal()
     else:
