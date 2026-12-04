@@ -35,6 +35,7 @@ if not exist "%VENV_PY%" (
 )
 
 :MENU
+set "BACK=MENU"
 echo.
 echo ================================================================
 echo   TAPD Workbench . DB Sync ^& Rollback
@@ -55,7 +56,7 @@ echo   [7] Rollback     本地快照回滚到服务器库（选：生产 / 开发）
 echo   [8] Org-Rollback 按架构部门回滚（核算/商务/总账/管理/资金/财务中心）
 echo.
 echo   --- 分域回滚（只回滚某一域，不动其他）---
-echo   [B] Domain-Snap  拍分域快照 / 按域回滚（人员/角色/架构/配置/看板/周报/综合）
+echo   [B] Domain       分域快照 / 按域回滚（可跨环境：本地/生产/开发）
 echo.
 echo   --- 快照删除 ---
 echo   [9] Delete       删除本地快照（只删本地，不影响服务器）
@@ -85,22 +86,32 @@ if "%PICK%"=="9" "%VENV_PY%" "%CTL_PY%" delete & goto :AFTER
 if "%PICK%"=="12" goto :DOMAIN
 goto :MENU
 :DOMAIN
+set "BACK=DOMAIN"
 echo.
 echo ================================================================
 echo   分域快照 / 按域回滚
 echo ================================================================
-echo   [1] Snap-Domain    拍一份分域快照（整库副本 + 各域行数，一份快照服务所有域）
-echo   [2] List-Domain    列出已有分域快照（含各域行数对比）
-echo   [3] Restore-Domain 选快照 + 域 → 只回滚该域
-echo   [4] Domains        查看域定义（哪些表属于哪个域 / 是否有表未归属）
-echo   [B] Back           返回主菜单
+echo   --- 拍分域快照（快照可来自任一环境）---
+echo   [1] Snap-Local   拍【本地库】的分域快照（8100 数据源）
+echo   [2] Snap-Prod    从【生产】拉一份分域快照（服务器不停服）
+echo   [3] Snap-Dev     从【开发】拉一份分域快照（服务器不停服）
 echo.
-choice /c 1234B /n /m "   Select: "
-if "%ERRORLEVEL%"=="5" goto :MENU
-if "%ERRORLEVEL%"=="4" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" domains & goto :AFTER
-if "%ERRORLEVEL%"=="3" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" restore & goto :AFTER
-if "%ERRORLEVEL%"=="2" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" list & goto :AFTER
-if "%ERRORLEVEL%"=="1" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" snap & goto :AFTER
+echo   --- 查看与回滚 ---
+echo   [4] List         列出已有分域快照（含来源环境与各域行数）
+echo   [5] Restore      按域回滚（目标环境可选：本地 / 生产 / 开发）
+echo   [6] Domains      查看域定义（哪些表属于哪个域 / 是否有表未归属）
+echo.
+echo   [B] Back         返回主菜单
+echo ================================================================
+echo.
+choice /c 123456B /n /m "   Select: "
+if "%ERRORLEVEL%"=="7" goto :MENU
+if "%ERRORLEVEL%"=="6" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" domains & goto :AFTER
+if "%ERRORLEVEL%"=="5" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" restore & goto :AFTER
+if "%ERRORLEVEL%"=="4" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" list & goto :AFTER
+if "%ERRORLEVEL%"=="3" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" snap dev & goto :AFTER
+if "%ERRORLEVEL%"=="2" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" snap prod & goto :AFTER
+if "%ERRORLEVEL%"=="1" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" snap local & goto :AFTER
 goto :DOMAIN
 
 :PULL_RELEASE
@@ -115,6 +126,7 @@ if "%MSNAP%"=="" goto :AFTER
 "%VENV_PY%" "%~dp0ops\release-snap-ctl.py" pull %MENV% %MSNAP%
 goto :AFTER
 :AUTOSNAP
+set "BACK=AUTOSNAP"
 echo.
 echo ================================================================
 echo   自动快照设置（服务器 crontab，每日定时拍摄生产库快照——仅生产）
@@ -162,10 +174,11 @@ goto :AFTER
 echo.
 echo   ------------------------------------------------------------
 echo.
-choice /c YN /n /m "   Back to menu? (Y/N): "
+choice /c YN /n /m "   回到上一级菜单？(Y/N): "
 set "AGAIN=%ERRORLEVEL%"
 if "%AGAIN%"=="2" goto :QUIT
-goto :MENU
+if "%BACK%"=="" set "BACK=MENU"
+goto :%BACK%
 
 :QUIT
 echo.
