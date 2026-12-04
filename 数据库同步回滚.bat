@@ -16,6 +16,12 @@ rem  [6] Org-Rollback 按架构部门回滚
 rem  [7] Delete     删除本地快照（只删本地）
 rem ================================================================
 
+rem
+rem  [B] Domain-Snap / Domain-Restore
+rem      分域快照与按域回滚：人员 / 角色 / 架构 / 字段配置 / 看板业务 / 周报 / 综合 / 小精灵
+rem      一份快照服务所有域；恢复时只替换所选域的表，范围外零接触
+rem      实现：ops\db-domain-ctl.py（域定义用 domains 子命令查看）
+
 cd /d "%~dp0"
 set "VENV_PY=%~dp0ops\.localvenv\Scripts\python.exe"
 set "CTL_PY=%~dp0ops\db-sync-ctl.py"
@@ -48,6 +54,9 @@ echo   [6] Apply        应用快照为本地开发环境数据源
 echo   [7] Rollback     本地快照回滚到服务器库（选：生产 / 开发）
 echo   [8] Org-Rollback 按架构部门回滚（核算/商务/总账/管理/资金/财务中心）
 echo.
+echo   --- 分域回滚（只回滚某一域，不动其他）---
+echo   [B] Domain-Snap  拍分域快照 / 按域回滚（人员/角色/架构/配置/看板/周报/综合）
+echo.
 echo   --- 快照删除 ---
 echo   [9] Delete       删除本地快照（只删本地，不影响服务器）
 echo.
@@ -59,7 +68,7 @@ echo.
 echo   [Q] Quit
 echo ================================================================
 echo.
-choice /c 123456789AQ /n /m "   Select: "
+choice /c 123456789AQB /n /m "   Select: "
 set "PICK=%ERRORLEVEL%"
 
 if "%PICK%"=="11" goto :QUIT
@@ -73,7 +82,27 @@ if "%PICK%"=="6" "%VENV_PY%" "%CTL_PY%" apply & goto :AFTER
 if "%PICK%"=="7" "%VENV_PY%" "%CTL_PY%" push & goto :AFTER
 if "%PICK%"=="8" "%VENV_PY%" "%CTL_PY%" orgpush & goto :AFTER
 if "%PICK%"=="9" "%VENV_PY%" "%CTL_PY%" delete & goto :AFTER
+if "%PICK%"=="12" goto :DOMAIN
 goto :MENU
+:DOMAIN
+echo.
+echo ================================================================
+echo   分域快照 / 按域回滚
+echo ================================================================
+echo   [1] Snap-Domain    拍一份分域快照（整库副本 + 各域行数，一份快照服务所有域）
+echo   [2] List-Domain    列出已有分域快照（含各域行数对比）
+echo   [3] Restore-Domain 选快照 + 域 → 只回滚该域
+echo   [4] Domains        查看域定义（哪些表属于哪个域 / 是否有表未归属）
+echo   [B] Back           返回主菜单
+echo.
+choice /c 1234B /n /m "   Select: "
+if "%ERRORLEVEL%"=="5" goto :MENU
+if "%ERRORLEVEL%"=="4" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" domains & goto :AFTER
+if "%ERRORLEVEL%"=="3" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" restore & goto :AFTER
+if "%ERRORLEVEL%"=="2" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" list & goto :AFTER
+if "%ERRORLEVEL%"=="1" "%VENV_PY%" "%~dp0ops\db-domain-ctl.py" snap & goto :AFTER
+goto :DOMAIN
+
 :PULL_RELEASE
 echo.
 choice /c PD /n /m "   环境（P=生产 / D=开发）: "
