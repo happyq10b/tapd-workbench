@@ -48,3 +48,6 @@ ops/backup_legacy_users_*.json
 github-recovery-codes.txt
 ops/_a.txt
 ops/_t260_stepB.py
+
+# 审计运行报告（本地生成）
+ops/audit_all_rules_*.json
