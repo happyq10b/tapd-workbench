@@ -46,7 +46,9 @@ JS = r'''
     window.ORG_FLAT=mk({1:[0,0,0,0],2:[0,0,0,0],3:[0,0,0,0]});
     window.WG_COLLAPSED=new Set();
     applyOrgDefaultFold();
-    ok(WG_COLLAPSED.size===3,'② 四个能力位全 false → 节点全部折叠',{n:WG_COLLAPSED.size});
+    ok(WG_COLLAPSED.size===2 && !WG_COLLAPSED.has(1),
+       '② 四个能力位全 false → 只有非根节点折叠（顶层中心始终展开）',
+       {n:WG_COLLAPSED.size,collapsed:Array.from(WG_COLLAPSED)});
 
     /* ③ 部分权限：只有 2 号（某部门）有管辖 */
     window.ORG_FLAT=mk({1:[0,0,0,0],2:[1,0,0,0],3:[0,0,0,0]});
@@ -54,7 +56,8 @@ JS = r'''
     applyOrgDefaultFold();
     ok(!WG_COLLAPSED.has(2),'③ 有管辖权限的节点 → 展开',{collapsed:Array.from(WG_COLLAPSED)});
     ok(WG_COLLAPSED.has(3),'③b 无权限的兄弟节点 → 折叠',{collapsed:Array.from(WG_COLLAPSED)});
-    ok(WG_COLLAPSED.size===2,'③c 折叠数量=2（1、3 号）',{n:WG_COLLAPSED.size});
+    ok(WG_COLLAPSED.size===1 && WG_COLLAPSED.has(3),
+       '③c 只有无权限的兄弟节点被折叠（根节点不折）',{n:WG_COLLAPSED.size});
 
     /* ④ 仅 can_config_bind */
     window.ORG_FLAT=mk({1:[0,0,0,0],2:[0,0,0,1]});
@@ -73,8 +76,30 @@ JS = r'''
     window.WG_COLLAPSED=new Set([99]);
     applyOrgDefaultFold();
     applyOrgDefaultFold();
-    ok(!WG_COLLAPSED.has(99)&&WG_COLLAPSED.size===1,'⑥ 重复调用幂等（先清空再重算）',
+    ok(!WG_COLLAPSED.has(99),'⑥ 重复调用幂等（脏 id 被清空）',
        {collapsed:Array.from(WG_COLLAPSED)});
+
+    /* ⑦ 真实场景（wwn：部门长，仅核算部有权限）——
+       期望：根展开、核算部及下属 5 组展开、其余 4 个部门折叠 */
+    window.ORG_FLAT=[
+      {id:1,parent_id:0,node_type:'center',name:'财务中心',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:2,parent_id:1,node_type:'dept',name:'管理部',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:3,parent_id:1,node_type:'dept',name:'总账部',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:4,parent_id:1,node_type:'dept',name:'核算部',in_my_scope:true,can_manage_node:false,can_add_child:true,can_config_bind:true},
+      {id:41,parent_id:4,node_type:'group',name:'费用组',in_my_scope:true,can_manage_node:false,can_add_child:true,can_config_bind:true},
+      {id:42,parent_id:4,node_type:'group',name:'收入组',in_my_scope:true,can_manage_node:false,can_add_child:true,can_config_bind:true},
+      {id:5,parent_id:1,node_type:'dept',name:'资金部',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false},
+      {id:6,parent_id:1,node_type:'dept',name:'商务部',in_my_scope:false,can_manage_node:false,can_add_child:false,can_config_bind:false}
+    ];
+    window.WG_COLLAPSED=new Set();
+    applyOrgDefaultFold();
+    var col=Array.from(WG_COLLAPSED).sort(function(a,b){return a-b;});
+    ok(!WG_COLLAPSED.has(1),'⑦ 顶层「财务中心」不折叠（否则整棵树只剩一行）',{collapsed:col});
+    ok(!WG_COLLAPSED.has(4)&&!WG_COLLAPSED.has(41)&&!WG_COLLAPSED.has(42),
+       '⑦b 有权限的核算部及其小组 → 展开',{collapsed:col});
+    ok(WG_COLLAPSED.has(2)&&WG_COLLAPSED.has(3)&&WG_COLLAPSED.has(5)&&WG_COLLAPSED.has(6),
+       '⑦c 无权限的其余 4 个部门 → 折叠',{collapsed:col});
+    ok(col.join(',')==='2,3,5,6','⑦d 折叠集合恰为 2,3,5,6',col);
 
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}
