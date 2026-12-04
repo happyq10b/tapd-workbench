@@ -140,7 +140,7 @@ echo   [3] 设置保留快照份数（每环境，超出自动删最旧）
 echo   [B] 返回主菜单
 echo.
 choice /c 123B /n /m "   Select: "
-if "%ERRORLEVEL%"=="4" goto :AFTER
+if "%ERRORLEVEL%"=="4" goto :MENU
 if "%ERRORLEVEL%"=="3" goto :AUTO_KEEP
 if "%ERRORLEVEL%"=="2" goto :AUTO_OFF
 if "%ERRORLEVEL%"=="1" goto :AUTO_ON

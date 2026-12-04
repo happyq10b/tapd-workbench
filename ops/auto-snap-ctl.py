@@ -86,6 +86,26 @@ def cmd_status():
         if "dev" in jobs:
             print("  开发快照: 每天 %s（⚠️ 历史遗留条目，#107 已废弃——off/on 可清除）" % jobs["dev"])
         print("  日志: %s" % LOG_PATH)
+        # 下次执行时间（按 crontab 的 HH:MM 推算；今天已过则明天）
+        try:
+            hh, mm = [int(x) for x in jobs["prod"].split(":")]
+            from datetime import datetime as _dt, timedelta as _td
+            now = _dt.now()
+            nt = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+            if nt <= now:
+                nt += _td(days=1)
+            print("  下次自动执行: %s %s（服务器本地时间）" % (nt.strftime("%m-%d"), nt.strftime("%H:%M")))
+        except Exception:
+            pass
+        # T-267i164：直接列出服务器最近的快照（自动/手动混排），便于确认「每天有没有拍」；
+        # 注意：自动快照只落服务器，本地【4】List 永远看不到它（设计如此）。
+        rc, out = ssh_run("ls -1dt /var/backups/tapd-workbench/release/prod/prod-* 2>/dev/null | head -6")
+        names = [os.path.basename(x.strip()) for x in out.splitlines() if x.strip()]
+        if names:
+            print("  服务器快照（最近 6 份，含自动/手动/发布）:")
+            for n in names:
+                print("    %s" % n)
+            print("  ⚠️ 保留份数不足时，每日自动快照会被手动/发布快照挤掉（[3] 可调大，建议 ≥14）")
     # #150 保留份数（服务器端每环境保留最近 N 份，超出自动删最旧）
     rc, out = ssh_run("/usr/local/bin/tapd retention")
     if out.strip():
