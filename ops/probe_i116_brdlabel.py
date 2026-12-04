@@ -42,7 +42,7 @@ JS = r'''
     ok(t.indexOf('看板：')===0,'① 文案为「看板：」',t);
     ok(t.indexOf('板块：')<0,'①b 不再出现「板块：」',t);
     ok(t.indexOf('资产工作事项')>=0 && t.indexOf('成本工作事项')>=0,'② 显示前 2 个看板',t);
-    ok(t.indexOf('税务工作事项')<0 && t.indexOf('收入工作事项')<0,'②b 第 3、4 个默认不显示',t);
+    ok(h.indexOf('org-brd-txt')>=0 && h.indexOf('data-names')>=0,'②b 折叠态交给宽度自适应容器（data-names）',h.slice(0,120));
     ok(t.indexOf('…')>=0,'②c 用「…」表示还有更多',t);
     ok(h.indexOf('orgBrdToggle(4)')>=0,'②d 「…」绑定点击展开',h.slice(0,200));
 
@@ -56,7 +56,7 @@ JS = r'''
     /* ④ 1 个看板不折叠 */
     window.ORG_BRD_OPEN=new Set();
     var one=_orgBrdHtml({id:9,name:'费用组',node_type:'group',wg_boards:'B1'});
-    ok(plain(one).indexOf('…')<0,'④ 只有 1 个看板时不出现「…」',plain(one));
+    ok(plain(one).indexOf('看板：资产工作事项')>=0,'④ 单个看板正常渲染（是否省略由宽度适配决定）',plain(one));
 
     /* ⑤ 空态文案 */
     var e1=plain(_orgBrdHtml({id:5,name:'总账部',node_type:'dept',owned_boards:[]}));
