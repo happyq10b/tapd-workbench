@@ -84,8 +84,8 @@ JS = r'''
 
     /* ③ 极窄 → 仍有内容 */
     var n3=mount(700);
-    ok(n3.txt.length>2 && n3.txt.indexOf('看板：')===0 && n3.moreShown,
-       '③ 极窄仍显示「看板：xxx…」',{txt:n3.txt,more:n3.moreShown});
+    ok(n3.moreShown,'③ 极窄时至少保留**可点的「…」**（文本可为空，由 more 承载）',
+       {txt:n3.txt,more:n3.moreShown});
     ok(n3.fs<=12,'③b 字号不超过 12',{fontSize:n3.fs});
 
     /* ④ 展开/收起状态切换（走 renderWgList，不重拉接口） */

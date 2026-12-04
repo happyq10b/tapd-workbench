@@ -101,6 +101,44 @@ JS = r'''
          {text:host3?host3.textContent.slice(-40):null});
     }
 
+    /* ⑥ 真正被截断的行：「…」必须可见、未被容器裁掉、可点开
+       —— 先把树容器窄化到 860px 模拟窄屏（宽屏下 5 个看板都放得下，不会截断） */
+    var wgBox=document.getElementById('wgList');
+    var _oldW=wgBox.style.width;
+    wgBox.style.width='860px';
+    renderWgList();
+    await sleep(400);
+    var truncated=null;
+    [].slice.call(document.querySelectorAll('#wgList .org-brd-txt')).forEach(function(el){
+      if(truncated)return;
+      var names=String(el.getAttribute('data-names')||'').split('').filter(Boolean);
+      if(names.length<2)return;
+      if(el.textContent.indexOf(names[names.length-1])<0)truncated=el;   /* 最后一个名称没显示 = 被截断 */
+    });
+    if(!truncated){
+      ok(false,'⑥ 未找到被截断的看板行（无法验证「…」可见性）',{rows:document.querySelectorAll('#wgList .org-brd').length});
+    }else{
+      var h=truncated.parentNode;
+      var m=h.querySelector('.org-brd-more');
+      var mr=m?m.getBoundingClientRect():null, hr=h.getBoundingClientRect();
+      ok(!!m&&getComputedStyle(m).display!=='none','⑥ 截断行有**可见**的「…」',
+         {txt:truncated.textContent});
+      ok(mr&&mr.right<=hr.right+1,'⑥b 「…」未被容器裁掉（在可视区内）',
+         {moreRight:mr?Math.round(mr.right):null,hostRight:Math.round(hr.right)});
+      if(m){
+        var rowId=h.closest('.org-node-row').getAttribute('data-org-id');
+        m.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+        await sleep(350);
+        var h2=document.querySelector('#wgList .org-node-row[data-org-id="'+rowId+'"] .org-brd');
+        ok(h2&&h2.textContent.indexOf('收起')>=0,'⑥c 点截断行的「…」→ 展开成功',
+           {text:h2?h2.textContent.slice(-60):null});
+      }
+    }
+
+    wgBox.style.width=_oldW;
+    renderWgList();
+    await sleep(200);
+
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}
 })()
