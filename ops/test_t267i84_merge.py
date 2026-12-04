@@ -124,7 +124,7 @@ def main():
         st, b = req(tk, '/api/weekly/save?role=group_leader', 'POST', {
             'week': WEEK, 'report_id': rid,
             'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I',
-                         'progress': 'x' * 9001, 'src_card': '', 'src_name': ''}],
+                         'progress': 'x' * 9001, 'src_card': 'T104_CARD', 'src_name': ''}],
             'extras': ''})
         ok(st == 400, '③ 超限进展被服务端拒绝（400）', (st, b))
         ok('超出' in str(b.get('detail', '')), '③ 提示含超出字数', b.get('detail'))
@@ -137,7 +137,7 @@ def main():
         st, b = req(tk, '/api/weekly/save?role=group_leader', 'POST', {
             'week': WEEK, 'report_id': rid,
             'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I',
-                         'progress': 'y' * 9000, 'src_card': '', 'src_name': ''}],
+                         'progress': 'y' * 9000, 'src_card': 'T104_CARD', 'src_name': ''}],
             'extras': ''})
         ok(st == 200, '④ 恰好等于上限可通过', (st, b))
         rows3 = db_read("SELECT progress FROM weekly_report_items WHERE report_id=? ORDER BY seq", (rid,))
@@ -147,7 +147,7 @@ def main():
         # ⑤ 超限事项/板块同样被拒
         for fld, label in (('item', '事项'), ('board', '板块')):
             row = {'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P',
-                   'src_card': '', 'src_name': ''}
+                   'src_card': 'T104_CARD', 'src_name': ''}
             row[fld] = 'z' * (1001 if fld == 'item' else 501)
             st, b = req(tk, '/api/weekly/save?role=group_leader', 'POST', {
                 'week': WEEK, 'report_id': rid, 'content': [row], 'extras': ''})
@@ -158,7 +158,7 @@ def main():
         st, b = req(tk, '/api/weekly/submit?role=group_leader', 'POST', {
             'week': WEEK, 'report_id': 0,
             'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I',
-                         'progress': 'w' * 9001, 'src_card': '', 'src_name': ''}],
+                         'progress': 'w' * 9001, 'src_card': 'T104_CARD', 'src_name': ''}],
             'extras': ''})
         ok(st == 400, '⑥ 超限内容提交被拒', (st, b))
     finally:

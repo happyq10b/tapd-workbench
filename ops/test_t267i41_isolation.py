@@ -103,7 +103,7 @@ def main():
     c.commit()
     c.close()
     tk = {u: make_token(P + u) for u in ('x', 'm1', 'cc', 'dh', 'n1', 'n2')}
-    ROW = [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}]
+    ROW = [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P', 'src_card': 'TCARD'}]
     try:
         # ① x 以组长身份提交 → lvl2 正式件 submitted
         st, b = req(tk['x'], '/api/weekly/submit?role=group_leader', 'POST', {'week': WEEK, 'content': ROW, 'extras': ''})

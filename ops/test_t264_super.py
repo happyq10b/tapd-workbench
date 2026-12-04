@@ -97,16 +97,16 @@ def main():
     tk_super = make_token('admin')
 
     # 夹具：m1 提交（带两行来源标注）；再存一份草稿（不应出现在任何他人列表）
-    rows = [{'category': '年度重点工作', 'board': 'B1', 'item': '事项A', 'progress': 'P1', 'src_name': '来源甲;来源乙'},
-            {'category': '年度重点工作', 'board': 'B1', 'item': '事项B', 'progress': 'P2', 'src_name': '来源甲'}]
+    rows = [{'category': '年度重点工作', 'board': 'B1', 'item': '事项A', 'progress': 'P1', 'src_name': '来源甲;来源乙', 'src_card': 'TCARD'},
+            {'category': '年度重点工作', 'board': 'B1', 'item': '事项B', 'progress': 'P2', 'src_name': '来源甲', 'src_card': 'TCARD'}]
     st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': rows, 'extras': '备注X'})
     rid_draft = b.get('report_id', 0)
     st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': rows, 'extras': '备注X'})
     ok(st == 200, '夹具 m1 提交 200', b)
     rid_off = b.get('report_id', 0)
-    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/save', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P', 'src_card': 'TCARD'}], 'extras': ''})
     ok(st == 200 and b.get('status') == 'draft', '夹具 m1 再存草稿', b)
-    st, b = req(tk['x'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
+    st, b = req(tk['x'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P', 'src_card': 'TCARD'}], 'extras': ''})
     ok(st == 200, '夹具 x(组长) 提交 200', b)
 
     # ① 超管视角：role=group_leader → children=x 的非草稿件；own 仅本人
