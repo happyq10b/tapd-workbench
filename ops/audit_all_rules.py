@@ -390,6 +390,26 @@ def main():
     R.add('B10', 'ERROR', '任命岗位与节点类型匹配', role_node_bad)
     R.add('B11', 'ERROR', '同人同节点同岗位不重复任命', dup_appt)
 
+    # T-267i163：负责人自动从参与人除名（互斥不变量）
+    b12, b13 = [], []
+    for b in boards.values():
+        if skip(b['board_id']) or exempt(b['board_id']):
+            continue
+        ow = (b.get('owner') or '').strip()
+        if ow and ow in {x.strip() for x in (b.get('participants') or '').split(',') if x.strip()}:
+            b12.append([b.get('board_name', b['board_id']), '负责人 %s 同时出现在参与人' % n_of(ow)])
+    for x in cols:
+        bid = x['board_id']
+        if skip(bid) or exempt(bid):
+            continue
+        ow = (x.get('owner') or '').strip()
+        parts = {a.strip() for a in (x.get('participants') or '').split(',') if a.strip()}
+        if ow and ow in parts:
+            b13.append(['%s / %s' % ((boards.get(bid) or {}).get('board_name', ''), x['column_name']),
+                        '负责人 %s 同时出现在参与人' % n_of(ow)])
+    R.add('B12', 'ERROR', '看板负责人不在参与人中', b12)
+    R.add('B13', 'ERROR', '板块负责人不在参与人中', b13)
+
     # ---------------- C. 时间与枚举 ----------------
     t_begin, t_due, t_order, t_week, t_cat, t_nat, t_comp, t_done, t_year = ([] for _ in range(9))
     for x in cols:
@@ -482,6 +502,18 @@ def main():
     R.add('C16', 'ERROR', '事项周数格式合法且升序', k_wk)
     R.add('C17', 'ERROR', '事项开始 ≤ 截止', k_ord)
     R.add('C18', 'ERROR', '子事项时间在父事项范围内', k_sub)
+
+    # T-267i163：事项负责人不在参与人中（互斥不变量）
+    k_excl = []
+    for x in cards:
+        if skip(x['board_id']) or exempt(x['board_id']):
+            continue
+        ov = set(split_list(x.get('owner'))) & set(split_list(x.get('cc')))
+        if ov:
+            b = boards.get(x['board_id']) or {}
+            k_excl.append(['%s / %s' % (b.get('board_name', ''), x.get('card_name') or x['card_id']),
+                           '负责人同时出现在参与人：%s' % '、'.join(sorted(ov))])
+    R.add('C19', 'ERROR', '事项负责人不在参与人中', k_excl)
 
     # ---------------- D. 看板与架构 ----------------
     d_dept, d_arch, d_meta = [], [], []
