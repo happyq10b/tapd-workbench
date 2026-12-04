@@ -107,31 +107,19 @@ JS = r'''
     ok(openHtml.indexOf('收起')>=0,'⑤ 展开态提供「收起」',openHtml.slice(-80));
     ok(openHtml.indexOf('…')<0 && foldHtml.indexOf('…')>=0,'⑤b 展开无「…」/折叠有「…」');
 
-    /* ⑥⑦⑧⑨ 长按编辑 */
+    /* ⑥⑦ 编辑入口（T-267i126：单击即进入编辑；点行仍只预览） */
     var ed={edit:0,sel:0};
     window.editWg=function(){ed.edit++;};
     window.selectOrgNode=function(){ed.sel++;};
     function ev(){return {stopPropagation:function(){}};}
 
-    orgEditPress(ev(),7);
-    await sleep(700);
-    ok(ed.edit===1,'⑥ 长按 550ms → 进入编辑（editWg 调用 1 次）',ed);
+    orgEditClick(ev(),7);
+    ok(ed.edit===1,'⑥ 点【编辑】按钮 → 进入编辑（editWg 1 次）',ed);
+    ok(ed.sel===0,'⑥b 点【编辑】不会走预览分支',ed);
 
     ed={edit:0,sel:0};
-    orgEditPress(ev(),8);
-    orgEditRelease();               /* 立刻松开 = 短按 */
-    await sleep(700);
-    ok(ed.edit===0,'⑦ 短按松开 → 不进入编辑',ed);
-
-    ed={edit:0,sel:0};
-    orgEditClick(ev(),9);
-    ok(ed.sel===1 && ed.edit===0,'⑧ 单击（未长按）→ 只预览（selectOrgNode 1 次）',ed);
-
-    ed={edit:0,sel:0};
-    orgEditPress(ev(),10);
-    await sleep(700);               /* 长按触发编辑 */
-    orgEditClick(ev(),10);          /* 长按后浏览器仍会派发 click */
-    ok(ed.edit===1 && ed.sel===0,'⑨ 长按后随后的 click 不再触发预览',ed);
+    selectOrgNode(9);
+    ok(ed.sel===1&&ed.edit===0,'⑦ 点行本身 → 只预览（不进编辑）',ed);
 
     box.innerHTML='';
     box.style.width='';
