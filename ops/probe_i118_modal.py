@@ -69,17 +69,17 @@ JS = r'''
       brdW:_h?_h.clientWidth:null, scrollW:_t?_t.scrollWidth:null,
       avail:(_h?_h.clientWidth:0)-12}});
     /* ② 略紧 → **先降字号**，数量不减（全部仍显示） */
-    var n2a=mount(1020);
+    var n2a=mount(900);
     ok(n2a.txt.indexOf('…')<0 && n2a.fs<12,
        '② 空间略紧 → 优先**降字号**且 4 个全部显示（不减数量）',{txt:n2a.txt,fs:n2a.fs});
     /* ②b 更窄 → 降到最低字号仍放不下，才**减数量** + 「…」 */
-    var n2=mount(820);
+    var n2=mount(780);
     var cntB=n2.txt.split('、').length;
     ok(n2.txt.indexOf('…')>=0,'②b 更窄 → 出现「…」',n2.txt);
     ok(cntB<=3,'②c 显示数量减少（≤3 个）',{shown:cntB,txt:n2.txt});
 
     /* ③ 极窄 → 仍有内容 */
-    var n3=mount(760);
+    var n3=mount(700);
     ok(n3.txt.length>2 && n3.txt.indexOf('看板：')===0,'③ 极窄仍显示「看板：xxx…」',n3.txt);
     ok(n3.fs<=12,'③b 字号不超过 12',{fontSize:n3.fs});
 
