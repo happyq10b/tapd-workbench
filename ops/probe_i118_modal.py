@@ -55,13 +55,17 @@ JS = r'''
         +'</span><span class="orgc-ops"></span></div>';
       _orgBrdAutoFit();
       var el=box.querySelector('.org-brd-txt');
-      return {el:el,txt:el?el.textContent:'',fs:el?parseFloat(getComputedStyle(el).fontSize):0};
+      /* T-267i124：省略号在 .org-brd-more（兄弟元素）里，取父容器文本才能看到「…」 */
+      var hostEl=box.querySelector('.org-brd');
+      var moreEl=hostEl?hostEl.querySelector('.org-brd-more'):null;
+      return {el:el,txt:el?el.textContent:'',fs:el?parseFloat(getComputedStyle(el).fontSize):0,
+              moreShown:!!moreEl&&getComputedStyle(moreEl).display!=='none'};
     }
 
     /* ① 宽 → 全显示 */
     var w=mount(1200);
-    ok(w.txt.indexOf('资产工作事项')>=0&&w.txt.indexOf('收入工作事项')>=0&&w.txt.indexOf('…')<0,
-       '① 宽度充足 → 4 个看板全部显示、无省略号',w.txt);
+    ok(w.txt.indexOf('资产工作事项')>=0&&w.txt.indexOf('收入工作事项')>=0&&!w.moreShown,
+       '① 宽度充足 → 4 个看板全部显示、不显示省略号',{txt:w.txt,more:w.moreShown});
 
     var _h=box.querySelector('.org-brd'), _t=box.querySelector('.org-brd-txt');
     out.push({ok:true,msg:'诊断：宽度链路',detail:{boxW:box.clientWidth,
@@ -75,12 +79,13 @@ JS = r'''
     /* ②b 更窄 → 降到最低字号仍放不下，才**减数量** + 「…」 */
     var n2=mount(780);
     var cntB=n2.txt.split('、').length;
-    ok(n2.txt.indexOf('…')>=0,'②b 更窄 → 出现「…」',n2.txt);
+    ok(n2.moreShown,'②b 更窄 → 出现「…」（more 可见）',{txt:n2.txt,more:n2.moreShown});
     ok(cntB<=3,'②c 显示数量减少（≤3 个）',{shown:cntB,txt:n2.txt});
 
     /* ③ 极窄 → 仍有内容 */
     var n3=mount(700);
-    ok(n3.txt.length>2 && n3.txt.indexOf('看板：')===0,'③ 极窄仍显示「看板：xxx…」',n3.txt);
+    ok(n3.txt.length>2 && n3.txt.indexOf('看板：')===0 && n3.moreShown,
+       '③ 极窄仍显示「看板：xxx…」',{txt:n3.txt,more:n3.moreShown});
     ok(n3.fs<=12,'③b 字号不超过 12',{fontSize:n3.fs});
 
     /* ④ 展开/收起状态切换（走 renderWgList，不重拉接口） */
