@@ -7,6 +7,9 @@
   · 事项字段：card_name / status(done|progressing|notstarted|open) / status_name(已完成|进行中|未完成) /
     creator / owner(姓名;分隔) / cc / begin / due / completed / description / b_sort / week_no
 
+⚠️ **类别必须取自前端枚举**（`#c_category`）：年度重点工作 / 业财融合工作 / 财务数智化工作 / 其他重点工作；
+   性质只能是 日常 / 专项；完成度只能是 open / progressing / done。写入非枚举值会导致筛选永远匹配不到。
+
 覆盖场景（在每个板块的 note 里标注）：
   正常 / 空板块 / 重复项(同名) / 相似项(原名近似) / 长文本(超长标题或描述) / 特殊字符(& < > " ' % #)
 
@@ -47,12 +50,12 @@ DATA = {
                  {'name': '预算执行偏差分析（1-8月）', 'status': 'open', 'owner': '戴思远',
                   'begin': '2026-09-05', 'due': '', 'completed': '', 'desc': '待预算定稿后启动。'},
              ]},
-            {'name': '同业对标研究', 'nature': '专项', 'category': '业财融合',
+            {'name': '同业对标研究', 'nature': '专项', 'category': '业财融合工作',
              'owner': 'llq', 'participants': 'llq', 'due_date': '', 'note': '空板块（无事项）',
              'cards': []},
         ],
         '数智化工作事项': [
-            {'name': '报表自动化', 'nature': '专项', 'category': '数智化',
+            {'name': '报表自动化', 'nature': '专项', 'category': '财务数智化工作',
              'owner': 'dsy', 'participants': 'dsy,wtt', 'due_date': '2026-07-31', 'note': '正常',
              'cards': [
                  {'name': '管理报表取数脚本重构（Erp→BI）', 'status': 'progressing', 'owner': '戴思远',
@@ -62,13 +65,13 @@ DATA = {
                  {'name': 'BI 看板搭建（经营驾驶舱）', 'status': 'notstarted', 'owner': '吴婷婷',
                   'begin': '2026-07-01', 'due': '2026-07-31', 'completed': '', 'desc': ''},
              ]},
-            {'name': '系统上线支持', 'nature': '专项', 'category': '数智化',
+            {'name': '系统上线支持', 'nature': '专项', 'category': '财务数智化工作',
              'owner': 'dsy', 'participants': 'dsy', 'due_date': '2026-08-31', 'note': '相似项（与「报表自动化」同域不同事）',
              'cards': [
                  {'name': '财务共享系统切换用户培训', 'status': 'notstarted', 'owner': '戴思远',
                   'begin': '2026-08-01', 'due': '2026-08-20', 'completed': '', 'desc': ''},
              ]},
-            {'name': '数据治理', 'nature': '日常', 'category': '数智化',
+            {'name': '数据治理', 'nature': '日常', 'category': '财务数智化工作',
              'owner': 'dsy', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
              'cards': []},
         ],
@@ -112,7 +115,7 @@ DATA = {
              ]},
         ],
         'T260owner校验测试板块': [
-            {'name': '边界与特殊字符', 'nature': '专项', 'category': '其他重点',
+            {'name': '边界与特殊字符', 'nature': '专项', 'category': '其他重点工作',
              'owner': 'wwn', 'participants': 'wwn', 'due_date': '2026-12-31',
              'note': '特殊字符 + 长文本描述',
              'cards': [
@@ -213,7 +216,7 @@ DATA = {
             {'name': '票据管理', 'nature': '日常', 'category': '年度重点工作',
              'owner': 'dsy', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
              'cards': []},
-            {'name': '跨境结算', 'nature': '专项', 'category': '业财融合',
+            {'name': '跨境结算', 'nature': '专项', 'category': '业财融合工作',
              'owner': 'lsy', 'participants': 'lsy', 'due_date': '2026-07-31', 'note': '特殊字符',
              'cards': [
                  {'name': '跨境付汇（USD/EUR）单据合规审核', 'status': 'notstarted', 'owner': '李思远',
@@ -285,7 +288,7 @@ DATA = {
                  {'name': '航线运价表更新（6月）', 'status': 'done', 'owner': '庄文婷',
                   'begin': '2026-06-01', 'due': '2026-06-05', 'completed': '2026-06-04 09:30:00', 'desc': ''},
              ]},
-            {'name': '计费规则', 'nature': '专项', 'category': '数智化',
+            {'name': '计费规则', 'nature': '专项', 'category': '财务数智化工作',
              'owner': 'zwt', 'participants': 'zwt', 'due_date': '2026-09-30', 'note': '长文本（超长描述 + 特殊字符）',
              'cards': [
                  {'name': '滞期费/速遣费计费规则梳理（含 <免箱期> 例外）', 'status': 'progressing',
