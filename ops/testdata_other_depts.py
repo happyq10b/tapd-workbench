@@ -52,7 +52,13 @@ DATA = {
              ]},
             {'name': '同业对标研究', 'nature': '专项', 'category': '业财融合工作',
              'owner': 'llq', 'participants': 'llq', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [
+                 {'name': '同业毛利率对比分析', 'status': 'progressing', 'owner': '计涛涛',
+                  'begin': '2026-06-01', 'due': '2026-06-30', 'completed': '',
+                  'desc': '选取 3 家同业公司对比毛利率与费用率。'},
+                 {'name': '行业趋势简报', 'status': 'notstarted', 'owner': '柯培琳',
+                  'begin': '2026-07-01', 'due': '2026-07-31', 'completed': '', 'desc': ''},
+             ]},
         ],
         '数智化工作事项': [
             {'name': '报表自动化', 'nature': '专项', 'category': '财务数智化工作',
@@ -73,7 +79,7 @@ DATA = {
              ]},
             {'name': '数据治理', 'nature': '日常', 'category': '财务数智化工作',
              'owner': 'dsy', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [{'name': '板块工作梳理', 'status': 'progressing', 'owner': '—', 'begin': '2026-06-01', 'due': '', 'completed': '', 'desc': '待补充。'}]},
         ],
         '内控工作事项': [
             {'name': '内控自评', 'nature': '专项', 'category': '年度重点工作',
@@ -173,7 +179,7 @@ DATA = {
              ]},
             {'name': '科目体系维护', 'nature': '日常', 'category': '年度重点工作',
              'owner': 'wtt', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [{'name': '板块工作梳理', 'status': 'progressing', 'owner': '—', 'begin': '2026-06-01', 'due': '', 'completed': '', 'desc': '待补充。'}]},
         ],
     },
     '资金部': {
@@ -215,7 +221,7 @@ DATA = {
              ]},
             {'name': '票据管理', 'nature': '日常', 'category': '年度重点工作',
              'owner': 'dsy', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [{'name': '板块工作梳理', 'status': 'progressing', 'owner': '—', 'begin': '2026-06-01', 'due': '', 'completed': '', 'desc': '待补充。'}]},
             {'name': '跨境结算', 'nature': '专项', 'category': '业财融合工作',
              'owner': 'lsy', 'participants': 'lsy', 'due_date': '2026-07-31', 'note': '特殊字符',
              'cards': [
@@ -244,7 +250,7 @@ DATA = {
              ]},
             {'name': '催收跟进', 'nature': '日常', 'category': '年度重点工作',
              'owner': 'hym', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [{'name': '板块工作梳理', 'status': 'progressing', 'owner': '—', 'begin': '2026-06-01', 'due': '', 'completed': '', 'desc': '待补充。'}]},
         ],
         '应付工作事项': [
             {'name': '应付账款核对', 'nature': '日常', 'category': '年度重点工作',
@@ -262,7 +268,7 @@ DATA = {
              ]},
             {'name': '供应商对账', 'nature': '日常', 'category': '年度重点工作',
              'owner': 'wtt', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [{'name': '板块工作梳理', 'status': 'progressing', 'owner': '—', 'begin': '2026-06-01', 'due': '', 'completed': '', 'desc': '待补充。'}]},
         ],
         '稽核工作事项': [
             {'name': '单据稽核', 'nature': '日常', 'category': '年度重点工作',
@@ -301,7 +307,7 @@ DATA = {
              ]},
             {'name': '账单出具', 'nature': '日常', 'category': '年度重点工作',
              'owner': 'hym', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [{'name': '板块工作梳理', 'status': 'progressing', 'owner': '—', 'begin': '2026-06-01', 'due': '', 'completed': '', 'desc': '待补充。'}]},
         ],
         '船管工作事项': [
             {'name': '船舶台账', 'nature': '日常', 'category': '年度重点工作',
@@ -332,7 +338,7 @@ DATA = {
              ]},
             {'name': '制度与流程', 'nature': '专项', 'category': '年度重点工作',
              'owner': 'zwt', 'participants': '', 'due_date': '', 'note': '空板块（无事项）',
-             'cards': []},
+             'cards': [{'name': '板块工作梳理', 'status': 'progressing', 'owner': '—', 'begin': '2026-06-01', 'due': '', 'completed': '', 'desc': '待补充。'}]},
         ],
     },
 }
