@@ -20,15 +20,15 @@ js = open(os.path.join(ROOT, 'ops', 'text_limits_page.src.js'), encoding='utf-8'
 
 s = open(IDX, encoding='utf-8').read()
 
-BEG = '/* ===== T-267i91 BEGIN 内联块 ===== */'
-END = '/* ===== T-267i91 END 内联块 ===== */'
+BEG = '<!-- ===== T-267i91 BEGIN 内联块 ===== -->'
+END = '<!-- ===== T-267i91 END 内联块 ===== -->'
 
 block = (BEG + '\n'
-         + '/* ① 字段注册表（系统唯一真源 · 与后端 app/text_limits.py 同 key 集合） */\n'
+         + '<!-- ① 字段注册表（系统唯一真源 · 与后端 app/text_limits.py 同 key 集合） -->\n'
          + '<script>\n' + reg + '</script>\n'
-         + '/* ② 配置页样式 */\n'
+         + '<!-- ② 配置页样式 -->\n'
          + '<style>\n' + css + '</style>\n'
-         + '/* ③ 配置页逻辑 */\n'
+         + '<!-- ③ 配置页逻辑 -->\n'
          + '<script>\n' + js + '</script>\n'
          + END)
 
