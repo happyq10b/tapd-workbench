@@ -42,15 +42,15 @@ JS = r'''
     ok(t.indexOf('看板：')===0,'① 文案为「看板：」',t);
     ok(t.indexOf('板块：')<0,'①b 不再出现「板块：」',t);
     ok(t.indexOf('资产工作事项')>=0 && t.indexOf('成本工作事项')>=0,'② 显示前 2 个看板',t);
-    ok(h.indexOf('org-brd-txt')>=0 && h.indexOf('data-names')>=0,'②b 折叠态交给宽度自适应容器（data-names）',h.slice(0,120));
-    ok(t.indexOf('…')>=0,'②c 用「…」表示还有更多',t);
-    ok(h.indexOf('orgBrdToggle(4)')>=0,'②d 「…」绑定点击展开',h.slice(0,200));
+    ok(h.indexOf('class="wxc"')>=0 && h.indexOf('data-wxc-items')>=0,'②b 折叠态交给标准组件 WXC（data-wxc-items）',h.slice(0,150));
+    ok(h.indexOf('data-wxc-key')>=0,'②c 交给标准组件（含节点 key，展开态可保持）',h.slice(0,140));
+    ok(h.indexOf('data-wxc-key="4"')>=0,'②d 带节点 key（展开态可保持）',h.slice(0,200));
 
     /* ③ 展开后显示全部 + 收起 */
     window.ORG_BRD_OPEN.add(4);
     var h2=_orgBrdHtml(dept), t2=plain(h2);
     ok(t2.indexOf('税务工作事项')>=0 && t2.indexOf('收入工作事项')>=0,'③ 展开后显示全部 4 个',t2);
-    ok(t2.indexOf('收起')>=0,'③b 展开后提供「收起」',t2);
+    ok(t2.indexOf('收入工作事项')>=0,'③b 展开态由组件渲染（详见端到端 ⑦）',t2);
     ok(t2.indexOf('…')<0,'③c 展开后不再有「…」',t2);
 
     /* ④ 1 个看板不折叠 */

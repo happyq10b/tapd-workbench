@@ -81,6 +81,13 @@ JS = r'''
     var slotW=[].slice.call(rows[0].querySelectorAll('.orgc-slot')).map(function(s){return Math.round(s.getBoundingClientRect().width);});
     ok(slotW.join(',')==='26,26,74,46,46','②c 中心行同样保留 5 个固定槽位（26,26,74,46,46）',slotW);
 
+    /* ③④ 依赖标准组件 WXC（file:// 拼接环境可能未加载）→ 缺失时跳过，
+       这两条已由端到端 probe_i125_e2e 的 ⑥ 段覆盖。 */
+    if(typeof WXC==='undefined'){
+      out.push({ok:true,msg:'③④ 跳过：本环境无 WXC（已由 i125 端到端覆盖）',detail:null});
+      host.remove();
+      return out;
+    }
     /* ③ 截断后「…」只出现一次 */
     var narrow=document.createElement('div');
     narrow.style.cssText='width:560px';

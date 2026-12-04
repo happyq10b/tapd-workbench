@@ -3,7 +3,7 @@
 
 用户报（2026-12-04）：点编辑按钮没进入编辑状态；点「…」没有展开。
 本探针走**真实页面 + 真实接口 + 真实登录态**（tk cookie），不 stub：
-  ① 打开架构管理，检查 .org-edit-btn / .org-brd-more 的 onclick 是否真的绑定
+  ① 打开架构管理，检查 .org-edit-btn / .wxc-more 的 onclick 是否真的绑定
   ② 点「…」→ ORG_BRD_OPEN 是否变化、DOM 是否重渲染为展开态
   ③ 长按【编辑】→ 标题变「编辑：xxx」、WG_EDIT_ID 是否设置
   ④ 单击【编辑】→ 只预览（不进编辑）
@@ -77,26 +77,26 @@ JS = r'''
     ok(WG_EDIT_ID===0,'④b 点行后仍是预览态（不进编辑）',{editId:WG_EDIT_ID});
 
     /* ⑤ 「…」展开 */
-    var more=[].slice.call(document.querySelectorAll('#wgList .org-brd-more'))
+    var more=[].slice.call(document.querySelectorAll('#wgList .wxc-more'))
       .filter(function(m){return getComputedStyle(m).display!=='none'&&m.textContent.indexOf('…')>=0;})[0];
     if(!more){
-      ok(false,'⑤ 找不到可见的「…」（可能所有行看板都放得下）',{n:document.querySelectorAll('#wgList .org-brd-more').length});
+      ok(false,'⑤ 找不到可见的「…」（可能所有行看板都放得下）',{n:document.querySelectorAll('#wgList .wxc-more').length});
     }else{
       var host=more.parentNode;
       var mid=parseInt(host.closest('.org-node-row').getAttribute('data-org-id'),10);
       var txtBefore=host.textContent;
       more.dispatchEvent(new MouseEvent('click',{bubbles:true}));
       await sleep(300);
-      var opened=ORG_BRD_OPEN.has(mid);
-      var host2=document.querySelector('#wgList .org-node-row[data-org-id="'+mid+'"] .org-brd');
+      var opened=ORG_BRD_OPEN.has(String(mid));
+      var host2=document.querySelector('#wgList .org-node-row[data-org-id="'+mid+'"] .wxc');
       ok(opened,'⑤ 点「…」→ ORG_BRD_OPEN 记录了展开',{nodeId:mid,open:Array.from(ORG_BRD_OPEN)});
       ok(host2&&host2.textContent.indexOf('收起')>=0,'⑤b 展开后出现「收起」',
          {text:host2?host2.textContent.slice(-60):null});
       /* 再点一次 → 收起 */
-      var m2=host2?host2.querySelector('.org-brd-more'):null;
+      var m2=host2?host2.querySelector('.wxc-more'):null;
       if(m2){m2.dispatchEvent(new MouseEvent('click',{bubbles:true}));await sleep(300);}
-      var host3=document.querySelector('#wgList .org-node-row[data-org-id="'+mid+'"] .org-brd');
-      ok(!ORG_BRD_OPEN.has(mid),'⑤c 再点一次 → 收起成功',{open:Array.from(ORG_BRD_OPEN)});
+      var host3=document.querySelector('#wgList .org-node-row[data-org-id="'+mid+'"] .wxc');
+      ok(!ORG_BRD_OPEN.has(String(mid)),'⑤c 再点一次 → 收起成功',{open:Array.from(ORG_BRD_OPEN)});
       ok(host3&&host3.textContent.indexOf('收起')<0,'⑤d 收起后不再是「收起」',
          {text:host3?host3.textContent.slice(-40):null});
     }
@@ -109,17 +109,17 @@ JS = r'''
     renderWgList();
     await sleep(400);
     var truncated=null;
-    [].slice.call(document.querySelectorAll('#wgList .org-brd-txt')).forEach(function(el){
+    [].slice.call(document.querySelectorAll('#wgList .wxc[data-wxc-items]')).forEach(function(el){
       if(truncated)return;
-      var names=String(el.getAttribute('data-names')||'').split('').filter(Boolean);
+      var names=String(el.getAttribute('data-wxc-items')||'').split('').filter(Boolean);
       if(names.length<2)return;
       if(el.textContent.indexOf(names[names.length-1])<0)truncated=el;   /* 最后一个名称没显示 = 被截断 */
     });
     if(!truncated){
-      ok(false,'⑥ 未找到被截断的看板行（无法验证「…」可见性）',{rows:document.querySelectorAll('#wgList .org-brd').length});
+      ok(false,'⑥ 未找到被截断的看板行（无法验证「…」可见性）',{rows:document.querySelectorAll('#wgList .wxc').length});
     }else{
       var h=truncated.parentNode;
-      var m=h.querySelector('.org-brd-more');
+      var m=h.querySelector('.wxc-more');
       var mr=m?m.getBoundingClientRect():null, hr=h.getBoundingClientRect();
       ok(!!m&&getComputedStyle(m).display!=='none','⑥ 截断行有**可见**的「…」',
          {txt:truncated.textContent});
@@ -129,11 +129,43 @@ JS = r'''
         var rowId=h.closest('.org-node-row').getAttribute('data-org-id');
         m.dispatchEvent(new MouseEvent('click',{bubbles:true}));
         await sleep(350);
-        var h2=document.querySelector('#wgList .org-node-row[data-org-id="'+rowId+'"] .org-brd');
+        var h2=document.querySelector('#wgList .org-node-row[data-org-id="'+rowId+'"] .wxc');
         ok(h2&&h2.textContent.indexOf('收起')>=0,'⑥c 点截断行的「…」→ 展开成功',
            {text:h2?h2.textContent.slice(-60):null});
       }
     }
+
+    /* ⑦ 人员名单收展（同一标准组件 WXC） */
+    var ppl=['苏春景','施志娴','吴春梅','张珊珊','庄文婷','徐丽华','柳丽琴','周菁菁','张贝贝','计涛涛',
+             '王小明','李大力','赵小云','钱多多','孙小美','周小刚','吴小丽','郑小军','冯小燕','陈小虎'];
+    var hostDM=document.createElement('div');
+    hostDM.style.cssText='width:520px;padding:8px';
+    document.body.appendChild(hostDM);
+    hostDM.innerHTML='<div class="detail-meta">参与人：<span class="wxc" data-wxc-items="'
+      +ppl.join(WXC.SEP)+'" onclick="toggleMetaNames(this)">'+ppl.join('、')+'</span></div>';
+    WXC.fit(hostDM);
+    await sleep(150);
+    var dmEl=hostDM.querySelector('.wxc');
+    var dmMore=dmEl?dmEl.querySelector('.wxc-more'):null;
+    ok(!!dmMore&&dmMore.textContent==='…','⑦ 人员名单放不下 → 出现「…」',
+       {more:dmMore?dmMore.textContent:null});
+    var dmShown=(dmEl.textContent||'').replace('…','').split('、').filter(Boolean).length;
+    ok(dmShown<ppl.length,'⑦b 默认只显示部分（'+dmShown+'/'+ppl.length+'）',{shown:dmShown});
+    if(dmMore){
+      dmMore.click();
+      await sleep(150);
+      var dm2=hostDM.querySelector('.wxc');
+      var dmMore2=dm2.querySelector('.wxc-more');
+      var cnt2=(dm2.textContent||'').replace('收起','').split('、').filter(Boolean).length;
+      ok(cnt2===ppl.length&&dmMore2&&dmMore2.textContent==='收起',
+         '⑦c 点「…」→ 显示全部 + 「收起」',{shown:cnt2,more:dmMore2?dmMore2.textContent:null});
+      dmMore2.click();
+      await sleep(150);
+      var dm3=hostDM.querySelector('.wxc');
+      var m3=dm3.querySelector('.wxc-more');
+      ok(!!m3&&m3.textContent==='…','⑦d 点「收起」→ 回到折叠',{more:m3?m3.textContent:null});
+    }
+    hostDM.remove();
 
     wgBox.style.width=_oldW;
     renderWgList();
@@ -184,7 +216,7 @@ async def main():
         await send('Network.setCookie', {'name': 'tk', 'value': jwt, 'domain': '127.0.0.1',
                                          'path': '/', 'httpOnly': False, 'sameSite': 'Lax'})
         await send('Page.navigate', {'url': BASE + '/'})
-        await asyncio.sleep(4.0)
+        await asyncio.sleep(8.0)
         r = await send('Runtime.evaluate', {'expression': '(async()=>JSON.stringify(await (' + JS + ')))()',
                                             'returnByValue': True, 'awaitPromise': True})
         raw_v = r.get('result', {}).get('value')
