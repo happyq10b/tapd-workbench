@@ -448,6 +448,18 @@ def main():
             b14.append([n_of(acc), '隶属多个常规小组：%s' % '、'.join(names)])
     R.add('B14', 'ERROR', '每人只隶属一个常规小组（专项组不限）', b14)
 
+    # T-267i175（用户 2026-12-07）：部门长不兼任组长/组员（常规组、专项组都算）
+    _dh_set = {a['account'] for a in ctx['appts'] if a['role_key'] == 'dept_head' and a['account']}
+    b15 = []
+    for a in ctx['appts']:
+        if (a['role_key'] in ('member', 'group_leader')
+                and a['node_type'] in ('group', 'special')
+                and a['account'] in _dh_set):
+            rn = '组长' if a['role_key'] == 'group_leader' else '组员'
+            b15.append([n_of(a['account']),
+                        '部门长兼任「%s」%s' % ((ctx['nodes'].get(a['node_id']) or {}).get('name', ''), rn)])
+    R.add('B15', 'ERROR', '部门长不兼任组长/组员', b15)
+
     # ---------------- C. 时间与枚举 ----------------
     t_begin, t_due, t_order, t_week, t_cat, t_nat, t_comp, t_done, t_year = ([] for _ in range(9))
     for x in cols:

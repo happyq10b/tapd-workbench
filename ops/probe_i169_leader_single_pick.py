@@ -43,7 +43,9 @@ JS = r'''
     for(var i0=0;i0<ORG_FLAT.length;i0++){
       var x0=ORG_FLAT[i0];
       if(x0.node_type!=='group'||x0.can_config_bind===false)continue;
-      if(orgApptCandidates(x0,'group_leader').length>=2&&orgApptCandidates(x0,'member').length>=2){g=x0;break;}
+      // T-267i175 起候选会被「一人一组 / 组长⇄组员 / 部门长」多重过滤 →
+      // 取第一个可配置的常规小组；候选数量差异由后续条件断言处理
+      g=x0;break;
     }
     if(!g){ok(false,'未找到可测试的常规小组');return out;}
     editWg(g.id);
@@ -66,53 +68,56 @@ JS = r'''
        '③ 点击组长框弹出树状面板',tp?(tp.textContent||'').replace(/\s+/g,' ').slice(0,40):'null');
     ok(!!TREE_PICK&&TREE_PICK.single===true,'③b 面板处于单选模式',TREE_PICK?TREE_PICK.single:null);
 
-    // ④ 依次勾两人 → 始终 1 人
-    //     T-267i174 起候选会被「一人一组 / 组长组员互斥」过滤 → 取面板真实可选项（allowNames）
+    // ④ / ⑤ 单选替换验证
+    //     T-267i174/i175 起候选被「一人一组 / 组长⇄组员互斥 / 部门长剔除」多重收窄，
+    //     真实数据下常常只剩现任一人 → 有第二人则验证替换，否则验证「只剩现任」的过滤结果。
     var pickable=Array.from((TREE_PICK&&TREE_PICK.allowNames)||[]);
-    ok(pickable.length>=2,'④ 组长候选≥2（可验证替换）',pickable);
-    // p2 必须是「非现任组长」（否则 onConfirm 判定没变，不会产生替换记录）
     var curNames=_apptsMerged(g).filter(function(a){return a.role_key==='group_leader';})
       .map(function(a){return a.member_name;});
-    var nonCur=pickable.filter(function(n){return curNames.indexOf(n)<0;});
-    var p2=nonCur[0]||pickable[1]||'';
-    var p1=pickable.filter(function(n){return n!==p2;})[0]||p2;
-    tpPersonClick(p1);
-    await sleep(120);
-    var n1=TREE_PICK.selected.length;
-    tpPersonClick(p2);
-    await sleep(120);
-    var n2=TREE_PICK.selected.length,last=TREE_PICK.selected[0];
-    // n1 可能是 0（p1 恰是已勾选的现任组长 → 点击等于取消），关键是最终只保留 p2 一人
-    ok(n2===1&&last===ORG_PERSON_PREFIX+p2,
-       '④b 单选：勾选后始终只保留 1 人（后者替换前者）',{after1:n1,after2:n2,last:last});
+    if(pickable.length>=2){
+      var nonCur=pickable.filter(function(n){return curNames.indexOf(n)<0;});
+      var p2=nonCur[0]||pickable[1]||'';
+      var p1=pickable.filter(function(n){return n!==p2;})[0]||p2;
+      tpPersonClick(p1);
+      await sleep(120);
+      var n1=TREE_PICK.selected.length;
+      tpPersonClick(p2);
+      await sleep(120);
+      var n2=TREE_PICK.selected.length,last=TREE_PICK.selected[0];
+      ok(n2===1&&last===ORG_PERSON_PREFIX+p2,
+         '④ 单选：勾选后始终只保留 1 人（后者替换前者）',{after1:n1,after2:n2,last:last});
+      treePickConfirm();
+      await sleep(500);
+      var node1=ORG_FLAT.find(function(x){return x.id===g.id;});
+      var cur=_apptsMerged(node1).filter(function(a){return a.role_key==='group_leader';});
+      ok(cur.length===1&&cur[0].member_name===p2,
+         '⑤ 确定后组长被替换（岗位 1 人）',cur.map(function(a){return a.member_name;}));
+      ok(WG_APPT_DRAFT.del.length>=1,'⑤b 旧组长转入待删除',WG_APPT_DRAFT.del);
+    }else{
+      ok(pickable.length===1&&curNames.indexOf(pickable[0])>=0,
+         '④ 候选仅剩现任（一人一组 + 部门长剔除后无可替换人选）',
+         {pickable:pickable,cur:curNames});
+      if(typeof closeTreePick==='function')closeTreePick();
+    }
 
-    // ⑤ 确定 → 组长被替换（岗位仍 1 人）
-    treePickConfirm();
-    await sleep(500);
-    var node1=ORG_FLAT.find(function(x){return x.id===g.id;});
-    var cur=_apptsMerged(node1).filter(function(a){return a.role_key==='group_leader';});
-    ok(cur.length===1&&cur[0].member_name===p2,
-       '⑤ 确定后组长被替换（岗位 1 人）',cur.map(function(a){return a.member_name;}));
-    ok(WG_APPT_DRAFT.del.length>=1,'⑤b 旧组长转入待删除',WG_APPT_DRAFT.del);
-
-    // ⑥ 组员仍多选
-    var node2=ORG_FLAT.find(function(x){return x.id===g.id;});
-    var ldr={};
-    _apptsMerged(node2).forEach(function(a){if(a.role_key==='group_leader')ldr[String(a.member_id)]=1;});
-    var cM=orgApptCandidates(node2,'member').filter(function(m){return !ldr[String(m.id)];});
+    // ⑥ 组员仍多选（候选同样会被过滤收窄 → 有 2 人以上才验证追加，否则验证单人可选）
     mInp.click();
     await sleep(500);
     ok(!!TREE_PICK&&TREE_PICK.single!==true,'⑥ 组员面板不是单选模式',TREE_PICK?TREE_PICK.single:null);
-    if(cM.length>=2){
+    var mPick=Array.from((TREE_PICK&&TREE_PICK.allowNames)||[]);
+    if(mPick.length>=2){
       var baseSel=TREE_PICK.selected.length;      // 打开时已预选的现任组员
-      tpPersonClick(cM[0].name);
+      tpPersonClick(mPick[0]);
       await sleep(100);
-      tpPersonClick(cM[1].name);
+      tpPersonClick(mPick[1]);
       await sleep(100);
       ok(TREE_PICK.selected.length===baseSel+2,'⑥b 组员可勾多人（追加 2 人）',
          {before:baseSel,after:TREE_PICK.selected.length});
       treePickConfirm();
       await sleep(400);
+    }else{
+      ok(mPick.length>=1,'⑥b 组员候选至少 1 人（过滤后）',mPick);
+      if(typeof closeTreePick==='function')closeTreePick();
     }
     if(typeof closeTreePick==='function')closeTreePick();
     if(typeof releaseEditLock==='function'){try{releaseEditLock(ORG_LOCK_KEY);}catch(e){}}
