@@ -63,8 +63,8 @@ JS = r'''
         if(!el){bad.push(r.role_key+'(缺失)');return;}
         if(el.tagName!=='INPUT'||el.readOnly!==true)bad.push(r.role_key+'(非只读输入框)');
         var oc=(el.getAttribute('onclick')||'');
-        var want=r.unique_slot?'openOrgSinglePick':'openOrgMemberPick';
-        if(oc.indexOf(want)<0)bad.push(r.role_key+'(未绑定'+want+')');
+        // T-267i173：控件由 PersonFilter 组件渲染（onclick 走组件注册表）
+        if(oc.indexOf('PersonFilter.open')<0)bad.push(r.role_key+'(未绑定 PersonFilter)');
         var ph=el.placeholder||'';
         if(r.unique_slot&&ph.indexOf('\u5355\u9009')<0)bad.push(r.role_key+'(placeholder无单选)');
         if(!r.unique_slot&&ph.indexOf('\u591a\u9009')<0)bad.push(r.role_key+'(placeholder无多选)');
@@ -82,8 +82,9 @@ JS = r'''
       editWg(c.id);
       await sleep(300);
       var inpH=document.getElementById('g_appt_inp_center_head');
-      ok(!!inpH&&(inpH.getAttribute('onclick')||'').indexOf('openOrgSinglePick')>=0,
-         '② 中心负责人绑定单选组件',inpH?inpH.getAttribute('onclick'):'null');
+      ok(!!inpH&&(inpH.getAttribute('onclick')||'').indexOf('PersonFilter.open')>=0
+         &&(inpH.placeholder||'').indexOf('\u5355\u9009')>=0,
+         '② 中心负责人由 PersonFilter 渲染且提示单选',inpH?inpH.getAttribute('onclick'):'null');
       if(inpH){
         inpH.click();
         await sleep(600);
