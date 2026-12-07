@@ -69,9 +69,10 @@ async def main():
   var hs=m?m.querySelector('.row-ops-item.has-sub'):null;
   if(!hs)return JSON.stringify(null);
   var b=hs.getBoundingClientRect();
+  var btn=document.getElementById('cardOpsBtn').getBoundingClientRect();
   return JSON.stringify({x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2),
     left:Math.round(b.left),right:Math.round(b.right),menuLeft:Math.round(m.getBoundingClientRect().left),
-    menuRight:Math.round(m.getBoundingClientRect().right),viewport:window.innerWidth});
+    menuRight:Math.round(m.getBoundingClientRect().right),btnRight:Math.round(btn.right),viewport:window.innerWidth});
 })()''', 'returnByValue': True})
             info = json.loads(r['result']['value'])
             print('主菜单:', json.dumps(info, ensure_ascii=False))
@@ -83,18 +84,22 @@ async def main():
   var m=document.getElementById('rowOpsMenu');
   if(!sub)return JSON.stringify({sub:null});
   var b=sub.getBoundingClientRect();
+  var mb=m?m.getBoundingClientRect():{left:0};
   return JSON.stringify({display:getComputedStyle(sub).display,left:Math.round(b.left),right:Math.round(b.right),
-    width:Math.round(b.width),viewport:window.innerWidth,menuClass:m?m.className:null});
+    width:Math.round(b.width),viewport:window.innerWidth,menuClass:m?m.className:null,
+    menuLeft:Math.round(mb.left)});
 })()''', 'returnByValue': True})
             st = json.loads(r2['result']['value'])
             print('二级菜单:', json.dumps(st, ensure_ascii=False))
             fails = 0
-            ok_main = info['menuRight'] <= info['viewport'] - 4
-            print(('PASS ' if ok_main else 'FAIL ') + '主菜单不越界 (%d<=%d)' % (info['menuRight'], info['viewport']))
+            ok_main = abs(info['menuRight'] - info['btnRight']) <= 8 and info['menuRight'] <= info['viewport'] - 4
+            print(('PASS ' if ok_main else 'FAIL ') + '主菜单贴住按钮右缘且不越界 (menu=%d btn=%d viewport=%d)'
+                  % (info['menuRight'], info['btnRight'], info['viewport']))
             fails += 0 if ok_main else 1
-            ok_sub = st.get('display') == 'block' and st.get('right', 9999) <= st.get('viewport', 0) - 2
-            print(('PASS ' if ok_sub else 'FAIL ') + '二级子菜单完整可见（display=%s right=%s viewport=%s）'
-                  % (st.get('display'), st.get('right'), st.get('viewport')))
+            ok_sub = (st.get('display') == 'block' and st.get('right', 9999) <= st.get('menuLeft', 0) + 8
+                      and st.get('left', -1) >= 0)
+            print(('PASS ' if ok_sub else 'FAIL ') + '二级子菜单向左弹出且完整（display=%s left=%s right=%s menuLeft=%s）'
+                  % (st.get('display'), st.get('left'), st.get('right'), st.get('menuLeft')))
             fails += 0 if ok_sub else 1
             print('---- %d/2' % (2 - fails))
             return fails
