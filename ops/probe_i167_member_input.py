@@ -59,8 +59,10 @@ JS = r'''
       inp.click();
       await sleep(600);
       var tp=document.querySelector('.tree-pick');
-      ok(!!tp&&(tp.textContent||'').indexOf('\u9009\u62e9\u7ec4\u5458')>=0,
-         '⑤ 点击组员输入框弹出树状多选面板',tp?(tp.textContent||'').slice(0,50):'null');
+      // T-267i171：树源改为真实架构节点树（不再显示「选择组员」合成节点标题）→ 断言改为面板+树就绪
+      ok(!!tp&&!!TREE_PICK&&TREE_PICK.panel===tp&&!!(TREE_PICK.tree&&TREE_PICK.tree.length)
+         &&TREE_PICK.single!==true,
+         '⑤ 点击组员输入框弹出树状多选面板',tp?(tp.textContent||'').replace(/\s+/g,' ').slice(0,50):'null');
       // ⑥ 面板内勾选一名候选 → 确认 → 组员进入草稿（与改造前一致，走原 addOrgApptMulti）
       if(tp){
         var cands0=orgApptCandidates(ORG_FLAT.find(function(x){return x.id===g.id;}),'member');

@@ -61,8 +61,9 @@ JS = r'''
     lInp.click();
     await sleep(600);
     var tp=document.querySelector('.tree-pick');
-    ok(!!tp&&(tp.textContent||'').indexOf('\u9009\u62e9\u7ec4\u957f')>=0,
-       '③ 点击组长框弹出树状面板（选择组长）',tp?(tp.textContent||'').slice(0,40):'null');
+    // T-267i171：树源改为真实架构节点树（不再显示「选择组长」合成节点标题）→ 断言改为面板+树就绪
+    ok(!!tp&&!!TREE_PICK&&TREE_PICK.panel===tp&&!!(TREE_PICK.tree&&TREE_PICK.tree.length),
+       '③ 点击组长框弹出树状面板',tp?(tp.textContent||'').replace(/\s+/g,' ').slice(0,40):'null');
     ok(!!TREE_PICK&&TREE_PICK.single===true,'③b 面板处于单选模式',TREE_PICK?TREE_PICK.single:null);
 
     // ④ 依次勾两人 → 始终 1 人
