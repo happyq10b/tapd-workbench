@@ -43,10 +43,10 @@ JS = r'''
     ok(pool.length>0,'② 选人池非空',pool.length);
     var hasDH=pool.indexOf('\u738b\u4f1f\u5a1c')>=0;      // 核算部部门长
     ok(hasDH,'②b 池内含本部门长「王伟娜」',pool.slice(0,12));
-    // T-267i186：改为**全部部门长**都可选（用户反馈「参与人选部门长无法保存」）
-    var allDH=['\u738b\u4f1f\u5a1c','\u9ec4\u4fa3\u7ef4','\u8ba1\u6d9b\u6d9b','\u8d75\u9759','\u5e84\u6625\u9e3f'];
-    var miss=allDH.filter(function(n){return pool.indexOf(n)<0;});
-    ok(miss.length===0,'③ 池含全部部门长（事项层特殊放行）',{pool:pool,miss:miss});
+    // T-267i187：口径回到「仅**本架构**的部门长」（用户 2026-12-07 明确）
+    var othersDH=['\u9ec4\u4fa3\u7ef4','\u8ba1\u6d9b\u6d9b','\u8d75\u9759','\u5e84\u6625\u9e3f'];
+    var leaked=othersDH.filter(function(n){return pool.indexOf(n)>=0;});
+    ok(leaked.length===0,'③ 不含其他架构的部门长',leaked);
     var viol=poolViolation(['\u738b\u4f1f\u5a1c'],pool,[]);
     ok(viol.length===0,'④ 提交守卫放行部门长',viol);
     ok((window.__errs||[]).length===0,'⑤ 无 JS 报错',(window.__errs||[]).slice(0,3));
