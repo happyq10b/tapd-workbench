@@ -333,13 +333,23 @@ def main():
     R.add('B05', 'ERROR', '板块负责人 ∈ 看板选人池', b05)
     R.add('B06', 'ERROR', '板块参与人 ⊆ 看板选人池', b06)
 
+    # T-267i188/i202：事项负责人/参与人特殊放行「本架构的部门长」（看板/板块层仍禁止）——
+    #   审计池必须同口径，否则合法数据会被误报（本次实测遗留数据即触发）。
+    def _dh_names_for(bid):
+        nid = int(ctx['cfg_dept_nodes'].get(bid) or 0)
+        if not nid:
+            return set()
+        return {a['name'] for a in ctx['appts']
+                if a['role_key'] == 'dept_head' and a['account']
+                and nid in _dh_scope.get(a['account'], set())}
+
     c07, c08, c09 = [], [], []
     for x in cards:
         bid = x['board_id']
         if skip(bid) or exempt(bid):
             continue
         pool = cp.get((bid, x.get('column_name'))) or bp.get(bid, set())
-        pn = pool_names(pool)
+        pn = pool_names(pool) | _dh_names_for(bid)
         label = '%s / %s' % ((boards.get(bid) or {}).get('board_name', bid), x.get('card_name') or x['card_id'])
         owns = split_list(x.get('owner'))
         ccs = split_list(x.get('cc'))
@@ -512,10 +522,12 @@ def main():
     R.add('B16', 'ERROR', '部门长不兼任自己架构下看板/板块负责人', b16)
 
     # T-267i184：流程岗位互斥（文书除外）—— 同一人同时拥有两个流程岗位
+    # T-267i202（用户 2026-12-07）：**专项小组（special）允许跨组兼职** → 其组长/组员
+    #   不占流程岗位名额，不计入互斥（否则合法的「常规组组长 + 专项组组员」会被误报）。
     _FLOW = ('center_head', 'gm', 'dept_head', 'group_leader', 'member')
     _flow = defaultdict(list)
     for _a in ctx['appts']:
-        if _a['role_key'] in _FLOW:
+        if _a['role_key'] in _FLOW and _a.get('node_type') != 'special':
             _flow[_a['account']].append('%s@%s' % (_a['role_key'],
                                                   (ctx['nodes'].get(_a['node_id']) or {}).get('name', '')))
     b17 = [[n_of(acc), '同时拥有流程岗位：' + '、'.join(v)] for acc, v in _flow.items() if len(v) > 1]
