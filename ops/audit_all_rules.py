@@ -460,6 +460,67 @@ def main():
                         '部门长兼任「%s」%s' % ((ctx['nodes'].get(a['node_id']) or {}).get('name', ''), rn)])
     R.add('B15', 'ERROR', '部门长不兼任组长/组员', b15)
 
+    # T-267i184（用户 2026-12-07）：部门长不兼任**自己架构下**看板/板块负责人（事项除外）
+    _kids = defaultdict(list)
+    for _nid, _n in ctx['nodes'].items():
+        if not _n.get('deleted'):
+            _kids[_n.get('parent_id')].append(_nid)
+
+    def _subtree(nid):
+        out, stack = {nid}, [nid]
+        while stack:
+            cur = stack.pop()
+            for ch in _kids.get(cur, []):
+                if ch not in out:
+                    out.add(ch)
+                    stack.append(ch)
+        return out
+
+    _dh_scope = defaultdict(set)
+    for _a in ctx['appts']:
+        if _a['role_key'] == 'dept_head':
+            _dh_scope[_a['account']] |= _subtree(_a['node_id'])
+    _node_by_name = {}
+    for _nid, _n in ctx['nodes'].items():
+        if not _n.get('deleted'):
+            _node_by_name.setdefault(_n.get('name'), _nid)
+
+    def _board_nid(bid):
+        cfg = ctx['cfgs'].get(bid) or {}
+        nid = int(cfg.get('dept_node_id') or 0)
+        if nid and nid in ctx['nodes']:
+            return nid
+        return _node_by_name.get(cfg.get('dept') or '', 0)
+
+    b16 = []
+    for _b in (ctx['boards'] or {}).values():
+        if _b.get('archived'):
+            continue
+        own = (_b.get('owner') or '').strip()
+        if own and _board_nid(_b['board_id']) in _dh_scope.get(own, set()):
+            b16.append([n_of(own), '看板负责人：%s' % (_b.get('board_name') or _b['board_id'])])
+    for _c in ctx['cols']:
+        _brow = ctx['boards'].get(_c['board_id']) or {}
+        if _brow.get('archived'):
+            continue                     # 封存看板只读，不计入（与看板负责人分支同口径）
+        own = (_c.get('owner') or '').replace('；', ';').replace(',', ';')
+        for _acc in {x.strip() for x in own.split(';') if x.strip()}:
+            if _board_nid(_c['board_id']) in _dh_scope.get(_acc, set()):
+                b16.append([n_of(_acc), '板块负责人：%s / %s'
+                            % ((ctx['boards'].get(_c['board_id']) or {}).get('board_name', ''),
+                               _c.get('column_name', ''))])
+    R.add('B16', 'ERROR', '部门长不兼任自己架构下看板/板块负责人', b16)
+
+    # T-267i184：流程岗位互斥（文书除外）—— 同一人同时拥有两个流程岗位
+    _FLOW = ('center_head', 'gm', 'dept_head', 'group_leader', 'member')
+    _flow = defaultdict(list)
+    for _a in ctx['appts']:
+        if _a['role_key'] in _FLOW:
+            _flow[_a['account']].append('%s@%s' % (_a['role_key'],
+                                                  (ctx['nodes'].get(_a['node_id']) or {}).get('name', '')))
+    b17 = [[n_of(acc), '同时拥有流程岗位：' + '、'.join(v)] for acc, v in _flow.items() if len(v) > 1]
+    R.add('B17', 'ERROR', '流程岗位不得兼任（文书类除外）', b17)
+
     # ---------------- C. 时间与枚举 ----------------
     t_begin, t_due, t_order, t_week, t_cat, t_nat, t_comp, t_done, t_year = ([] for _ in range(9))
     for x in cols:
