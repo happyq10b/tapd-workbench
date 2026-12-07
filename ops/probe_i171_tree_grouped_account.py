@@ -92,9 +92,17 @@ JS = r'''
     });}
     ok(nodeLabels.length>0,'⑤ 面板显示真实架构节点名',nodeLabels.slice(0,6));
 
+    // ⑥ T-267i172：树里不得出现小组 / 专项组节点（配置小组时不应再列小组）
+    var badNodes=[];
+    (function w(ns){(ns||[]).forEach(function(n){
+      if(n.node_type==='group'||n.node_type==='special')badNodes.push(n.name);
+      w(n.children||[]);
+    });})(T&&T.tree?T.tree:[]);
+    ok(badNodes.length===0,'⑥ 树里不出现小组 / 专项组节点',badNodes.slice(0,6));
+
     if(typeof closeTreePick==='function')closeTreePick();
     if(typeof releaseEditLock==='function'){try{releaseEditLock(ORG_LOCK_KEY);}catch(e){}}
-    ok((window.__errs||[]).length===0,'⑥ 无 JS 报错',(window.__errs||[]).slice(0,3));
+    ok((window.__errs||[]).length===0,'⑦ 无 JS 报错',(window.__errs||[]).slice(0,3));
     return out;
   }catch(e){ok(false,'探针异常',String(e&&e.stack||e));return out;}
 })()
