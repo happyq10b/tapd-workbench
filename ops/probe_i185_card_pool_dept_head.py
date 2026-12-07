@@ -3,7 +3,7 @@
 
 验证（真实登录 admin）：
   ① 取「费用工作事项」（归属核算部）→ cardPickPool 含核算部部门长（王伟娜）
-  ② 只追加本部门长：池内不含其他部门长（计涛涛/黄侣维/赵静/庄春鸿）
+  ② 池内可含全部部门长（事项层特殊放行，T-267i186）
   ③ 池内仍包含原板块/看板人员（池没有被替换）
   ④ 提交守卫 poolViolation 对部门长返回空（可保存）
   ⑤ 无 JS 报错
@@ -43,9 +43,10 @@ JS = r'''
     ok(pool.length>0,'② 选人池非空',pool.length);
     var hasDH=pool.indexOf('\u738b\u4f1f\u5a1c')>=0;      // 核算部部门长
     ok(hasDH,'②b 池内含本部门长「王伟娜」',pool.slice(0,12));
-    var others=['\u8ba1\u6d9b\u6d9b','\u9ec4\u4fa3\u7ef4','\u8d75\u9759','\u5e84\u6625\u9e3f'];   // 其他部门长
-    var leaked=others.filter(function(n){return pool.indexOf(n)>=0;});
-    ok(leaked.length===0,'③ 不含其他部门长（仅本部门）',leaked);
+    // T-267i186：改为**全部部门长**都可选（用户反馈「参与人选部门长无法保存」）
+    var allDH=['\u738b\u4f1f\u5a1c','\u9ec4\u4fa3\u7ef4','\u8ba1\u6d9b\u6d9b','\u8d75\u9759','\u5e84\u6625\u9e3f'];
+    var miss=allDH.filter(function(n){return pool.indexOf(n)<0;});
+    ok(miss.length===0,'③ 池含全部部门长（事项层特殊放行）',{pool:pool,miss:miss});
     var viol=poolViolation(['\u738b\u4f1f\u5a1c'],pool,[]);
     ok(viol.length===0,'④ 提交守卫放行部门长',viol);
     ok((window.__errs||[]).length===0,'⑤ 无 JS 报错',(window.__errs||[]).slice(0,3));
