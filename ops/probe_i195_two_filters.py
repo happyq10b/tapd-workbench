@@ -54,8 +54,9 @@ JS = r'''
     var cardLabels=[].slice.call(document.querySelectorAll('#cardFilterRow .cf-label')).map(function(x){return x.textContent});
     ok(colLabels.indexOf('\u5468\u6570')<0,'② 板块栏已去掉「周数」',colLabels);
     ok(colLabels.join(',')==='\u72b6\u6001,\u6027\u8d28,\u7c7b\u522b,\u8d1f\u8d23\u4eba,\u53c2\u4e0e\u4eba,\u5e74\u4efd','②b 板块栏控件符合要求',colLabels);
-    ok(cardLabels.join(',')==='\u5468\u6570,\u8d1f\u8d23\u4eba,\u53c2\u4e0e\u4eba','③ 事项栏控件符合要求',cardLabels);
-    ok(!!document.getElementById('dueFilterBtn')&&!!document.getElementById('dueFilterBtn').closest('#cardFilterRow'),
+    // T-267i196：到期筛选改为 combo 标签形态（cf-label 文案「到期」）
+    ok(cardLabels.join(',')==='\u5468\u6570,\u8d1f\u8d23\u4eba,\u53c2\u4e0e\u4eba,\u5230\u671f','③ 事项栏控件符合要求',cardLabels);
+    ok(!!document.getElementById('dueFilterWrap')&&!!document.getElementById('dueFilterWrap').closest('#cardFilterRow'),
        '③b 到期筛选在事项栏',null);
     ok(!!document.getElementById('colSearchInput')&&!!document.getElementById('searchInput'),
        '③c 两个搜索框各就位',null);
