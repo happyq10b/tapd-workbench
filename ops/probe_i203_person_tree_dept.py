@@ -4,20 +4,25 @@
 她的部门是管理部，但因兼任中心文书/内控组组长，原实现按任职节点挂载，
 在财务中心出现 1 次、管理部出现 2 次（同一个人 3 条）。
 
+夹具：临时在「管理部」下建一个专项小组（无任命）用于面板断言，测后硬删除。
+
 断言：
-  ① 统筹（专项小组）组员池：每个候选只出现 1 次，且全部挂在「管理部」下
+  ① 夹具专项小组组员池：每个候选只出现 1 次，且全部挂在「管理部」下
   ② kpl 在全员树里只出现 1 次，路径 = 财务中心 / 管理部（不是财务中心直属）
   ③ 余河（部门=财务中心）仍挂在财务中心下（中心人员不丢）
   ④ 计涛涛（部门=财务中心,管理部）落在管理部（优先部门节点）
   ⑤ 赵静（部门=财务中心,资金部）落在资金部
   ⑥ 全员树里不存在同一个人出现两次的情况
+  ⑦ 选人面板 DOM：无同名重复行；不出现候选池外的人
 """
 import asyncio
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 PORT = 10147
@@ -27,7 +32,9 @@ sys.path.insert(0, 'src')
 os.environ.setdefault('APP_SECRET', 'local-dev-secret-not-for-production')
 from app.app import make_token  # noqa: E402
 
+DB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src', 'app.db'))
 PROFILE = os.path.join(os.environ.get('TEMP', '.'), 'cdp_i203_%d' % PORT)
+TOKEN = make_token('admin')
 
 JS = r"""
 (async () => {
@@ -37,12 +44,8 @@ JS = r"""
   await sleep(600);
   await openWgModal();
   await sleep(1500);
-  var node=ORG_FLAT.find(function(x){return x.id===972296;});
-  if(!node)return JSON.stringify({err:'节点不存在'});
-  // ① 专项小组「组员」候选池的树
-  var cfg=orgApptFilterCfg(node,'member');
-  var names=cfg.candidates.map(function(m){return m.name;});
-  var tree=orgPersonPickTree(names,'组员');
+  var node=ORG_FLAT.find(function(x){return x.id===__FIX_NID__;});
+  if(!node)return JSON.stringify({err:'夹具节点不存在'});
   function collect(ns,path,out){
     (ns||[]).forEach(function(n){
       var p=path.concat([n.name]);
@@ -51,42 +54,56 @@ JS = r"""
     });
     return out;
   }
+  // ① 夹具专项组「组员」候选池的树
+  var cfg=orgApptFilterCfg(node,'member');
+  var names=cfg.candidates.map(function(m){return m.name;});
+  var tree=orgPersonPickTree(names,'组员');
   var spMap=collect(tree,[],{});
-  // ② 全员树（中心骨干口径 = 不限部门）
+  // ② 全员树（不限部门）
   var allNames=(ORG_MEMBERS||[]).filter(function(m){return m.status!=='departed';}).map(function(m){return m.name;});
-  var allTree=orgPersonPickTree(allNames,'中心骨干');
-  var allMap=collect(allTree,[],{});
-  // DOM 复核：打开组员面板，数同名人员行（排除搜索框等）
-  editWg(972296);
+  var allMap=collect(orgPersonPickTree(allNames,'中心骨干'),[],{});
+  // ③ DOM：打开组员面板
+  editWg(__FIX_NID__);
   await sleep(1200);
   var inp=document.getElementById('g_appt_inp_member');
   if(inp){inp.click();await sleep(1600);}
-  var dom={};
-  var body=document.getElementById('tp_body');
+  var dom={}, body=document.getElementById('tp_body');
   if(body){
     [].slice.call(body.querySelectorAll('.tp-box[data-pbox]')).forEach(function(e){
       var nm=e.getAttribute('data-pbox')||'';
       if(nm)dom[nm]=(dom[nm]||0)+1;
     });
   }
-  return JSON.stringify({spMap:spMap,allMap:allMap,dom:dom,
-    domTotal:body?body.querySelectorAll('.tp-person').length:0,
-    domNames:body?[].slice.call(body.querySelectorAll('.tp-person')).map(function(e){return (e.textContent||'').trim();}):[]});
+  return JSON.stringify({spMap:spMap,allMap:allMap,dom:dom,pool:names,
+    domTotal:body?body.querySelectorAll('.tp-person').length:0});
 })()
 """
 
 
-async def main():
-    import shutil
-    import websockets
+def api(path, method='GET', body=None):
+    r = urllib.request.Request(
+        BASE + path, method=method,
+        headers={'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json'},
+        data=json.dumps(body).encode() if body is not None else None)
+    try:
+        resp = urllib.request.urlopen(r, timeout=20)
+        return resp.status, json.loads(resp.read() or b'{}')
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {}
 
-    jwt = make_token('admin')
-    shutil.rmtree(PROFILE, ignore_errors=True)
-    proc = subprocess.Popen(
-        [CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
-         '--remote-debugging-port=%d' % PORT, '--user-data-dir=' + PROFILE,
-         '--no-proxy-server', '--window-size=1440,980', 'about:blank'],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+def main():
+    name = '__probe_i203_ui_%d' % int(time.time())
+    st, b = api('/api/org/nodes', 'POST',
+                {'name': name, 'node_type': 'special', 'parent_id': 2, 'function': ''})
+    nid = b.get('id')
+    print('夹具节点:', name, '→', st, nid)
+    if not nid:
+        print('FAIL 夹具创建失败:', b)
+        return 1
     fails = 0
     total = [0]
 
@@ -98,6 +115,40 @@ async def main():
         if not cond:
             fails += 1
 
+    try:
+        fails += asyncio.run(_browser(nid, ok))
+    finally:
+        st, b = api('/api/org/nodes/%d' % nid, 'DELETE')
+        print('夹具删除(API):', st)
+        try:
+            c = sqlite3.connect(DB, timeout=20)
+            c.execute('PRAGMA busy_timeout=20000')
+            c.execute('DELETE FROM org_appointments WHERE node_id=?', (nid,))
+            wg = c.execute('SELECT wg_id FROM org_nodes WHERE id=?', (nid,)).fetchone()
+            c.execute('DELETE FROM org_nodes WHERE id=?', (nid,))
+            if wg and wg[0]:
+                c.execute('DELETE FROM workgroups WHERE id=?', (wg[0],))
+            c.commit()
+            left = c.execute("SELECT COUNT(*) FROM org_nodes WHERE name=?", (name,)).fetchone()[0]
+            c.close()
+            print('零残留:', 'PASS' if left == 0 else 'FAIL', '(%d)' % left)
+        except Exception as e:
+            print('硬删除失败（软删已执行）:', e)
+    print('---- 汇总: PASS %d / FAIL %d' % (total[0] - fails, fails))
+    return fails
+
+
+async def _browser(nid, ok):
+    import shutil
+    import websockets
+
+    fails = 0
+    shutil.rmtree(PROFILE, ignore_errors=True)
+    proc = subprocess.Popen(
+        [CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
+         '--remote-debugging-port=%d' % PORT, '--user-data-dir=' + PROFILE,
+         '--no-proxy-server', '--window-size=1440,980', 'about:blank'],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(60):
             try:
@@ -123,51 +174,48 @@ async def main():
             await send('Emulation.setDeviceMetricsOverride',
                        {'width': 1440, 'height': 980, 'deviceScaleFactor': 1, 'mobile': False})
             await send('Network.setCacheDisabled', {'cacheDisabled': True})
-            await send('Network.setCookie', {'name': 'tk', 'value': jwt, 'domain': '127.0.0.1',
+            await send('Network.setCookie', {'name': 'tk', 'value': TOKEN, 'domain': '127.0.0.1',
                                              'path': '/', 'httpOnly': False, 'sameSite': 'Lax'})
             await send('Page.navigate', {'url': BASE + '/?v=%d' % int(time.time())})
             await asyncio.sleep(6)
-            r = await send('Runtime.evaluate', {'expression': JS, 'returnByValue': True,
-                                                'awaitPromise': True})
+            r = await send('Runtime.evaluate',
+                           {'expression': JS.replace('__FIX_NID__', str(nid)),
+                            'returnByValue': True, 'awaitPromise': True})
             raw = r.get('result', {}).get('value')
             d = json.loads(raw) if raw else {}
             if d.get('err'):
-                print('FAIL 探针执行失败:', d['err']); fails += 1
-                return fails
+                ok(False, '探针执行失败: ' + d['err']); return 1
 
             sp = d.get('spMap') or {}
             allm = d.get('allMap') or {}
             dom = d.get('dom') or {}
+            pool = set(d.get('pool') or [])
 
-            # ① 专项组池：每人一次、均在管理部
-            dup_sp = {k: v for k, v in sp.items() if len(v) > 1}
+            dup_sp = {k: len(v) for k, v in sp.items() if len(v) > 1}
             outside = {k: v for k, v in sp.items() if not all(p[-1] == '管理部' for p in v)}
             ok(bool(sp) and not dup_sp, '① 专项组候选无重复', dup_sp)
             ok(not outside, '①b 专项组候选全部挂在管理部下', outside)
 
-            # ② kpl 只在管理部、且仅一次
             kp = allm.get('柯培琳') or []
             ok(len(kp) == 1, '② kpl 在全员树只出现 1 次', kp)
             ok(bool(kp) and kp[0][-1] == '管理部', '②b kpl 挂在管理部（不再挂财务中心）', kp)
 
-            # ③ 中心人员仍保留
             yh = allm.get('余河') or []
             ok(len(yh) == 1 and yh[0][-1] == '财务中心', '③ 余河（部门=财务中心）挂在财务中心', yh)
 
-            # ④/⑤ 多部门时优先部门节点
             jtt = allm.get('计涛涛') or []
             ok(len(jtt) == 1 and jtt[0][-1] == '管理部', '④ 计涛涛落在管理部（优先部门）', jtt)
             zj = allm.get('赵静') or []
             ok(len(zj) == 1 and zj[0][-1] == '资金部', '⑤ 赵静落在资金部（优先部门）', zj)
 
-            # ⑥ 全员树无重复
             dup_all = {k: len(v) for k, v in allm.items() if len(v) > 1}
             ok(not dup_all, '⑥ 全员树无同人多次出现', dup_all)
 
-            # DOM 复核（专项组面板）
             dup_dom = {k: v for k, v in dom.items() if v > 1}
             ok(not dup_dom, '⑦ 面板 DOM 无同名重复行', dup_dom)
-            ok(dom.get('柯培琳') == 1, '⑦b 面板里 kpl 只有一行', {'kpl': dom.get('柯培琳')})
+            out_dom = sorted(set(dom) - pool)
+            ok(not out_dom, '⑦b 面板不出现候选池外人员', out_dom)
+
             await send('Runtime.evaluate', {'expression': "closeModal('wgModal')"})
             await asyncio.sleep(0.4)
     finally:
@@ -177,11 +225,9 @@ async def main():
         except Exception:
             pass
         time.sleep(0.4)
-        import shutil as sh
-        sh.rmtree(PROFILE, ignore_errors=True)
-    print('---- 汇总: PASS %d / FAIL %d' % (total[0] - fails, fails))
+        shutil.rmtree(PROFILE, ignore_errors=True)
     return fails
 
 
 if __name__ == '__main__':
-    sys.exit(1 if asyncio.run(main()) else 0)
+    sys.exit(1 if main() else 0)
