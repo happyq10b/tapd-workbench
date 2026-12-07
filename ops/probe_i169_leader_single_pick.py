@@ -67,21 +67,31 @@ JS = r'''
     ok(!!TREE_PICK&&TREE_PICK.single===true,'③b 面板处于单选模式',TREE_PICK?TREE_PICK.single:null);
 
     // ④ 依次勾两人 → 始终 1 人
-    tpPersonClick(cL[0].name);
+    //     T-267i174 起候选会被「一人一组 / 组长组员互斥」过滤 → 取面板真实可选项（allowNames）
+    var pickable=Array.from((TREE_PICK&&TREE_PICK.allowNames)||[]);
+    ok(pickable.length>=2,'④ 组长候选≥2（可验证替换）',pickable);
+    // p2 必须是「非现任组长」（否则 onConfirm 判定没变，不会产生替换记录）
+    var curNames=_apptsMerged(g).filter(function(a){return a.role_key==='group_leader';})
+      .map(function(a){return a.member_name;});
+    var nonCur=pickable.filter(function(n){return curNames.indexOf(n)<0;});
+    var p2=nonCur[0]||pickable[1]||'';
+    var p1=pickable.filter(function(n){return n!==p2;})[0]||p2;
+    tpPersonClick(p1);
     await sleep(120);
     var n1=TREE_PICK.selected.length;
-    tpPersonClick(cL[1].name);
+    tpPersonClick(p2);
     await sleep(120);
     var n2=TREE_PICK.selected.length,last=TREE_PICK.selected[0];
-    ok(n1===1&&n2===1&&last===ORG_PERSON_PREFIX+cL[1].name,
-       '④ 单选：再勾第二人自动替换（始终 1 人）',{after1:n1,after2:n2,last:last});
+    // n1 可能是 0（p1 恰是已勾选的现任组长 → 点击等于取消），关键是最终只保留 p2 一人
+    ok(n2===1&&last===ORG_PERSON_PREFIX+p2,
+       '④b 单选：勾选后始终只保留 1 人（后者替换前者）',{after1:n1,after2:n2,last:last});
 
     // ⑤ 确定 → 组长被替换（岗位仍 1 人）
     treePickConfirm();
     await sleep(500);
     var node1=ORG_FLAT.find(function(x){return x.id===g.id;});
     var cur=_apptsMerged(node1).filter(function(a){return a.role_key==='group_leader';});
-    ok(cur.length===1&&cur[0].member_name===cL[1].name,
+    ok(cur.length===1&&cur[0].member_name===p2,
        '⑤ 确定后组长被替换（岗位 1 人）',cur.map(function(a){return a.member_name;}));
     ok(WG_APPT_DRAFT.del.length>=1,'⑤b 旧组长转入待删除',WG_APPT_DRAFT.del);
 

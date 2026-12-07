@@ -434,19 +434,19 @@ def main():
     R.add('B12', 'ERROR', '看板负责人不在参与人中', b12)
     R.add('B13', 'ERROR', '板块负责人不在参与人中', b13)
 
-    # T-267i165：每人只隶属一个**常规小组**（专项小组不限；骨干/文书豁免）
-    _books = {a['account'] for a in ctx['appts']
-              if a['role_key'] in ('center_backbone', 'dept_backbone', 'dept_clerk', 'center_clerk')}
+    # T-267i165：每人只隶属一个**常规小组**（专项小组不限）
+    # T-267i174：取消「身兼骨干/文书的人跨组豁免」—— 该豁免只针对岗位本身（骨干/文书不占小组名额），
+    #   组员/组长的任命一律按此规则校验（kpl 内控组组长 + 数字组组员 的漏检即源于此）。
     _grp_of = defaultdict(set)
     for a in ctx['appts']:
         if a['role_key'] in ('member', 'group_leader') and a['node_type'] == 'group':
             _grp_of[a['account']].add(a['node_id'])
     b14 = []
     for acc, gids in _grp_of.items():
-        if len(gids) > 1 and acc not in _books:
+        if len(gids) > 1:
             names = [(ctx['nodes'].get(g) or {}).get('name', str(g)) for g in gids]
             b14.append([n_of(acc), '隶属多个常规小组：%s' % '、'.join(names)])
-    R.add('B14', 'ERROR', '每人只隶属一个常规小组（专项组不限；骨干/文书豁免）', b14)
+    R.add('B14', 'ERROR', '每人只隶属一个常规小组（专项组不限）', b14)
 
     # ---------------- C. 时间与枚举 ----------------
     t_begin, t_due, t_order, t_week, t_cat, t_nat, t_comp, t_done, t_year = ([] for _ in range(9))

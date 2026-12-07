@@ -129,17 +129,19 @@ def main():
     st, b = appoint(g2, 'm1')
     ok(st == 400 and MSG in str(b.get('detail', '')), '① m1 再加入常规组 G2 → 400（一个常规组）', b)
 
-    # ② 骨干豁免
+    # ② 骨干：岗位本身不占小组名额，但**身兼骨干不代表可跨常规组**（T-267i174 收窄）
     st, b = appoint(g1, 'bk')
     ok(st == 200, '② 骨干加入 G1 → 200', b)
     st, b = appoint(g2, 'bk')
-    ok(st == 200, '② 骨干加入 G2 → 200（骨干不受限）', b)
+    ok(st == 400 and MSG in str(b.get('detail', '')),
+       '② 骨干再加入常规组 G2 → 400（骨干不豁免跨组）', b)
 
-    # ③ 文书豁免
+    # ③ 文书：同口径
     st, b = appoint(g1, 'ck')
     ok(st == 200, '③ 文书加入 G1 → 200', b)
     st, b = appoint(g2, 'ck')
-    ok(st == 200, '③ 文书加入 G2 → 200（文书不受限）', b)
+    ok(st == 400 and MSG in str(b.get('detail', '')),
+       '③ 文书再加入常规组 G2 → 400（文书不豁免跨组）', b)
 
     # ④ 专项小组不限
     st, b = appoint(s1, 'm1')
