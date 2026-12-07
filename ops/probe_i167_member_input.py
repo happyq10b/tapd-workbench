@@ -47,26 +47,34 @@ JS = r'''
     await sleep(600);
     var inp=document.getElementById('g_appt_inp_member');
     ok(!!inp&&inp.tagName==='INPUT','① 组员栏是输入框（非选择按钮）',inp?inp.tagName:'null');
-    ok(!!inp&&(inp.placeholder||'').indexOf('\u8f93\u5165\u59d3\u540d\u540e\u56de\u8f66\u52a0\u5165')>=0,
-       '② 组员 placeholder 与组长一致（回车加入）',inp?inp.placeholder:'');
+    ok(!!inp&&inp.readOnly===true,'② 组员输入框只读（仅作树选入口，供输入联想不使用）',inp?inp.readOnly:null);
+    ok(!!inp&&(inp.placeholder||'').indexOf('\u70b9\u51fb\u9009\u62e9\u7ec4\u5458')>=0,
+       '②b 组员 placeholder 说明点击选择（可多选）',inp?inp.placeholder:'');
     ok(!!document.getElementById('g_appt_inp_group_leader'),'③ 组长栏输入框仍在');
     var box=document.getElementById('g_roles_box');
-    ok((box.textContent||'').indexOf('\u9009\u62e9\u6210\u5458')<0,'④ 不再出现「选择成员」按钮',
-       (box.textContent||'').slice(0,80));
-    var node=ORG_FLAT.find(function(x){return x.id===g.id;});
-    var cands=orgApptCandidates(node,'member');
-    if(cands.length&&inp){
-      inp.value=cands[0].name;inp.dataset.mid='';
-      orgApptKeydown({key:'Enter',preventDefault:function(){},stopPropagation:function(){}},
-                     inp,g.id,'member');
-      await sleep(400);
-      ok(WG_APPT_DRAFT.add.length===1&&WG_APPT_DRAFT.add[0].role_key==='member',
-         '⑤ 输入姓名回车 → 组员加入草稿',WG_APPT_DRAFT.add);
-      ok((document.getElementById('g_roles_box').textContent||'').indexOf(cands[0].name)>=0,
-         '⑥ 岗位区显示新增组员',cands[0].name);
-    }else{
-      ok(false,'⑤ 无可任命的组员候选',{cands:cands.length});
-    }
+    ok((box.textContent||'').indexOf('\u9009\u62e9\u6210\u5458')<0,
+       '④ 无「选择成员」文字按钮',(box.textContent||'').slice(0,60));
+    // ⑤ 点击组员输入框 → 弹出**原来的**树状多选面板（openOrgMemberPick → openTreePick）
+    if(inp){
+      inp.click();
+      await sleep(600);
+      var tp=document.querySelector('.tree-pick');
+      ok(!!tp&&(tp.textContent||'').indexOf('\u9009\u62e9\u7ec4\u5458')>=0,
+         '⑤ 点击组员输入框弹出树状多选面板',tp?(tp.textContent||'').slice(0,50):'null');
+      // ⑥ 面板内勾选一名候选 → 确认 → 组员进入草稿（与改造前一致，走原 addOrgApptMulti）
+      if(tp){
+        var cands0=orgApptCandidates(ORG_FLAT.find(function(x){return x.id===g.id;}),'member');
+        if(cands0.length&&typeof tpPersonClick==='function'){
+          tpPersonClick(cands0[0].name);
+          await sleep(300);
+          treePickConfirm();
+          await sleep(500);
+        }
+      }
+      ok(WG_APPT_DRAFT.add.length>=1&&WG_APPT_DRAFT.add[0].role_key==='member',
+         '⑥ 树面板勾选 → 组员进入草稿（原组件逻辑）',WG_APPT_DRAFT.add);
+      if(typeof closeTreePick==='function')closeTreePick();
+    }else{ok(false,'⑤ 组员输入框缺失');}
     try{if(typeof releaseEditLock==='function')releaseEditLock(ORG_LOCK_KEY);}catch(e){}
     ok((window.__errs||[]).length===0,'⑦ 无 JS 报错',(window.__errs||[]).slice(0,3));
     return out;
