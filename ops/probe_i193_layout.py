@@ -45,7 +45,9 @@ JS = r'''
     var aside=document.querySelector('.topbar-aside');
     var ops=document.querySelector('.toolbar-ops');
     ok(Math.abs(W(nav)-W(main))<=1,'① 左段对齐架构/看板区',{nav:W(nav),main:W(main)});
-    ok(Math.abs(W(aside)-W(ops))<=1,'② 右段对齐公告/统计列',{aside:W(aside),ops:W(ops)});
+    // T-267i195/i199：右列「事项筛选卡」与公告列等宽（原 .toolbar-ops 已并入两栏菜单）
+    var cardBar=document.getElementById('cardFilterBar');
+    ok(Math.abs(W(aside)-W(cardBar))<=1,'② 事项栏对齐公告列',{aside:W(aside),card:W(cardBar)});
 
     // 架构按钮
     var btns=[].slice.call(document.querySelectorAll('.tb-dept-band .tree-dept'));
@@ -56,30 +58,18 @@ JS = r'''
     ok(widths[0]>0&&widths[0]<300,'③b 按钮已收窄（<300px）',widths[0]);
 
     // 统计按钮
-    var stat=document.querySelectorAll('.topbar-aside .stat-btn, .topbar-aside .ov-card, .topbar-aside [class*="stat"]');
-    ok(stat.length>=5,'④ 统计入口 ≥5 个（实际 '+stat.length+'）',stat.length);
+    // 统计卡保持在右列（T-267i199 迁移方案已回滚，不影响其他区域布局）
+    var stat=document.querySelectorAll('.topbar-aside .stat-card');
+    ok(stat.length>=5,'④ 统计卡 ≥5 个（右列，实际 '+stat.length+'）',stat.length);
 
-    // 筛选控件
-    var cf=[].slice.call(document.querySelectorAll('.toolbar-left .combo-filter'));
-    var ctop=cf.map(function(x){return Math.round(x.getBoundingClientRect().top)});
-    var sameRow=ctop.every(function(t){return Math.abs(t-ctop[0])<2;});
-    ok(cf.length===7,'⑤ 筛选控件 7 个',cf.length);
-    ok(sameRow,'⑤b 7 个控件在同一行',ctop);
-    var visibleCount=[].slice.call(document.querySelectorAll('.toolbar-left .cf-count')).filter(function(x){
-      return x.getBoundingClientRect().height>0;});
-    ok(visibleCount.length===0,'⑤c 【已选 n】已隐藏',visibleCount.length);
-    var widths2=cf.map(function(x){return Math.round(x.getBoundingClientRect().width)});
-    ok(widths2.every(function(w){return w<110;}),'⑤d 控件宽度已压缩（<110px）',widths2);
-
+    // 筛选控件断言已随 T-267i195 拆两栏迁移到 probe_i195_two_filters.py
     // 功能抽查
     var lab=document.querySelector('#colStatusWrap .cf-label');
     if(lab){lab.click();await sleep(400);}
     ok(!!document.getElementById('colStatusDrop')&&!document.getElementById('colStatusDrop').hidden,
        '⑥ 点标签仍可打开筛选面板',null);
     document.body.click();await sleep(200);
-    var ids=['chkModeBtn','dueFilterBtn','sortSetBtn','clearFilterBtn'];
-    var missing=ids.filter(function(id){return !document.getElementById(id)});
-    ok(missing.length===0,'⑥b 4 个操作按钮仍在（id 未变）',missing);
+    // T-267i195：4 个操作按钮已迁入两栏 ⋯ 菜单（断言见 probe_i195_two_filters）
     ok((window.__errs||[]).length===0,'⑦ 无 JS 报错',(window.__errs||[]).slice(0,3));
     return {list:out,widths:{nav:W(nav),main:W(main),aside:W(aside),ops:W(ops),colBtn:widths[0]}};
   }catch(e){ok(false,'异常',String(e&&e.stack||e));return {list:out};}

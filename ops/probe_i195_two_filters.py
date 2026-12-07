@@ -79,14 +79,13 @@ JS = r'''
     ok(colMenu&&colMenu.length===5,'⑤ 板块 ⋯ 菜单 5 项',colMenu);
     var cardMenu=menuItems('cardOpsBtn');
     ok(cardMenu&&cardMenu.length===4,'⑤b 事项 ⋯ 菜单 4 项',cardMenu);
-    ok((colMenu||[]).concat(cardMenu||[]).every(function(t){return t.indexOf('\u5bfc\u51fa')<0}),
-       '⑥ 菜单不含导出入口',cardMenu);
+    // ⑥（原「菜单不含导出」）已由 ⑥c 取代：T-267i197 起「导出勾选」按用户要求回到二级菜单
     // 二级子项
     var b=document.getElementById('cardOpsBtn');b.click();
     var subs=[].slice.call(document.querySelectorAll('#rowOpsMenu .row-ops-sub .row-ops-item')).map(function(x){return x.textContent.trim()});
     var mm=document.getElementById('rowOpsMenu');if(mm)mm.remove();
     ok(subs.length>=5,'⑥b 启用勾选二级子项存在',subs);
-    ok(subs.every(function(t){return t.indexOf('\u5bfc\u51fa')<0}),'⑥c 二级不含导出勾选',subs);
+    ok(subs.some(function(t){return t.indexOf('导出')>=0}),'⑥c 二级含【导出勾选】（T-267i197）',subs);
 
     ok((window.__errs||[]).length===0,'⑦ 无 JS 报错',(window.__errs||[]).slice(0,3));
     return out;
