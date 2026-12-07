@@ -56,7 +56,9 @@ def week_key(w):
     return (int(m.group(1)) * 100 + int(m.group(2))) if m else -1
 ROLE_NODE_OK = {
     'group': {'group_leader', 'member'},
-    'dept': {'dept_head', 'dept_clerk'},
+    # 专项小组与常规小组岗位相同（T-267i202 起支持）
+    'special': {'group_leader', 'member'},
+    'dept': {'dept_head', 'dept_clerk', 'dept_backbone'},
     'center': {'center_head', 'center_clerk', 'center_backbone', 'gm'},
 }
 
