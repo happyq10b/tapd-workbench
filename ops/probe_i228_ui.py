@@ -76,6 +76,16 @@ JS_MEMBER = r"""
   out.clerkSteps=_fb({role_key:'group_leader',level:2,node_id:9,node_name:'费用组',
     reviewer:{name:'庄文婷',role_key:'dept_clerk'},
     my_roles:[{role_key:'group_leader',level:2,node_id:9,node_name:'费用组',pick:'group_leader@9'}]});
+  /* ⑥ 去向跟随事项链接：未选链接 → 「—」；选链接后显示该链接的下一处理人 */
+  wkAddRow('年度重点工作'); await sleep(300);
+  var tds=[].slice.call(document.querySelectorAll('#wkRows td.wk-destcol'));
+  out.emptyDest=tds.length?(tds[tds.length-1].textContent||'').trim():null;
+  WK._cardIdx=WK._cardIdx||{};
+  WK._cardIdx['1162069799000068969']={card_name:'月度经营分析',board_name:'经营分析工作',owner:'贺凡成',dest:'柯培琳'};
+  WK.rows[WK.rows.length-1].src_card='1162069799000068969';
+  wkRefreshRows(); await sleep(300);
+  var tds2=[].slice.call(document.querySelectorAll('#wkRows td.wk-destcol'));
+  out.linkedDest=tds2.length?(tds2[tds2.length-1].textContent||'').trim():null;
   /* ⑤ 排序：临时切到文书口径 + 合成数据（不落库） */
   var _origRk=WK.info.ctx.role_key;
   WK.info.ctx.role_key='dept_clerk';
@@ -233,6 +243,8 @@ async def main():
                    '③c 非组员视角仍显示审核人姓名', d.get('clerkSteps'))
                 ok(d.get('noLeaderSteps') == ['1我·组员', '2柯培琳（部门文书）', '3部门长', '4中心文书'],
                    '③d 链不经过组长时该节点不渲染', d.get('noLeaderSteps'))
+                ok(d.get('emptyDest') == '—', '⑥ 未选事项链接时去向=「—」', d.get('emptyDest'))
+                ok('柯培琳' in (d.get('linkedDest') or ''), '⑥b 选链接后去向跟随链接', d.get('linkedDest'))
                 ok(d.get('sortedYear') == ['C', 'A1', 'B'], '⑤ 类别内按勾选顺序重排', d.get('sortedYear'))
                 ok(d.get('sortedDaily') == ['D', 'E'], '⑤b 其他类别不受影响', d.get('sortedDaily'))
                 ok(bool(d.get('mgIntact')), '⑤c 合并体保持一条且正文不拆分', d.get('mgIntact'))
