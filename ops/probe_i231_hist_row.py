@@ -41,7 +41,18 @@ JS = r"""
     var rc=r.getBoundingClientRect();
     var ar=acts?acts.getBoundingClientRect():null;
     var tag=r.querySelector('.wk-node-tag');
+    var tg=null;
+    if(tag&&(tag.textContent||'').trim()){
+      var tb=tag.getBoundingClientRect();
+      var rg=document.createRange();rg.selectNodeContents(tag);
+      var tr=rg.getBoundingClientRect();
+      tg={l:Math.round(tr.left-tb.left),r:Math.round(tb.right-tr.right),
+          t:Math.round(tr.top-tb.top),b:Math.round(tb.bottom-tr.bottom)};
+    }
+    var tt=r.querySelector('.hk-t');
     out.rows.push({
+      title:tt?(tt.textContent||'').trim():'',
+      tagBox:tg,
       n:r.children.length,
       lastIsActs:!!(r.lastElementChild&&r.lastElementChild.classList.contains('hk-acts')),
       sameLine:!!ar&&Math.abs((ar.top+ar.height/2)-(rc.top+rc.height/2))<rc.height/2,
@@ -51,6 +62,9 @@ JS = r"""
       tagText:tag?(tag.textContent||'').trim():''
     });
   });
+  out.ownTitles=[_hkOwnTitle({week:'2026年第48周',title:'2026年第48周-草稿2',status:'draft'},0),
+                 _hkOwnTitle({week:'2026年第44周',title:'2026年第44周',status:'rejected'},2),
+                 _hkOwnTitle({week:'2026年第44周',title:'2026年第44周',status:'submitted'},0)];
   return JSON.stringify(out);
 })()
 """
@@ -128,7 +142,19 @@ async def main():
                    '%s ③ 操作列右对齐' % label, [x['rightGap'] for x in rows])
                 ok(all(x['text'] for x in rows), '%s ③b 操作列有按钮' % label,
                    [x['text'] for x in rows])
+                if who == 'hfc':
+                    ok(d.get('ownTitles') == ['我的周报 · 草稿2', '我的周报 · 打回2', '我的周报'],
+                       '⑤c 草稿/打回编号保留', d.get('ownTitles'))
+                    ok(all(x['title'] == '我的周报' for x in rows),
+                       '⑤ 本人提交行主体=我的周报', [x['title'] for x in rows])
+                boxes = [x['tagBox'] for x in rows if x.get('tagBox')]
+                ok(boxes and all(abs(b['l']-b['r']) <= 2 for b in boxes),
+                   '%s ⑥ 小组标签文字水平居中' % label, boxes)
+                ok(boxes and all(abs(b['t']-b['b']) <= 2 for b in boxes),
+                   '%s ⑥b 小组标签文字垂直居中' % label, boxes)
                 if who == 'zwt':
+                    ok(any(x['title'] == '我的周报' for x in rows),
+                       '⑤b 组长本人行主体=我的周报', [x['title'] for x in rows])
                     noTag = [x for x in rows if not x['tagText']]
                     ok(noTag and all(x['tagVis'] == 'hidden' for x in noTag),
                        '④ 无小组标签行占位隐藏', [(x['tagText'], x['tagVis']) for x in rows])
