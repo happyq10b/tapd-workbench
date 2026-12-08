@@ -32,8 +32,13 @@ JS = r"""
 (async () => {
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
   await sleep(1500); switchPage('weekly'); await sleep(3000);
-  try{ WK_VIEW='his'; openWeeklyHist(); }catch(e){}
-  await sleep(3000);
+  // kpl 现在兼任统筹2组员 → 自动锚到最低岗位（组员）；本用例要看**组长视角**
+  WK.role='group_leader@972296'; WK.rows=[]; wkLoadPage(); await sleep(2800);
+  document.getElementById('wktHis').click(); await sleep(3000);
+  WK_H.yearSel={'2026':true};
+  Object.keys(WK_H.sel||{}).forEach(function(k){delete WK_H.sel[k];});
+  WK_H.sel['2026年第44周']=true;
+  wkHistRender(); await sleep(900);
   var out={};
   out.rows=[].slice.call(document.querySelectorAll('#histBody .wk-hrow')).map(function(e){
     return (e.textContent||'').replace(/\s+/g,' ').trim();

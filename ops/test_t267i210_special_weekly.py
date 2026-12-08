@@ -173,10 +173,12 @@ def main():
     st, b = req(make_token('scj'), '/api/weekly/submit?role=' + urllib.parse.quote('member@%d' % G_BUDGET),
                 'POST', {'week': WEEK2, 'content': rows2, 'extras': ''})
     ok(st == 200, '⑥ scj 提交两条真实板块行', b)
-    st, b = req(make_token('hfc'), '/api/weekly/review', 'POST',
+    # T-267i227：组员周报按看板绑定小组拆分 —— 这两行都属于经营分析工作（统筹），
+    #   审核人是统筹组长 kpl（原按提交节点归预算组长的口径已废弃）
+    st, b = req(make_token('kpl'), '/api/weekly/review', 'POST',
                 {'week': WEEK2, 'target': 'scj', 'action': 'approve', 'comment': '',
-                 'level': 1, 'node': G_BUDGET})
-    ok(st == 200, '⑥b 预算组长审核通过', b)
+                 'level': 1, 'node': SP})
+    ok(st == 200, '⑥b 统筹组长审核通过（按看板绑定分流）', b)
     q2 = '?week=%s&accounts=scj&role=%s'
     st, b = req(make_token('hfc'), '/api/weekly/assemble' +
                 (q2 % (urllib.parse.quote(WEEK2), urllib.parse.quote('group_leader'))))
