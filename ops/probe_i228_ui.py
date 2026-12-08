@@ -47,7 +47,10 @@ JS_MEMBER = r"""
   var ths=[].slice.call(document.querySelectorAll('#wkRows table[data-wkcat] tr:first-child th'));
   out.thTexts=ths.map(function(t){return (t.textContent||'').trim();});
   var last=ths.length?ths[ths.length-1]:null;
-  out.lastIsDest=!!(last&&last.getAttribute('data-fld')==='dest');
+  var second=ths.length>1?ths[ths.length-2]:null;
+  out.destBeforeDel=!!(second&&second.getAttribute('data-fld')==='dest'&&last&&last.getAttribute('data-fld')==='del');
+  out.destBadges=[].slice.call(document.querySelectorAll('#wkRows td.wk-destcol .wk-badge')).map(function(b){return (b.textContent||'').trim();});
+  out.srcBadges=[].slice.call(document.querySelectorAll('#wkRows td .wk-src-list .wk-badge')).length;
   out.destThCount=document.querySelectorAll('#wkRows th[data-fld=dest]').length;
   out.rowCount=document.querySelectorAll('#wkRows tr:not(:first-child)').length;
   out.destTdCount=document.querySelectorAll('#wkRows td.wk-destcol').length;
@@ -209,8 +212,10 @@ async def main():
                 ok(False, '组员页探针无返回')
             else:
                 ok(d.get('roleKey') == 'member', '组员视角加载', d.get('roleKey'))
-                ok(d.get('lastIsDest') and d.get('destThCount', 0) >= 1,
-                   '① 组员页【去向】为最后一列', d.get('thTexts'))
+                ok(d.get('destBeforeDel') and d.get('destThCount', 0) >= 1,
+                   '① 组员页【去向】在来源之后、删除之前', d.get('thTexts'))
+                ok(len(d.get('destBadges') or []) >= 2,
+                   '①c 去向列与来源同款徽标样式', d.get('destBadges'))
                 ok(d.get('destTdCount') == d.get('rowCount') and d.get('rowCount', 0) > 0,
                    '①b 每行都有去向单元格', {'td': d.get('destTdCount'), 'rows': d.get('rowCount')})
                 ok(len(set(d.get('destTexts') or [])) >= 2,
