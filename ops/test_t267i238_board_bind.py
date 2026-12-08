@@ -152,6 +152,16 @@ try:
     iid2 = inv2[0]['id'] if inv2 else 0
     ok(st == 200 and iid2, '④i 再发一条待审批邀请', (st, r))
 
+    # ④j 任一方拒绝 → 邀请整体终止（不加入协同）
+    st, r = call('POST', '/api/boards/%s/collab/invite' % BID, tok_admin, {'accounts': 'hym'})
+    inv3 = db("SELECT id FROM board_collab_invites WHERE board_id=? AND invitee='hym'", (BID,))
+    iid3 = inv3[0]['id'] if inv3 else 0
+    tok_hym = make_token('hym')
+    st, r = call('POST', '/api/boards/%s/collab/decide' % BID, tok_hym, {'invite_id': iid3, 'action': 'reject'})
+    inv3s = db('SELECT status_invitee, status_leader FROM board_collab_invites WHERE id=?', (iid3,))
+    ok(st == 200 and inv3s and inv3s[0]['status_invitee'] == 'rejected'
+       and inv3s[0]['status_leader'] == 'rejected', '④j 一方拒绝 → 邀请整体终止', inv3s)
+
     # ⑤ 解绑清理
     st, r = call('PUT', '/api/org/nodes/%d/boards' % NODE_YUSUAN, tok_admin, {'boards': ''})
     b = db('SELECT owner, participants, collab_accounts FROM boards WHERE board_id=?', (BID,))[0]
