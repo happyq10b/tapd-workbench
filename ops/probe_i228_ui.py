@@ -69,6 +69,10 @@ JS_MEMBER = r"""
   out.pureMemberSteps=_fb({role_key:'member',level:1,node_id:9,node_name:'费用组',
     reviewer:{name:'柯培琳',role_key:'group_leader'},
     my_roles:[{role_key:'member',level:1,node_id:9,node_name:'费用组',pick:'member'}]});
+  /* 无看板组长被剔除后：组员的链不经过组长 → 该环节整段不渲染（序号顺延） */
+  out.noLeaderSteps=_fb({role_key:'member',level:1,node_id:9,node_name:'预算组',
+    reviewer:{name:'柯培琳',role_key:'dept_clerk'},
+    my_roles:[{role_key:'member',level:1,node_id:9,node_name:'预算组',pick:'member'}]});
   out.clerkSteps=_fb({role_key:'group_leader',level:2,node_id:9,node_name:'费用组',
     reviewer:{name:'庄文婷',role_key:'dept_clerk'},
     my_roles:[{role_key:'group_leader',level:2,node_id:9,node_name:'费用组',pick:'group_leader@9'}]});
@@ -227,6 +231,8 @@ async def main():
                    '③b 纯组员流程条第2环节=组长（无姓名）', d.get('pureMemberSteps'))
                 ok('庄文婷' in ''.join(d.get('clerkSteps') or []),
                    '③c 非组员视角仍显示审核人姓名', d.get('clerkSteps'))
+                ok(d.get('noLeaderSteps') == ['1我·组员', '2柯培琳（部门文书）', '3部门长', '4中心文书'],
+                   '③d 链不经过组长时该节点不渲染', d.get('noLeaderSteps'))
                 ok(d.get('sortedYear') == ['C', 'A1', 'B'], '⑤ 类别内按勾选顺序重排', d.get('sortedYear'))
                 ok(d.get('sortedDaily') == ['D', 'E'], '⑤b 其他类别不受影响', d.get('sortedDaily'))
                 ok(bool(d.get('mgIntact')), '⑤c 合并体保持一条且正文不拆分', d.get('mgIntact'))
