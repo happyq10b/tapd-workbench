@@ -5,7 +5,7 @@
 断言：
   ① 组员（hfc）第44周拉取后：表头首列为「看板」，其后为「主要事项（板块）」
   ② 组员行首单元格显示看板名（经营分析工作 / 统筹事项）
-  ③ 组长（kpl）表头**没有**「看板」列（列序保持原样）
+  ③ 组长（kpl）表头**也有**「看板」列（T-267i224 用户追加口径；文书及以上无，见 probe_i224）
   ④ 接口 /api/weekly/items 的每一行都带 board_name（历史回填也能显示看板）
 """
 import asyncio
@@ -128,8 +128,7 @@ async def main():
             # ③ 组长
             d2 = await run_as('kpl', 'group_leader')
             ths2 = d2.get('ths') or []
-            ok('看板' not in ths2, '③ 组长表头没有「看板」列', ths2)
-            ok(ths2[:1] == ['主要事项（板块）'], '③b 组长列序保持原样', ths2)
+            ok(ths2[:2] == ['看板', '主要事项（板块）'], '③ 组长表头首列=看板', ths2[:6])
     finally:
         try:
             subprocess.run(['taskkill', '/PID', str(proc.pid), '/F'],
