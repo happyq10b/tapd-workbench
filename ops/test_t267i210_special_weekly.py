@@ -28,6 +28,7 @@ from app.app import make_token  # noqa: E402
 BASE = 'http://127.0.0.1:8100'
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src', 'app.db'))
 WEEK = '2024年第7周'
+WEEK2 = '2024年第11周'   # 集成范围用例专用
 SP = 972296      # 统筹（管理部 · 专项小组）
 G_BUDGET = 971790  # 预算组
 G_CTRL = 971792    # 内控组
@@ -77,11 +78,12 @@ def db_exec(sql, args=()):
 
 
 def cleanup():
-    db_exec("DELETE FROM weekly_report_items WHERE report_id IN (SELECT id FROM weekly_reports WHERE week=?)", (WEEK,))
-    db_exec("DELETE FROM weekly_reports WHERE week=?", (WEEK,))
-    db_exec("DELETE FROM messages WHERE card_id=? AND kind LIKE 'weekly_%'", (WEEK,))
-    db_exec("DELETE FROM weekly_week_flow WHERE week=?", (WEEK,))
-    left = db("SELECT COUNT(*) AS c FROM weekly_reports WHERE week=?", (WEEK,))[0]['c']
+    for w in (WEEK, WEEK2):
+        db_exec("DELETE FROM weekly_report_items WHERE report_id IN (SELECT id FROM weekly_reports WHERE week=?)", (w,))
+        db_exec("DELETE FROM weekly_reports WHERE week=?", (w,))
+        db_exec("DELETE FROM messages WHERE card_id=? AND kind LIKE 'weekly_%'", (w,))
+        db_exec("DELETE FROM weekly_week_flow WHERE week=?", (w,))
+    left = db("SELECT COUNT(*) AS c FROM weekly_reports WHERE week IN (?,?)", (WEEK, WEEK2))[0]['c']
     print('零残留自查:', 'PASS' if left == 0 else 'FAIL', '(%d)' % left)
     return left == 0
 
@@ -160,6 +162,30 @@ def main():
     row = db("SELECT status FROM weekly_reports WHERE week=? AND username='scj' AND node_id=?",
              (WEEK, G_BUDGET))
     ok(bool(row) and row[0]['status'] == 'reviewed', '⑤d 状态已置 reviewed', row)
+
+    # ⑥ 集成范围锚定「看板负责人」：经营分析工作负责人=kpl → hfc（组长）集成不到它的行
+    rows2 = [
+        {'category': '日常', 'board': '同业对标研究', 'item': '同业毛利率对比分析',
+         'progress': '进展 a', 'src_card': '1162069799900000061'},
+        {'category': '日常', 'board': '月度经营分析', 'item': '5月经营指标汇总与偏差分析',
+         'progress': '进展 b', 'src_card': '1162069799000068968'},
+    ]
+    st, b = req(make_token('scj'), '/api/weekly/submit?role=' + urllib.parse.quote('member@%d' % G_BUDGET),
+                'POST', {'week': WEEK2, 'content': rows2, 'extras': ''})
+    ok(st == 200, '⑥ scj 提交两条真实板块行', b)
+    st, b = req(make_token('hfc'), '/api/weekly/review', 'POST',
+                {'week': WEEK2, 'target': 'scj', 'action': 'approve', 'comment': '',
+                 'level': 1, 'node': G_BUDGET})
+    ok(st == 200, '⑥b 预算组长审核通过', b)
+    q2 = '?week=%s&accounts=scj&role=%s'
+    st, b = req(make_token('hfc'), '/api/weekly/assemble' +
+                (q2 % (urllib.parse.quote(WEEK2), urllib.parse.quote('group_leader'))))
+    ok(st == 200 and (b.get('rows') or []) == [],
+       '⑥c 组长 hfc 集成为空（看板负责人不是他）', b.get('rows'))
+    st, b = req(make_token('kpl'), '/api/weekly/assemble' +
+                (q2 % (urllib.parse.quote(WEEK2), urllib.parse.quote('group_leader'))))
+    ok(st == 200 and len(b.get('rows') or []) == 2,
+       '⑥d 看板负责人 kpl 可集成两条', [(x['board'], x['item']) for x in (b.get('rows') or [])])
 
     return cleanup()
 
