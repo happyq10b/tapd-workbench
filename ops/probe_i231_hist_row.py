@@ -145,15 +145,15 @@ async def main():
                 if who == 'hfc':
                     ok(d.get('ownTitles') == ['我的周报 · 草稿2', '我的周报 · 打回2', '我的周报'],
                        '⑤c 草稿/打回编号保留', d.get('ownTitles'))
-                    ok(all(x['title'] == '我的周报' for x in rows),
-                       '⑤ 本人提交行主体=我的周报', [x['title'] for x in rows])
+                    ok(all(x['title'].startswith('我的周报') for x in rows),
+                       '⑤ 本人提交行主体=我的周报（含打回编号）', [x['title'] for x in rows])
                 boxes = [x['tagBox'] for x in rows if x.get('tagBox')]
                 ok(boxes and all(abs(b['l']-b['r']) <= 2 for b in boxes),
                    '%s ⑥ 小组标签文字水平居中' % label, boxes)
                 ok(boxes and all(abs(b['t']-b['b']) <= 2 for b in boxes),
                    '%s ⑥b 小组标签文字垂直居中' % label, boxes)
                 if who == 'zwt':
-                    ok(any(x['title'] == '我的周报' for x in rows),
+                    ok(any(x['title'].startswith('我的周报') for x in rows),
                        '⑤b 组长本人行主体=我的周报', [x['title'] for x in rows])
                     noTag = [x for x in rows if not x['tagText']]
                     ok(noTag and all(x['tagVis'] == 'hidden' for x in noTag),
