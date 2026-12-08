@@ -114,6 +114,14 @@ def main():
            A._wk_pull_state('wtt', WEEK, 'member'))
         _, rows_w = A._wk_pull_card_rows('wtt', WEEK, 'member')
         ok('__t220_wtt_item' in names(rows_w), '⑥b 该事项确实在拉取结果里', names(rows_w))
+        # ⑦ 组员隔离只针对「兼有组长岗位」的看板负责人（否则永久漏拉）
+        kpl_owned = A._wk_owned_board_ids('kpl')
+        ok(bool(kpl_owned) and A._wk_member_excluded_boards('kpl') == kpl_owned,
+           '⑦ 兼组长的看板负责人 → 组员阶段隔离自己看板', sorted(kpl_owned))
+        ok(A._wk_owned_board_ids('scj') and A._wk_member_excluded_boards('scj') == set(),
+           '⑦b 无组长岗位的看板负责人 → 组员阶段不隔离',
+           {'owned': sorted(A._wk_owned_board_ids('scj')),
+            'excl': sorted(A._wk_member_excluded_boards('scj'))})
     finally:
         cleanup()
 
