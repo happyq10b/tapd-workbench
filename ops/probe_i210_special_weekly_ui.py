@@ -1,11 +1,14 @@
-"""T-267i210 专项小组周报：前端「视角」切换（组长 / 组员）
+"""T-267i211 周报：组长视角合并两组成员 + 姓名后「小组」列；移除顶栏「视角」下拉
+
+用户口径（2026-12-08）：顶栏「视角」下拉与流程条切换冲突 → 去掉；组长直接展示两组成员，
+组员名字后加一列小组名称（「我」行不加）。
 
 断言：
-  ① kpl 打开周报 → 默认锚「组长 · 内控组」，顶栏出现「视角」下拉
-  ② 下拉含「组长 · 统筹」（pick = group_leader@972296）
-  ③ 切到统筹 → 上下文节点=统筹，下级出现 4 名专项成员
-  ④ 切回内控组 → 下级只剩内控组成员
-  ⑤ scj（预算组员 + 专项组员）→ 下拉含「组员 · 预算组 / 组员 · 统筹」，可切到统筹
+  ① 顶栏不再出现「视角」下拉
+  ② 组长（kpl）集成列表 = 5 名下级（内控组 1 + 统筹 4）
+  ③ 每名下级的小组列 = 内控组 / 统筹
+  ④ 【我】行小组列为空
+  ⑤ 流程条仍可切换「我·组长 / 我·部门文书 / 我·中心文书」
 """
 import asyncio
 import json
@@ -15,64 +18,32 @@ import sys
 import time
 import urllib.request
 
-PORT = 10297
+PORT = 10327
 BASE = 'http://127.0.0.1:8100'
-SP = 972296
-CTRL = 971792
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 sys.path.insert(0, 'src')
 os.environ.setdefault('APP_SECRET', 'local-dev-secret-not-for-production')
 from app.app import make_token  # noqa: E402
 
-PROFILE = os.path.join(os.environ.get('TEMP', '.'), 'cdp_i210_%d' % PORT)
+PROFILE = os.path.join(os.environ.get('TEMP', '.'), 'cdp_i211_%d' % PORT)
 
-JS_KPL = r"""
+JS = r"""
 (async () => {
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
   await sleep(1500);
   switchPage('weekly');
   await sleep(3200);
   var out={};
-  function sel(){return document.getElementById('wkRoleSel');}
-  var s=sel();
-  out.hasSel=!!s;
-  out.opts=s?[].slice.call(s.options).map(function(o){return {v:o.value,t:o.textContent};}):[];
-  out.ctxNode=WK.info&&WK.info.ctx?WK.info.ctx.node_id:null;
-  out.ctxRole=WK.info&&WK.info.ctx?WK.info.ctx.role_key:null;
-  out.selected=s?s.value:null;
-  out.children=(WK.info&&WK.info.children?WK.info.children:[]).map(function(c){return c.name;});
-  // 切到统筹
-  if(s){
-    s.value='group_leader@__SP__';
-    s.dispatchEvent(new Event('change'));
-  }
-  await sleep(2600);
-  out.afterNode=WK.info&&WK.info.ctx?WK.info.ctx.node_id:null;
-  out.afterRole=WK.info&&WK.info.ctx?WK.info.ctx.role_key:null;
-  out.afterChildren=(WK.info&&WK.info.children?WK.info.children:[]).map(function(c){return c.name;});
-  // 切回内控组
-  var s2=sel();
-  if(s2){s2.value='group_leader@__CTRL__';s2.dispatchEvent(new Event('change'));}
-  await sleep(2400);
-  out.backNode=WK.info&&WK.info.ctx?WK.info.ctx.node_id:null;
-  out.backChildren=(WK.info&&WK.info.children?WK.info.children:[]).map(function(c){return c.name;});
-  return JSON.stringify(out);
-})()
-"""
-
-JS_SCJ = r"""
-(async () => {
-  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
-  await sleep(2000);
-  switchPage('weekly');
-  await sleep(3200);
-  var s=document.getElementById('wkRoleSel');
-  var out={hasSel:!!s, opts:s?[].slice.call(s.options).map(function(o){return {v:o.value,t:o.textContent};}):[],
-    ctxNode:WK.info&&WK.info.ctx?WK.info.ctx.node_id:null};
-  if(s){s.value='member@__SP__';s.dispatchEvent(new Event('change'));}
-  await sleep(2400);
-  out.afterNode=WK.info&&WK.info.ctx?WK.info.ctx.node_id:null;
-  out.afterRole=WK.info&&WK.info.ctx?WK.info.ctx.role_key:null;
+  out.hasRoleSel=!!document.getElementById('wkRoleSel');
+  var rows=[].slice.call(document.querySelectorAll('#wkChildrenBrief .wk-child.wk-grid'));
+  out.rows=rows.map(function(r){
+    var n=r.querySelector('.wk-name');
+    var g=r.querySelector('.wk-grp');
+    return {name:n?n.textContent.trim():'', grp:g?g.textContent.trim():null};
+  });
+  // 流程条上的「我」环节
+  out.chain=[].slice.call(document.querySelectorAll('#wkTopFlow .wx-step.mine, #wkTopFlow .wx-step.now'))
+    .map(function(e){return e.textContent.trim();});
   return JSON.stringify(out);
 })()
 """
@@ -120,44 +91,31 @@ async def main():
                     if msg.get('id') == seq:
                         return msg.get('result', {})
 
-            async def load_as(acc):
-                await send('Network.setCookie', {'name': 'tk', 'value': make_token(acc),
-                                                 'domain': '127.0.0.1', 'path': '/',
-                                                 'httpOnly': False, 'sameSite': 'Lax'})
-                await send('Page.navigate', {'url': BASE + '/?v=%d' % int(time.time())})
-                await asyncio.sleep(6)
-
             await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
             await send('Emulation.setDeviceMetricsOverride',
                        {'width': 1440, 'height': 980, 'deviceScaleFactor': 1, 'mobile': False})
             await send('Network.setCacheDisabled', {'cacheDisabled': True})
-
-            await load_as('kpl')
-            r = await send('Runtime.evaluate',
-                           {'expression': JS_KPL.replace('__SP__', str(SP)).replace('__CTRL__', str(CTRL)),
-                            'returnByValue': True, 'awaitPromise': True})
+            await send('Network.setCookie', {'name': 'tk', 'value': make_token('kpl'),
+                                             'domain': '127.0.0.1', 'path': '/',
+                                             'httpOnly': False, 'sameSite': 'Lax'})
+            await send('Page.navigate', {'url': BASE + '/?v=%d' % int(time.time())})
+            await asyncio.sleep(6)
+            r = await send('Runtime.evaluate', {'expression': JS, 'returnByValue': True,
+                                                'awaitPromise': True})
             d = json.loads(r.get('result', {}).get('value') or '{}')
-            ok(d.get('hasSel') is True, '① 顶栏出现「视角」下拉', d.get('opts'))
-            ok(d.get('ctxNode') == CTRL and d.get('ctxRole') == 'group_leader',
-               '①b 默认锚组长·内控组', {'node': d.get('ctxNode'), 'role': d.get('ctxRole')})
-            ok(any(o.get('v') == 'group_leader@%d' % SP for o in (d.get('opts') or [])),
-               '② 下拉含「组长 · 统筹」', d.get('opts'))
-            ok(d.get('afterNode') == SP and d.get('afterRole') == 'group_leader',
-               '③ 切到统筹生效', {'node': d.get('afterNode')})
-            ok(set(d.get('afterChildren') or []) == {'苏春景', '杜诗煜', '张珊珊', '贺凡成'},
-               '③b 统筹下级=4 名专项成员', d.get('afterChildren'))
-            ok(d.get('backNode') == CTRL and set(d.get('backChildren') or []) == {'施志娴'},
-               '④ 切回内控组恢复', {'node': d.get('backNode'), 'c': d.get('backChildren')})
 
-            await load_as('scj')
-            r = await send('Runtime.evaluate',
-                           {'expression': JS_SCJ.replace('__SP__', str(SP)),
-                            'returnByValue': True, 'awaitPromise': True})
-            d2 = json.loads(r.get('result', {}).get('value') or '{}')
-            opts = d2.get('opts') or []
-            ok(any(o.get('v') == 'member@%d' % SP for o in opts), '⑤ scj 下拉含「组员 · 统筹」', opts)
-            ok(d2.get('afterNode') == SP and d2.get('afterRole') == 'member',
-               '⑤b scj 可切到专项组员视角', {'node': d2.get('afterNode'), 'role': d2.get('afterRole')})
+            rows = d.get('rows') or []
+            subs = [x for x in rows if x.get('name') != '我']
+            me = [x for x in rows if x.get('name') == '我']
+            ok(d.get('hasRoleSel') is False, '① 顶栏无「视角」下拉', d.get('hasRoleSel'))
+            ok(len(subs) == 5, '② 组长集成列表=5 名下级', [x.get('name') for x in subs])
+            ok({(x.get('name'), x.get('grp')) for x in subs} ==
+               {('施志娴', '内控组'), ('苏春景', '统筹'), ('杜诗煜', '统筹'),
+                ('张珊珊', '统筹'), ('贺凡成', '统筹')},
+               '③ 每行小组名称正确', [(x.get('name'), x.get('grp')) for x in subs])
+            ok(bool(me) and (me[0].get('grp') or '') == '', '④ 【我】行小组列为空', me)
+            ok(any('我' in c for c in (d.get('chain') or [])), '⑤ 流程条仍显示可切换的「我」环节',
+               d.get('chain'))
     finally:
         try:
             subprocess.run(['taskkill', '/PID', str(proc.pid), '/F'],

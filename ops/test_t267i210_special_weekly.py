@@ -5,11 +5,10 @@
 人员也没有同步进来。
 
 覆盖：
-  ① 组长视角可切到专项组（group_leader@统筹）→ 下级 = 专项组成员
+  ① 组长视角**合并展示自己带的全部组**（常规组 + 专项组）的成员，行带小组名
   ② 专项组成员与常规组同层（level=1）各自独立成行，互不覆盖
   ③ 组长同层（level=2）在两个组提交 → 两行独立（节点不同）
-  ④ 常规组视角不串入专项组成员
-  ⑤ 专项组员的审核人 = 专项组长
+  ④ 专项组员的审核人 = 专项组长
 运行：项目根；测试用周 '2024年第7周'，测后清理（报告/明细/通知）并自查零残留。
 """
 import json
@@ -100,19 +99,17 @@ def submit(acc, role, board='__t210_板块'):
 
 def main():
     cleanup()
-    # ① 组长切专项组 → 4 名成员
-    st, d = info('kpl', 'group_leader@%d' % SP)
+    # ① 组长（默认视角）→ 合并两组成员
+    st, d = info('kpl', 'group_leader')
     ctx = d.get('ctx') or {}
-    ok(st == 200 and ctx.get('node_id') == SP and ctx.get('role_key') == 'group_leader',
-       '① 组长切到专项组视角', {'role': ctx.get('role_key'), 'node': ctx.get('node_name')})
+    ok(st == 200 and ctx.get('role_key') == 'group_leader',
+       '① 组长视角（默认锚常规组）', {'role': ctx.get('role_key'), 'node': ctx.get('node_name')})
     ch = d.get('children') or []
-    ok({c['name'] for c in ch} == {'苏春景', '杜诗煜', '张珊珊', '贺凡成'},
-       '①b 专项组成员作为下级出现', [c['name'] for c in ch])
-
-    # ④ 常规组视角不串入专项成员
-    st, d2 = info('kpl', 'group_leader@%d' % G_CTRL)
-    ok({c['name'] for c in (d2.get('children') or [])} == {'施志娴'},
-       '④ 常规组视角仅本组成员', [c['name'] for c in (d2.get('children') or [])])
+    ok({c['name'] for c in ch} == {'施志娴', '苏春景', '杜诗煜', '张珊珊', '贺凡成'},
+       '①b 两组成员合并展示', [(c['name'], c['node_name']) for c in ch])
+    ok({(c['name'], c['node_name']) for c in ch} ==
+       {('施志娴', '内控组'), ('苏春景', '统筹'), ('杜诗煜', '统筹'), ('张珊珊', '统筹'), ('贺凡成', '统筹')},
+       '①c 每行带正确的小组名称', [(c['name'], c['node_name']) for c in ch])
 
     # ② 专项组员与常规组员同层各自独立
     st, b = submit('hfc', 'member')
@@ -138,15 +135,15 @@ def main():
         "SELECT level,node_id FROM weekly_reports WHERE week=? AND username='kpl'", (WEEK,))]
     ok(sorted(kpls) == [(2, G_CTRL), (2, SP)], '③c 组长同层两行独立', kpls)
 
-    # ⑤ 专项组员审核人 = 专项组长；且组长视角能看到成员已提交
+    # ④ 专项组员审核人 = 专项组长；且组长视角能看到成员已提交
     st, d = info('scj', 'member@%d' % SP)
     rv = (d.get('ctx') or {}).get('reviewer') or {}
     ok(rv.get('account') == 'kpl' and rv.get('role_key') == 'group_leader',
-       '⑤ 专项组员审核人=专项组长', rv)
-    st, d = info('kpl', 'group_leader@%d' % SP)
+       '④ 专项组员审核人=专项组长', rv)
+    st, d = info('kpl', 'group_leader')
     sts = {c['name']: c['status'] for c in (d.get('children') or [])}
     ok(sts.get('贺凡成') == 'submitted' and sts.get('苏春景') == 'submitted',
-       '⑤b 组长视角看到专项成员已提交', sts)
+       '④b 组长视角看到专项成员已提交', sts)
 
     return cleanup()
 
