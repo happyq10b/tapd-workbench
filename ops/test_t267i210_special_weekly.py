@@ -8,7 +8,9 @@
   ① 组长视角**合并展示自己带的全部组**（常规组 + 专项组）的成员，行带小组名
   ② 专项组成员与常规组同层（level=1）各自独立成行，互不覆盖
   ③ 组长同层（level=2）在两个组提交 → 两行独立（节点不同）
-  ④ 专项组员的审核人 = 专项组长
+  ④ 专项组员（兼职）的审核人 = 专项组长
+  ⑤ 跨组兼职组员只在常规组提交时：专项组长**仍可协同查看/审核**（不再 403），
+     无关组长仍 403
 运行：项目根；测试用周 '2024年第7周'，测后清理（报告/明细/通知）并自查零残留。
 """
 import json
@@ -144,6 +146,20 @@ def main():
     sts = {c['name']: c['status'] for c in (d.get('children') or [])}
     ok(sts.get('贺凡成') == 'submitted' and sts.get('苏春景') == 'submitted',
        '④b 组长视角看到专项成员已提交', sts)
+
+    # ⑤ 协同审核：scj 只在预算组提交，专项组长 kpl 仍可查看/审核；无关组长 403
+    q = '?week=%s&target=scj&level=1&node=%d' % (urllib.parse.quote(WEEK), G_BUDGET)
+    st, b = req(make_token('kpl'), '/api/weekly/view' + q)
+    ok(st == 200, '⑤ 专项组长可查看兼职组员的预算组周报', st)
+    st, b = req(make_token('zss'), '/api/weekly/view' + q)   # zss=税务组组长，非 scj 审核人/非专项组长
+    ok(st == 403, '⑤b 无关组长查看 → 403', st)
+    st, b = req(make_token('kpl'), '/api/weekly/review', 'POST',
+                {'week': WEEK, 'target': 'scj', 'action': 'approve', 'comment': '',
+                 'level': 1, 'node': G_BUDGET})
+    ok(st == 200, '⑤c 专项组长可协同审核通过', b)
+    row = db("SELECT status FROM weekly_reports WHERE week=? AND username='scj' AND node_id=?",
+             (WEEK, G_BUDGET))
+    ok(bool(row) and row[0]['status'] == 'reviewed', '⑤d 状态已置 reviewed', row)
 
     return cleanup()
 
