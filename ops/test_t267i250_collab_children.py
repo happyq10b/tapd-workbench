@@ -143,7 +143,8 @@ def main():
     # ③ 历史列表同样含 m2
     st, h = req(make_token(P + 'l1'), '/api/weekly/history?role=group_leader')
     hkids = [x for x in (h.get('children') or []) if x.get('username') == P + 'm2']
-    ok(st == 200 and len(hkids) == 1, '③ 历史列表含协同人分片', len(hkids))
+    ok(st == 200 and len(hkids) == 1 and hkids[0].get('is_collab') is True,
+       '③ 历史列表含协同人分片（is_collab 标记保留）', hkids[:1])
 
     # ④ 组长可查看该分片
     st, v = req(make_token(P + 'l1'),
