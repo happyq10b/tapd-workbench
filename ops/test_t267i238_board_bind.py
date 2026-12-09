@@ -73,17 +73,36 @@ def call(method, path, token, body=None):
             return e.code, {}
 
 
+# ⚠️ T-267i244-quater 事故复盘：本测试原先把预算组的 boards 直接写成临时看板、结束时写空，
+#   把**真实绑定**（经营分析工作）一起抹掉了 —— 每跑一次回归就解绑一次。现改为「读原值 → 追加 → 恢复原值」。
+_ORIG_BOARDS = ''
+
+
+def _read_orig():
+    row = db('SELECT boards FROM workgroups WHERE id=970227')
+    return ((row[0]['boards'] if row else '') or '').strip()
+
+
+def bind_node(boards):
+    """把预算组的绑定设为 boards（调用方负责传完整列表）。"""
+    return call('PUT', '/api/org/nodes/%d/boards' % NODE_YUSUAN, make_token('admin'),
+                {'boards': boards})
+
+
 def cleanup():
     dbe('DELETE FROM board_collab_invites WHERE board_id=?', (BID,))
     dbe('DELETE FROM boards WHERE board_id=?', (BID,))
     dbe("DELETE FROM messages WHERE kind='board_collab_invite' AND content LIKE '%__t267i238%'")
-    # 恢复预算组绑定（去掉临时看板）
-    row = db('SELECT boards FROM workgroups WHERE id=970227')
-    if row:
-        keep = [x for x in (row[0]['boards'] or '').split(',') if x and x != BID]
+    # 恢复预算组原有绑定（精确还原，绝不清空真实看板）
+    if _ORIG_BOARDS:
+        dbe('UPDATE workgroups SET boards=? WHERE id=970227', (_ORIG_BOARDS,))
+    else:
+        row = db('SELECT boards FROM workgroups WHERE id=970227')
+        keep = [x for x in (row[0]['boards'] if row else '').split(',') if x and x != BID]
         dbe('UPDATE workgroups SET boards=? WHERE id=970227', (','.join(keep),))
 
 
+_ORIG_BOARDS = _read_orig()
 cleanup()
 try:
     dbe("""INSERT INTO boards (board_id, board_name, owner, participants, collab_accounts, archived)
@@ -93,8 +112,8 @@ try:
     tok_zwt = make_token('zwt')
 
     # ① 绑定到预算组
-    st, r = call('PUT', '/api/org/nodes/%d/boards' % NODE_YUSUAN, tok_admin,
-                 {'boards': BID})
+    _bind_with = ((_ORIG_BOARDS + ',') if _ORIG_BOARDS else '') + BID
+    st, r = bind_node(_bind_with)
     ok(st == 200, '① 绑定看板到预算组', (st, r))
     b = db('SELECT owner, participants, collab_accounts FROM boards WHERE board_id=?', (BID,))[0]
     ok(b['owner'] == 'hfc', '①b 负责人自动=预算组组长 hfc', b)
@@ -163,7 +182,7 @@ try:
        and inv3s[0]['status_leader'] == 'rejected', '④j 一方拒绝 → 邀请整体终止', inv3s)
 
     # ⑤ 解绑清理
-    st, r = call('PUT', '/api/org/nodes/%d/boards' % NODE_YUSUAN, tok_admin, {'boards': ''})
+    st, r = bind_node(_ORIG_BOARDS)
     b = db('SELECT owner, participants, collab_accounts FROM boards WHERE board_id=?', (BID,))[0]
     ok(st == 200 and b == {'owner': '', 'participants': '', 'collab_accounts': ''},
        '⑤ 解绑 → 负责人/参与人/协同全部清空', b)
@@ -175,7 +194,7 @@ try:
     ok(inv1s and inv1s[0]['status_invitee'] == 'revoked',
        '⑤c 历史已通过邀请标记失效（revoked，行保留）', inv1s)
     # 重新绑定后必须能重新邀请（不再被历史记录拦截）
-    st, r = call('PUT', '/api/org/nodes/%d/boards' % NODE_YUSUAN, tok_admin, {'boards': BID})
+    st, r = bind_node(_bind_with)
     st, r = call('POST', '/api/boards/%s/collab/invite' % BID, tok_admin, {'accounts': 'llq'})
     ok(st == 200 and 'llq' in (r.get('created') or []), '⑤d 重新绑定后可重新邀请', (st, r))
 finally:
