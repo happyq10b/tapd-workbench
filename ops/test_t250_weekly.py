@@ -85,6 +85,7 @@ def cleanup():
         ("DELETE FROM boards WHERE board_id LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM org_appointments WHERE node_id IN (SELECT id FROM org_nodes WHERE name LIKE ? ESCAPE '~')", (PAT,)),
         ("DELETE FROM org_appointments WHERE member_id IN (SELECT id FROM team_members WHERE name LIKE ? ESCAPE '~')", (PAT,)),
+        ("DELETE FROM workgroups WHERE name LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM org_nodes WHERE name LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM team_members WHERE name LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM users WHERE username LIKE ? ESCAPE '~'", (PAT,)),
@@ -184,6 +185,12 @@ def main():
     ok(card and card[0]['card_name'] == '周报拉取测试事项', '④ 快照零回写：事项名原值保留', card)
 
     # ⑤ 逐级上推（T-267i92 五级链，中心文书=链末；归档为独立环节）
+    # T-267i248（2026-12-09）：提交后不能再重复提交覆盖 —— l1 在 ③ 已提交，
+    #   此处必须先由 c1 打回，才能重新提交（打回/反审核是唯一的修改入口）。
+    st, b = req(tk['l1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P', 'src_card': card_id}], 'extras': 'dup'})
+    ok(st == 409 and '打回' in str(b), '⑤ 已提交后重复提交 → 409（提交后不能修改）', b)
+    st, b = req(tk['c1'], '/api/weekly/review', 'POST', {'week': WEEK, 'target': P + 'l1', 'action': 'reject', 'comment': '补充说明'})
+    ok(st == 200 and b.get('status') == 'rejected', '⑤ 上级打回后可重新提交（前置）', b)
     chain = ['l1', 'c1', 'dh', 'cc2']
     for u in chain:
         st, b = req(tk[u], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P', 'src_card': card_id}], 'extras': u + ' 级附加说明'})

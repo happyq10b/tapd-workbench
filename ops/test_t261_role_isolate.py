@@ -63,6 +63,10 @@ def cleanup():
         ("DELETE FROM messages WHERE receiver LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM org_appointments WHERE node_id IN (SELECT id FROM org_nodes WHERE name LIKE ? ESCAPE '~')", (PAT,)),
         ("DELETE FROM org_appointments WHERE member_id IN (SELECT id FROM team_members WHERE name LIKE ? ESCAPE '~')", (PAT,)),
+        ("DELETE FROM cards WHERE board_id LIKE ? ESCAPE '~'", (PAT,)),
+        ("DELETE FROM board_columns WHERE board_id LIKE ? ESCAPE '~'", (PAT,)),
+        ("DELETE FROM boards WHERE board_id LIKE ? ESCAPE '~'", (PAT,)),
+        ("DELETE FROM workgroups WHERE name LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM org_nodes WHERE name LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM team_members WHERE name LIKE ? ESCAPE '~'", (PAT,)),
         ("DELETE FROM users WHERE username LIKE ? ESCAPE '~'", (PAT,)),
@@ -94,6 +98,23 @@ def main():
                        ('group_leader', 'y', g2), ('member', 'm2', g2)]:
         c.execute("INSERT INTO org_appointments(node_id,member_id,role_key,is_primary,created_at) VALUES(?,?,?,1,datetime('now'))",
                   (nid, mid[u], rk))
+    # T-267i248-fix：workgroups 锚点 + 看板绑定（T-267i238）+ 组长名下看板（T-267i234）
+    #   + 事项夹具（提交校验要求每行带「事项链接」）
+    for _nid, _nm, _par, _bd in ((did, P + 'D', 0, ''), (g1, P + 'G1', did, P + 'B1'),
+                                 (g2, P + 'G2', did, P + 'B2')):
+        _wid = c.execute("INSERT INTO workgroups(name,parent_id,leader,function,boards,created_at) "
+                         "VALUES(?,?,?,?,?,datetime('now'))", (_nm, _par, '', '', _bd)).lastrowid
+        c.execute('UPDATE org_nodes SET wg_id=? WHERE id=?', (_wid, _nid))
+    for _b, _o in ((P + 'B1', P + 'x'), (P + 'B2', P + 'y')):
+        c.execute("INSERT INTO boards(board_id,board_name,owner,participants,creator,archived,created_at,sort) "
+                  "VALUES(?,'x',?,'','admin',0,datetime('now'),0)", (_b, _o))
+    for _b, _card, _own in ((P + 'B1', P + 'c1', P + 'm1'), (P + 'B2', P + 'c2', P + 'm2')):
+        c.execute("INSERT INTO board_columns(col_key,column_id,board_id,column_name,created_at,creator,category,year,"
+                  "completion,nature,owner) VALUES(?,?,?,?,datetime('now'),'admin','年度重点工作','2026','open','日常',?)",
+                  (_b + '::col1', _b + '::COL1', _b, 'col1', _own))
+        c.execute("INSERT INTO cards(card_id,board_id,board_name,column_id,column_name,card_name,owner,cc,creator,status,"
+                  "week_no,deleted,created,description) VALUES(?,?,?,?,?,?,?,?,?, 'open', ?, 0, datetime('now'), '')",
+                  (_card, _b, 'x', _b + '::COL1', 'col1', '测试事项', _own, '', 'admin', WEEK))
     c.commit()
     c.close()
 
@@ -105,7 +126,8 @@ def main():
     ch = b.get('children') or []
     accs = {c_['account'] for c_ in ch}
     ok(st == 200 and b['ctx']['role_key'] == 'dept_clerk', '① 文书视角上下文', b.get('ctx', {}).get('role_key'))
-    ok(accs == {P + 'y', P + 'm3'}, '① 文书视角={G2组长,直报组员}，不含自己组组员', sorted(accs))
+    # T-267i41：本人其他角色（组长·x）作为第三人行出现；仍不含自己组组员 m1
+    ok(accs == {P + 'x', P + 'y', P + 'm3'}, '① 文书视角={自己组长行,G2组长,直报组员}，不含自己组组员', sorted(accs))
     ok(all(c_['is_chain'] == 1 for c_ in ch), '① 返回全部为链上直连（is_chain=1）', ch)
 
     # ② 组长视角：只见本组组员 m1；G2 组长/组员不可见
@@ -125,13 +147,13 @@ def main():
     ok(st == 200 and len(b.get('sent', [])) == 1, '④ 文书视角催促 G2 组长放行', b)
 
     # ⑤ 审核链不变：组长（默认最高=文书，须以组长角色提交时解锁）——m1 提交后 y 查看/审核正常
-    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
+    st, b = req(tk['m1'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'src_card': P + 'c1', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '⑤ G1 组员提交 200', b)
-    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
-    ok(st == 409, '⑤ G2 组长提交：组员未提交 → 解锁门槛 409', b)
+    st, b = req(tk['y'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'src_card': P + 'c2', 'item': 'I', 'progress': 'P'}], 'extras': ''})
+    ok(st == 200, '⑤ G2 组长提交 200（T-267i38 起下级未提交不拦截）', b)
     st, b = req(tk['x'], '/api/weekly/view?week=' + qx(WEEK) + '&target=' + qx(P + 'm1'))
     ok(st == 200 and b['report']['username'] == P + 'm1', '⑤ 组长查看本组组员周报 200', b.get('report', {}).get('username'))
-    st, b = req(tk['m2'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'item': 'I', 'progress': 'P'}], 'extras': ''})
+    st, b = req(tk['m2'], '/api/weekly/submit', 'POST', {'week': WEEK, 'content': [{'category': '年度重点工作', 'board': 'B', 'src_card': P + 'c2', 'item': 'I', 'progress': 'P'}], 'extras': ''})
     ok(st == 200, '⑤ G2 组员提交 200（供越权查看用）', b)
     st, b = req(tk['x'], '/api/weekly/view?week=' + qx(WEEK) + '&target=' + qx(P + 'm2'))
     ok(st == 403, '⑤ 跨组查看他人组员周报 403', st)
