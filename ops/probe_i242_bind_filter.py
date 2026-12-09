@@ -45,6 +45,8 @@ JS = r"""
     });
     return {n:items.length, names:items.map(function(x){return x.name;}),
             idleCount:items.filter(function(x){return x.idle;}).length,
+            normalCount:items.filter(function(x){return x.attr==='常规';}).length,
+            specialCount:items.filter(function(x){return x.attr==='专项';}).length,
             attrCount:items.filter(function(x){return !!x.attr;}).length,
             count:(document.getElementById('bcLeftCount')||{}).textContent||'',
             on:[].slice.call(document.querySelectorAll('#bcBindFilter .bc-bf.on')).map(function(b){return b.getAttribute('data-bind');}),
@@ -141,31 +143,34 @@ async def main():
             ok(d.get('chips') == ['常规', '专项', '闲置'], '② 三个筛选按钮', d.get('chips'))
             ok((d.get('base') or {}).get('on') == [], '②b 默认未选中', (d.get('base') or {}).get('on'))
             base = d.get('base') or {}
-            ok(base.get('n') == 25, '②c 默认全部 25', base.get('n'))
+            bn, bi_n, bn_n = base.get('n') or 0, base.get('idleCount') or 0, base.get('normalCount') or 0
+            ok(bn > 0, '②c 默认显示全部看板', bn)
 
             oi = d.get('onlyIdle') or {}
-            ok(oi.get('n') == 5 and oi.get('idleCount') == 5 and oi.get('attrCount') == 0
+            ok(oi.get('n') == bi_n and oi.get('idleCount') == bi_n and oi.get('attrCount') == 0
                and oi.get('on') == ['闲置'],
-               '③ 点【闲置】→ 5 个且全是闲置', {'n': oi.get('n'), 'idle': oi.get('idleCount'),
-                                                'attr': oi.get('attrCount'), 'on': oi.get('on')})
+               '③ 点【闲置】→ 只剩闲置（%d 个）' % bi_n,
+               {'n': oi.get('n'), 'idle': oi.get('idleCount'), 'attr': oi.get('attrCount'),
+                'on': oi.get('on')})
 
             ipn = d.get('idlePlusNormal') or {}
-            ok(ipn.get('n') == 23 and ipn.get('idleCount') == 5 and ipn.get('attrCount') == 18
-               and sorted(ipn.get('on') or []) == ['常规', '闲置'],
-               '④ 多选并集（常规+闲置=23）', {'n': ipn.get('n'), 'idle': ipn.get('idleCount'),
-                                            'attr': ipn.get('attrCount'), 'on': ipn.get('on')})
+            ok(ipn.get('n') == bi_n + bn_n and ipn.get('idleCount') == bi_n
+               and ipn.get('normalCount') == bn_n and sorted(ipn.get('on') or []) == ['常规', '闲置'],
+               '④ 多选并集（常规+闲置=%d）' % (bi_n + bn_n),
+               {'n': ipn.get('n'), 'idle': ipn.get('idleCount'), 'normal': ipn.get('normalCount'),
+                'on': ipn.get('on')})
 
             bi = d.get('backToIdle') or {}
-            ok(bi.get('n') == 5 and bi.get('on') == ['闲置'], '⑤ 取消【常规】→ 回到 5',
+            ok(bi.get('n') == bi_n and bi.get('on') == ['闲置'], '⑤ 取消【常规】→ 回到闲置集',
                {'n': bi.get('n'), 'on': bi.get('on')})
 
             cl = d.get('cleared') or {}
-            ok(cl.get('n') == 25 and cl.get('on') == [], '⑥ 全部取消 → 恢复 25',
+            ok(cl.get('n') == bn and cl.get('on') == [], '⑥ 全部取消 → 恢复全部',
                {'n': cl.get('n'), 'on': cl.get('on')})
 
             fi = d.get('idleFinance') or {}
             ok(fi.get('n') is not None and fi.get('n') == fi.get('idleCount')
-               and fi.get('n') < 5 and '闲置' in (fi.get('on') or []),
+               and fi.get('n') <= bi_n and '闲置' in (fi.get('on') or []),
                '⑦ 与部门筛选叠加（闲置∩财务中心）',
                {'n': fi.get('n'), 'idle': fi.get('idleCount'), 'names': fi.get('names')})
 

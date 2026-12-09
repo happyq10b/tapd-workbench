@@ -1,13 +1,13 @@
-"""T-267i243 看板管理「筛选不改变弹窗尺寸」探针（只读）
+"""T-267i243 / T-267i244 看板管理「弹窗尺寸固定」探针（只读）
 
 用户 2026-12-09：切换绑定情况筛选后弹窗整体变小/变大 —— 尺寸应保持不变。
 
-修复：列表高度改为按**未筛选**的看板总数计算（≤7 按实际行数、>7 封顶 7 行），
-      并用 min-height + max-height 双向锁定（flex 子项 height 无效），筛选只改变行数不改变高度。
+T-267i244 起改为**弹窗固定高度**（height:min(90vh,860px)）：未选中看板、看板数量少、切换筛选
+      都不再缩放；列表与右栏在固定高度内 flex 分配并各自滚动（不再锁定列表 min/max）。
 
 断言：
   ① 默认（25 个）与各筛选态下，弹窗高度/宽度完全一致（±1px）
-  ② 列表高度在各筛选态下一致，且 minHeight == maxHeight（已锁定）
+  ② 列表高度在各筛选态下一致（固定高度内 flex 分配）
   ③ 筛到 0 条（状态=未配置）时弹窗尺寸仍不变
   ④ 矮视口（1280x700）下同样不随筛选变化，且弹窗不超过视口 90vh
 """
@@ -137,9 +137,10 @@ async def main():
                    '%s ①b 弹窗宽度不变' % tag, {'base': bm.get('w'), 'states': ws_})
                 ok(bl.get('h') and all(x is not None and abs(x - bl['h']) <= 1 for x in ls),
                    '%s ② 列表高度不随筛选变化' % tag, {'base': bl.get('h'), 'states': ls})
-                ok(bl.get('min') and bl.get('min') == bl.get('max'),
-                   '%s ②b 列表高度已锁定（min==max）' % tag,
-                   {'min': bl.get('min'), 'max': bl.get('max')})
+                vh0 = d.get('viewportH') or 0
+                ok(bm.get('h') == min(860, round(vh0 * 0.9)),
+                   '%s ②b 弹窗高度 = min(90vh,860)' % tag,
+                   {'h': bm.get('h'), 'want': min(860, round(vh0 * 0.9))})
                 e = d.get('empty') or {}
                 ok((e.get('list') or {}).get('n') == 0
                    and abs(((e.get('modal') or {}).get('h') or 0) - (bm.get('h') or 0)) <= 1,
