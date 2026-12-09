@@ -90,6 +90,9 @@ def bind_node(boards):
 
 
 def cleanup():
+    # 先按「本测试的邀请 id」删消息（结果通知正文不含看板前缀，只靠 LIKE 会漏 → 通知残留到真实用户）
+    for row in db('SELECT id FROM board_collab_invites WHERE board_id=?', (BID,)):
+        dbe('DELETE FROM messages WHERE card_id=?', (str(row['id']),))
     dbe('DELETE FROM board_collab_invites WHERE board_id=?', (BID,))
     dbe('DELETE FROM boards WHERE board_id=?', (BID,))
     dbe("DELETE FROM messages WHERE kind='board_collab_invite' AND content LIKE '%__t267i238%'")
