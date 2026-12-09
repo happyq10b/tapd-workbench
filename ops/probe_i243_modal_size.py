@@ -40,8 +40,15 @@ JS = r"""
     var r=b.getBoundingClientRect();
     return {h:Math.round(r.height),min:b.style.minHeight,max:b.style.maxHeight,
             n:document.querySelectorAll('#bcList .bc-item').length};};
-  var snap=function(){return {modal:H(),list:L(),
-    cnt:(document.getElementById('bcLeftCount')||{}).textContent||''};};
+  var snap=function(){
+    var w=document.querySelector('.bc-wrap'), l=document.querySelector('.bc-left');
+    var m=document.querySelector('#boardConfigModal .modal');
+    var mr=m.getBoundingClientRect();
+    return {modal:H(),list:L(),
+      cnt:(document.getElementById('bcLeftCount')||{}).textContent||'',
+      wrapOver:w?w.scrollHeight-w.clientHeight:null,
+      leftOver:l?l.scrollHeight-l.clientHeight:null,
+      inView:Math.round(mr.top)>=0&&Math.round(mr.bottom)<=window.innerHeight};};
   var click=function(v){var b=document.querySelector('.bc-bf[data-bind="'+v+'"]'); if(b)b.click();};
   var out={base:snap()};
   click('闲置'); await sleep(450); out.idle=snap();
@@ -138,6 +145,12 @@ async def main():
                    and abs(((e.get('modal') or {}).get('h') or 0) - (bm.get('h') or 0)) <= 1,
                    '%s ③ 筛到 0 条尺寸不变' % tag,
                    {'n': (e.get('list') or {}).get('n'), 'h': (e.get('modal') or {}).get('h')})
+                overs = [(d.get(k) or {}).get('wrapOver') for k in ['base']+states]
+                ok(all(x is not None and x <= 1 for x in overs),
+                   '%s ⑤ 左栏无溢出（内容未被裁切）' % tag, overs)
+                ok(all((d.get(k) or {}).get('inView') for k in ['base']+states),
+                   '%s ⑤b 弹窗完整在视口内' % tag,
+                   [(d.get(k) or {}).get('inView') for k in ['base']+states])
                 vh = d.get('viewportH') or 0
                 ok(bm.get('h') and bm['h'] <= vh * 0.92, '%s ④ 不超出视口 90vh' % tag,
                    {'h': bm.get('h'), 'vh': vh})
