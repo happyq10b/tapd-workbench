@@ -115,10 +115,14 @@ try:
     print('【C】校验与权限')
     r = req(tok_adm, '/api/cards/%sc1/week-progress' % P, 'POST', {'items': {'坏周数': 'x'}})
     ok(r.get('__http__') == 400, 'C1 非法周数格式 → 400', r)
+    # T-267i247-fix（2026-12-09）：T-267i91 字数上限落地后，每周进展超长 → 400（前端先拦，服务端兜底），
+    #   旧断言「超长静默截断」已不符合现语义。
     r = req(tok_adm, '/api/cards/%sc1/week-progress' % P, 'POST', {'items': {'2026年第47周': 'x' * 3000}})
-    ok(r.get('ok') is True, 'C2 超长内容截断不报错', r)
+    ok(r.get('__http__') == 400, 'C2 超长内容 → 400（T-267i91 字数上限）', r)
+    r = req(tok_adm, '/api/cards/%sc1/week-progress' % P, 'POST', {'items': {'2026年第47周': 'x' * 2000}})
+    ok(r.get('ok') is True, 'C3 上限内（2000 字）保存成功', r)
     r = req(tok_adm, '/api/cards/%sc1/week-progress' % P)
-    ok(len(r['progress'].get('2026年第47周', {}).get('content', '')) <= 2000, 'C3 服务端截断 2000', r)
+    ok(len(r['progress'].get('2026年第47周', {}).get('content', '')) == 2000, 'C3b 上限内原样保存不截断', len(r.get('progress', {}).get('2026年第47周', {}).get('content', '')))
     r = req(tok_adm, '/api/cards/%sc2/week-progress' % P, 'POST', {'items': {'2026年第47周': 'x'}})
     ok(r.get('ok') is True, 'C4 无周数事项也可存（前端不渲染输入区）', r)
     r = req(tok_adm, '/api/cards/%s不存在/week-progress' % P)
@@ -130,5 +134,5 @@ try:
 finally:
     cleanup()
 
-print('结果: PASS=%d FAIL=%d' % (PASS, 14 - PASS))
-assert PASS == 14, '有断言未通过'
+print('结果: PASS=%d FAIL=%d' % (PASS, 15 - PASS))
+assert PASS == 15, '有断言未通过'

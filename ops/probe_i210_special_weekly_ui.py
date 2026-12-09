@@ -35,6 +35,12 @@ JS = r"""
   await sleep(3200);
   var out={};
   out.hasRoleSel=!!document.getElementById('wkRoleSel');
+  /* T-267i247-fix（2026-12-09）：周报默认视角=**最高层级岗位**（kpl=中心文书，下级=各部门长）——
+     本探针断言的是「组长视角」的下级名单，需先点流程条「我·组长」切换视角（与 _weekly_context 默认口径一致）。 */
+  var steps=[].slice.call(document.querySelectorAll('#wkTopFlow .wx-step.mine'));
+  var gl=steps.filter(function(e){return (e.textContent||'').indexOf('组长')>=0;})[0];
+  out.glStep=gl?gl.textContent.trim():null;
+  if(gl){gl.click(); await sleep(3000);}
   var rows=[].slice.call(document.querySelectorAll('#wkChildrenBrief .wk-child.wk-grid'));
   out.rows=rows.map(function(r){
     var n=r.querySelector('.wk-name');

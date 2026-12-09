@@ -110,13 +110,19 @@ def main():
     cid = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'center',0,990)", (P + 'C',)).lastrowid
     did = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',?,991)", (P + 'D', cid)).lastrowid
     gid = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,992)", (P + 'G', did)).lastrowid
+    # T-267i247-fix：架构节点必须挂 workgroups（org_nodes.wg_id）——T-267i238 起看板绑定=workgroups.boards，
+    #   组长节点资格（T-267i234）= 组长名下有负责看板；缺了这层，组员链会跳过组长直连部门文书（测试语义漂移根因）。
+    for _nid, _nm, _par, _bd in ((cid, P + 'C', 0, ''), (did, P + 'D', cid, ''), (gid, P + 'G', did, 'B1')):
+        _wid = c.execute("INSERT INTO workgroups(name,parent_id,leader,function,boards,created_at) "
+                         "VALUES(?,?,?,?,?,datetime('now'))", (_nm, _par, '', '', _bd)).lastrowid
+        c.execute('UPDATE org_nodes SET wg_id=? WHERE id=?', (_wid, _nid))
     appts = [('group_leader', 'l1', gid), ('member', 'm1', gid), ('dept_head', 'dh', did),
              ('center_head', 'ch', cid), ('gm', 'g1', cid)]
     for rk, u, nid in appts:
         c.execute("INSERT INTO org_appointments(node_id,member_id,role_key,is_primary,created_at) VALUES(?,?,?,1,datetime('now'))",
                   (nid, mid[u], rk))
     bid = P + 'B1'
-    c.execute("INSERT INTO boards(board_id,board_name,owner,participants,creator,archived,created_at,sort) VALUES(?,'x','','','admin',0,datetime('now'),0)", (bid,))
+    c.execute("INSERT INTO boards(board_id,board_name,owner,participants,creator,archived,created_at,sort) VALUES(?,'x',?,'','admin',0,datetime('now'),0)", (bid, P + 'l1'))
     c.execute("INSERT INTO board_config(board_id,dept_node_id,attr) VALUES(?,?, '日常')", (bid, did))
     col_key = bid + '::col1'
     # T-267i154（2026-12-04 口径）：拉取按**板块负责人**（m1 兼任本板块负责人）
