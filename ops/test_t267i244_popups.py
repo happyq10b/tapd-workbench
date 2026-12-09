@@ -12,6 +12,7 @@
   ④ 普通成员（kpl）@ → need_popup=0（不弹窗）
 测试数据全部带前缀并在 finally 清理。
 """
+import asyncio
 import os
 import sys
 
@@ -61,14 +62,14 @@ def main():
            p_llq[0]['text'] if p_llq else '')
 
         # ② 单方同意 → 仍待另一方
-        A.board_collab_decide(BID, A.CollabDecideReq(invite_id=inv_id, action='approve'), username='llq')
+        asyncio.run(A.board_collab_decide(BID, A.CollabDecideReq(invite_id=inv_id, action='approve'), username='llq'))
         ok(not [x for x in popups('llq') if x['type'] == 'invite' and x['invite_id'] == inv_id],
            '② 被邀请人同意后不再弹（自己这侧已处理）')
         ok([x for x in popups('zwt') if x['type'] == 'invite' and x['invite_id'] == inv_id],
            '②b 组长仍待审批')
 
         # 双方同意 → 邀请人收到结果弹窗
-        A.board_collab_decide(BID, A.CollabDecideReq(invite_id=inv_id, action='approve'), username='zwt')
+        asyncio.run(A.board_collab_decide(BID, A.CollabDecideReq(invite_id=inv_id, action='approve'), username='zwt'))
         res = [x for x in popups('kpl') if x['type'] == 'invite_result']
         ok(len(res) == 1 and res[0]['ok'] is True and '已双方同意' in res[0]['text'],
            '②c 邀请人收到「已加入协同」弹窗', res)
