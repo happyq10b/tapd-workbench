@@ -103,18 +103,22 @@ def main():
     did = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'dept',0,993)", (P + 'D',)).lastrowid
     g1 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,994)", (P + 'G1', did)).lastrowid
     g2 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,995)", (P + 'G2', did)).lastrowid
+    g3 = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,996)", (P + 'G3', did)).lastrowid
     for rk, u, nid in (('dept_head', 'dh', did), ('group_leader', 'l1', g1), ('group_leader', 'l2', g2),
-                       ('member', 'm1', g1), ('member', 'm1', g2)):
+                       ('group_leader', 'l2', g3), ('member', 'm1', g1), ('member', 'm1', g2),
+                       ('member', 'm1', g3)):
         c.execute("INSERT INTO org_appointments(node_id,member_id,role_key,is_primary,created_at) VALUES(?,?,?,1,datetime('now'))",
                   (nid, mid[u], rk))
-    for _nid, _nm, _par, _bd in ((did, P + 'D', 0, ''), (g1, P + 'G1', did, P + 'B1'), (g2, P + 'G2', did, P + 'B2')):
+    for _nid, _nm, _par, _bd in ((did, P + 'D', 0, ''), (g1, P + 'G1', did, P + 'B1'),
+                                 (g2, P + 'G2', did, P + 'B2'), (g3, P + 'G3', did, P + 'B3')):
         _wid = c.execute("INSERT INTO workgroups(name,parent_id,leader,function,boards,created_at) "
                          "VALUES(?,?,?,?,?,datetime('now'))", (_nm, _par, '', '', _bd)).lastrowid
         c.execute('UPDATE org_nodes SET wg_id=? WHERE id=?', (_wid, _nid))
-    for _b, _o in ((P + 'B1', P + 'l1'), (P + 'B2', P + 'l2')):
+    for _b, _o in ((P + 'B1', P + 'l1'), (P + 'B2', P + 'l2'), (P + 'B3', P + 'l2')):
         c.execute("INSERT INTO boards(board_id,board_name,owner,participants,creator,archived,created_at,sort) "
                   "VALUES(?,'x',?,'','admin',0,datetime('now'),0)", (_b, _o))
-    for _b, _card, _own in ((P + 'B1', P + 'c1', P + 'm1'), (P + 'B2', P + 'c2', P + 'm1')):
+    for _b, _card, _own in ((P + 'B1', P + 'c1', P + 'm1'), (P + 'B2', P + 'c2', P + 'm1'),
+                            (P + 'B3', P + 'c3', P + 'm1')):
         c.execute("INSERT INTO board_columns(col_key,column_id,board_id,column_name,created_at,creator,category,year,"
                   "completion,nature,owner) VALUES(?,?,?,?,datetime('now'),'admin','年度重点工作','2026','open','日常',?)",
                   (_b + '::col1', _b + '::COL1', _b, 'col1', P + 'm1'))
@@ -157,6 +161,12 @@ def main():
     st, b = req(tk, '/api/weekly/submit', 'POST',
                 {'week': WEEK, 'content': [row(P + 'c1', 'G1事项'), row(P + 'c2', 'G2事项')], 'extras': ''})
     ok(st == 409, '④ 全部分片已提交 → 409', b)
+
+    # ⑥ T-267i256：只提交**新组**（G3）→ 不被已提交的 G1/G2 拦住，直接 200
+    st, b = req(tk, '/api/weekly/submit', 'POST',
+                {'week': WEEK, 'content': [row(P + 'c3', 'G3事项')], 'extras': ''})
+    ok(st == 200 and len(b.get('parts') or []) == 1 and int((b['parts'][0] or {}).get('node_id') or 0) == g3,
+       '⑥ 只提交新组不被别组已提交拦住（逐个小组校对）', b)
 
     # ⑤ 历史行 node_person 按行取
     st, h = req(tk, '/api/weekly/history')
