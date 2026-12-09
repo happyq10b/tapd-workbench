@@ -139,7 +139,7 @@ def main():
     st, b = req(tk, '/api/weekly/submit', 'POST',
                 {'week': WEEK, 'content': [row(P + 'c1', 'G1事项'), row(P + 'c2', 'G2事项')], 'extras': ''})
     msg = str(b.get('detail') or '')
-    ok(st == 409 and ('已提交' in msg) and ('未提交' in msg), '② 混有已提交小组 → 409 且提示两组成员', b)
+    ok(st == 409 and ('可提交：' in msg) and ('重复提交：' in msg), '② 混有已提交小组 → 409 且提示可提交/重复提交', b)
     ok(db_read("SELECT COUNT(*) n FROM weekly_reports WHERE username=? AND node_id=?", (P + 'm1', g2))[0]['n'] == 0,
        '②b 409 时未写入 G2 分片', db_read("SELECT COUNT(*) n FROM weekly_reports WHERE username=? AND node_id=?", (P + 'm1', g2)))
 
