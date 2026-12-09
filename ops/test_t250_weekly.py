@@ -113,7 +113,7 @@ def main():
     gid = c.execute("INSERT INTO org_nodes(name,node_type,parent_id,sort) VALUES(?,'group',?,992)", (P + 'G', did)).lastrowid
     # T-267i247-fix：架构节点必须挂 workgroups（org_nodes.wg_id）——T-267i238 起看板绑定=workgroups.boards，
     #   组长节点资格（T-267i234）= 组长名下有负责看板；缺了这层，组员链会跳过组长直连部门文书（测试语义漂移根因）。
-    for _nid, _nm, _par, _bd in ((cid, P + 'C', 0, ''), (did, P + 'D', cid, ''), (gid, P + 'G', did, 'B1')):
+    for _nid, _nm, _par, _bd in ((cid, P + 'C', 0, ''), (did, P + 'D', cid, ''), (gid, P + 'G', did, P + 'B1')):
         _wid = c.execute("INSERT INTO workgroups(name,parent_id,leader,function,boards,created_at) "
                          "VALUES(?,?,?,?,?,datetime('now'))", (_nm, _par, '', '', _bd)).lastrowid
         c.execute('UPDATE org_nodes SET wg_id=? WHERE id=?', (_wid, _nid))
