@@ -170,7 +170,14 @@ try:
     inv2s = db('SELECT status_invitee, status_leader FROM board_collab_invites WHERE id=?', (iid2,))
     ok(inv2s and inv2s[0]['status_invitee'] == 'cancelled', '⑤b 未决邀请取消', inv2s)
     inv1s = db('SELECT status_invitee, status_leader FROM board_collab_invites WHERE id=?', (iid,))
-    ok(inv1s and inv1s[0]['status_invitee'] == 'approved', '⑤c 历史已通过邀请保留（人员记录不调整）', inv1s)
+    # T-267i244-ter（用户 2026-12-09）：解绑后已通过的协同也失效（行保留，可追溯），
+    #   重新绑定后必须重新邀请；否则会被判「已加入协同」而邀请不进来
+    ok(inv1s and inv1s[0]['status_invitee'] == 'revoked',
+       '⑤c 历史已通过邀请标记失效（revoked，行保留）', inv1s)
+    # 重新绑定后必须能重新邀请（不再被历史记录拦截）
+    st, r = call('PUT', '/api/org/nodes/%d/boards' % NODE_YUSUAN, tok_admin, {'boards': BID})
+    st, r = call('POST', '/api/boards/%s/collab/invite' % BID, tok_admin, {'accounts': 'llq'})
+    ok(st == 200 and 'llq' in (r.get('created') or []), '⑤d 重新绑定后可重新邀请', (st, r))
 finally:
     cleanup()
 
