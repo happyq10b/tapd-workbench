@@ -114,8 +114,12 @@ def main():
     st, r = req(make_token(P + 'cl'), '/api/syn/clerk-view', 'POST', {'dept_node_id': did, 'enabled': 1})
     ok(st == 200, '① 文书启用成功', st)
     b1_cl, b1_dh = boards_of(P + 'cl'), boards_of(P + 'dh')
-    ok(b0_cl <= b1_cl and P + 'B1' in b1_cl and P + 'B2' in b1_cl, '① 文书本人全量可见本架构', sorted(b1_cl))
+    # T-267i300：文书本人的全量可见**收束到综合看板**（普通工作台不放大）
+    ok(b1_cl == b0_cl, '① 文书本人普通视图不放大（收束到综合看板）', sorted(b1_cl))
     ok(b0_dh <= b1_dh and P + 'B1' in b1_dh, '① 部门长同步全量可见（原权限保留）', sorted(b1_dh))
+    st, sb = req(make_token(P + 'cl'), '/api/syn-boards?dept_node_ids=%d' % did)
+    ids = {b['board_id'] for b in (sb.get('boards') or [])} if isinstance(sb, dict) else set()
+    ok(st == 200 and {P + 'B1', P + 'B2'} <= ids, '① 文书在综合看板内全量可见', sorted(ids))
 
     # 互斥：启用后原方案 exited
     c = sqlite3.connect(DB, timeout=15)
@@ -134,8 +138,8 @@ def main():
     # 重新启用后关闭 → 恢复
     req(make_token(P + 'cl'), '/api/syn/clerk-view', 'POST', {'dept_node_id': did, 'enabled': 1})
     req(make_token(P + 'cl'), '/api/syn/clerk-view', 'POST', {'dept_node_id': did, 'enabled': 0})
-    ok(boards_of(P + 'dh') == b0_dh and boards_of(P + 'cl') <= b0_cl | {P + 'B1', P + 'B2'},
-       '② 关闭后部门长恢复原状', sorted(boards_of(P + 'dh')))
+    ok(boards_of(P + 'dh') == b0_dh and boards_of(P + 'cl') == b0_cl,
+       '② 关闭后双方恢复原状', sorted(boards_of(P + 'dh')))
 
     st, _ = req(make_token(P + 'x'), '/api/syn/clerk-view', 'POST', {'dept_node_id': did, 'enabled': 1})
     ok(st == 403, '④ 非本架构文书不能启用', st)
